@@ -1,6 +1,6 @@
 /* NylonGitarr Studio – service worker
    Höj VERSION när appen uppdateras, så hämtar telefonen den nya versionen. */
-const VERSION = 'v184';
+const VERSION = 'v185';
 const CACHE = 'nylongitarr-' + VERSION;
 // Handens klipp (hand/*.webm) sparas när de spelas första gången, i en egen cache som får ligga kvar när VERSION höjs
 const MEDIA = 'nylongitarr-media-v1';

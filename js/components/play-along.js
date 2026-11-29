@@ -101,36 +101,48 @@ function compressBars(bars) {
   }));
   return out;
 }
-const SP = 46, LAND_Y = 74, ARC_H = 56;
-const paLand = () => (window.matchMedia && window.matchMedia('(max-width:760px)').matches ? 50 : LAND_Y);
-// Korten glider nästan jämnt och bromsar bara lite mot mitten. Bollen och ljudet följer klockan linjärt, så rytmen påverkas inte.
-const glide = (p) => 0.6 * p + 0.4 * p * p * (3 - 2 * p);
-function PlayAlong({ bars, startBar, playing, easy, noBall }) {
+// Ackordrutan med bollen: korten (nu, nästa, därnäst) står still medan ackordet spelas, och bollen studsar på varje slag
+// ovanför det nuvarande. På sista slaget gör den ett större hopp, och korten glider så att den landar på nästa ackord
+// precis när det ska slås. Bollen och ljudet följer klockan linjärt, så rytmen påverkas inte.
+const SP = 31; // avståndet mellan korten, i procent av rutans bredd
+const glide = (p) => p * p * (3 - 2 * p);
+const PA_HOP = 10, PA_JUMP = 46; // studs på varje slag / hoppet till nästa ackord, i px
+const paReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function PlayAlong({ bars, startBar, playing, easy, meter = 4 }) {
   const segs = useMemo(() => compressBars(bars), [bars]);
-  const ring = useMemo(() => [...segs, ...segs.slice(0, 2)], [segs]);
+  const ring = useMemo(() => [...segs, ...segs.slice(0, 3)], [segs]);
   const segAt = (b) => Math.max(0, segs.findIndex((s) => b >= s.start && b < s.start + s.len));
+  const bl = 2 / meter; // ett slag mätt i halvtakter
   const [si, setSi] = useState(() => segAt(startBar * 2));
   const [beat, setBeat] = useState(-1);
   const [count, setCount] = useState(null);
   const track = useRef(null), ball = useRef(null), state = useRef({ si: -1, beat: -2, count: null });
-  const draw = (u, prog, len) => {
+  const draw = (u, hop) => {
     const tr = track.current; if (!tr) return;
-    tr.style.transform = `translateX(${-u * SP}%)`;
+    tr.style.transform = `translateX(${(-u * SP).toFixed(3)}%)`;
     const cards = tr.children;
     for (let j = 0; j < cards.length; j++) {
-      const d = Math.abs(j - u); if (d > 3 && !cards[j].classList.contains('cur')) continue;
-      const t = Math.min(1, d);
-      cards[j].style.transform = `translateX(-50%) scale(${(1 - 0.2 * t).toFixed(3)})`;
-      cards[j].style.opacity = (1 - 0.5 * t).toFixed(3);
-      cards[j].classList.toggle('cur', j === Math.floor(u + 0.001));
+      const d = j - u; if (Math.abs(d) > 4) continue;
+      const a = Math.abs(d), near = Math.min(1, a), far = Math.max(0, Math.min(1, a - 1));
+      cards[j].style.transform = `translateX(-50%) scale(${(1 - 0.16 * near - 0.1 * far).toFixed(3)})`;
+      cards[j].style.opacity = (d < 0 ? Math.max(0, 1 - a * 1.6) : 1 - 0.12 * near - 0.33 * far).toFixed(3);
     }
-    const ly = paLand(), h = (ARC_H - 18 + Math.min((len || 1) - 1, 6) * 7) * ly / LAND_Y;
-    if (ball.current) ball.current.style.transform = `translateY(${ly - h * 4 * prog * (1 - prog)}px)`;
+    if (ball.current) ball.current.style.transform = `translateY(${(-hop).toFixed(1)}px)`;
+  };
+  // var i ackordet: studs på varje slag, ett större hopp och glidning på sista slaget
+  const place = (k, pos, len) => {
+    const rm = paReduced(), last = Math.max(0, len - bl), nb = Math.max(1, Math.round(len / bl));
+    const bi = Math.min(nb - 1, Math.floor(pos / bl + 1e-6));
+    if (rm) { draw(k, 0); return bi; }
+    // korten står still tills bollen vänder i hoppet, sedan glider nästa ackord in under den
+    if (pos >= last) { const f = Math.min(1, (pos - last) / (len - last || 1)); draw(k + glide(Math.max(0, (f - 0.4) / 0.6)), PA_JUMP * 4 * f * (1 - f)); }
+    else { const f = pos / bl - Math.floor(pos / bl); draw(k, PA_HOP * 4 * f * (1 - f)); }
+    return bi;
   };
   useEffect(() => {
     if (playing) return;
     const k = segAt(startBar * 2); setSi(k); setBeat(-1); setCount(null); state.current = { si: k, beat: -1, count: null };
-    draw(k, 0, 1);
+    draw(k, 0);
   }, [playing, startBar, segs]);
   useEffect(() => {
     if (!playing) return;
@@ -139,36 +151,37 @@ function PlayAlong({ bars, startBar, playing, easy, noBall }) {
       raf = requestAnimationFrame(loop);
       const c = clockNow(); if (!c) return;
       const pBar = (c.step + c.frac) / 8, S = state.current;
-      if (c.bar < 0) { // inräkning: första ackordet glider in
-        const n = 4 - Math.floor(c.step / 2);
+      if (c.bar < 0) { // inräkning: bollen studsar på slagen och hoppar in på första ackordet
+        const n = meter - Math.min(meter - 1, Math.floor(pBar * meter));
         if (S.count !== n) { S.count = n; setCount(n); }
         const k = segAt(startBar * 2); if (S.si !== k) { S.si = k; setSi(k); }
-        draw(k - 1 + glide(pBar), pBar, 1);
+        if (S.beat !== -1) { S.beat = -1; setBeat(-1); }
+        place(k - 1, pBar * 2, 2);
         return;
       }
       if (S.count !== null) { S.count = null; setCount(null); }
       const len = bars.length, abs = ((startBar + c.bar) % len + pBar) * 2, k = segAt(Math.floor(abs)), seg = segs[k];
-      const prog = Math.min(1, (abs - seg.start) / seg.len);
       if (S.si !== k) { S.si = k; setSi(k); vib(18); }
-      const b = Math.floor((abs - seg.start) * 2); if (S.beat !== b) { S.beat = b; setBeat(b); }
-      draw(k + glide(prog), prog, seg.len);
+      const b = place(k, Math.min(seg.len, abs - seg.start), seg.len);
+      if (S.beat !== b) { S.beat = b; setBeat(b); }
     };
     loop();
     return () => cancelAnimationFrame(raf);
-  }, [playing, startBar, segs, bars]);
+  }, [playing, startBar, segs, bars, meter]);
   const seg = segs[si] || segs[0];
+  const nb = Math.max(1, Math.round(seg.len / bl)), left = beat >= 0 ? nb - beat : count != null ? count : null;
   const hear = (k) => engine.playChord(voicing(k, easy).frets);
-  const dots = []; for (let i = 0; i < seg.len * 2; i++) dots.push(html`<i key=${i} className=${(i <= beat ? 'on' : '') + (i && i % 4 === 0 ? ' gap' : '')}></i>`);
-  return html`<section className="pa" aria-label="Spela med">
-    <div className="pa-msg"><span className="pa-part">${seg.part}</span><span>${noBall ? (playing ? 'Byt när markören i handrutan är framme' : 'Tryck på Spela för att starta') : playing ? html`Slå när bollen <b>landar</b>` : 'Tryck på Spela för att starta'}</span></div>
-    ${count != null ? html`<div className="pa-count">${count}</div>` : null}
+  const dots = []; for (let i = 0; i < nb; i++) dots.push(html`<i key=${i} className=${(i < beat ? 'on' : i === beat ? 'on now' : '') + (i && i % meter === 0 ? ' gap' : '')}></i>`);
+  return html`<section className=${'pa' + (playing && left === 1 ? ' soon' : '')} aria-label="Spela med">
+    <div className="pa-msg"><span className="pa-part">${seg.part}</span><span>${!playing ? 'Tryck på Spela för att starta' : count != null ? html`Börjar om <b>${count}</b>` : html`Slå när bollen <b>landar</b>`}</span></div>
     <div className="pa-track" ref=${track}>
-      ${ring.map((g, j) => html`<div key=${j} className=${'pa-card' + (j === si ? ' cur' : '')} style=${{ left: 50 + j * SP + '%' }}>
+      ${ring.map((g, j) => html`<div key=${j} className=${'pa-card' + (j === si ? ' cur' : j === si + 1 ? ' nx' : '')} style=${{ left: 22 + j * SP + '%' }}>
         <span className="pill">${CHORD_DB[g.chord].name}</span>
         <${Diagram} k=${g.chord} easy=${easy} onClick=${() => hear(g.chord)} />
+        ${j === si + 1 && playing && left != null && count == null ? html`<small className="pa-in">${'om ' + left + ' slag'}</small>` : null}
       </div>`)}
     </div>
-    ${noBall ? null : html`<div className="pa-ball center" ref=${ball}></div>`}
+    <div className="pa-ball" ref=${ball} aria-hidden="true"></div>
     <div className="pa-dots" aria-hidden="true">${dots}</div>
   </section>`;
 }
