@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 rm -rf www && mkdir -p www/vendor/fonts
 cp ../index.html ../manifest.webmanifest www/
 [ -f ../sync-url.json ] && cp ../sync-url.json www/ || true
-cp -r ../icons ../audio ../hand www/
+cp -r ../icons ../audio ../hand ../css ../js www/
 cp node_modules/react/umd/react.production.min.js node_modules/react-dom/umd/react-dom.production.min.js www/vendor/
 css=www/vendor/fonts.css; : > "$css"
 add() { # paket familj vikt
@@ -31,5 +31,10 @@ s=re.sub(r'<link rel="preconnect"[^>]*>\n?','',s)
 s=s.replace('<link rel="manifest" href="manifest.webmanifest">\n','')
 assert 'cdnjs.cloudflare.com' not in s and 'fonts.googleapis.com' not in s, 'externa länkar kvar'
 open(p,'w', encoding='utf-8').write(s)
-print('www/index.html klar')
+# Appen ligger i css/ och js/: allt som index.html (och engelskans document.write) pekar på måste finnas i www/
+import os
+refs=re.findall(r'(?:src|href)="([^"]+)"', s)
+miss=[r for r in refs if not re.match(r'[a-z]+:', r) and not os.path.isfile(os.path.join('www', r))]
+assert not miss, 'saknas i www/: ' + ', '.join(miss)
+print('www/index.html klar,', len(set(refs)), 'filer kontrollerade')
 PY

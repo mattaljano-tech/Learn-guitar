@@ -1,0 +1,720 @@
+/* ---------------------------------------------------------------- audio engine */
+const NYLON_SAMPLES = [['B1', 35], ['D2', 38], ['E2', 40], ['Fs2', 42], ['Gs2', 44], ['A2', 45], ['B2', 47], ['Cs3', 49], ['D3', 50], ['E3', 52], ['Fs3', 54], ['G3', 55], ['A3', 57], ['B3', 59], ['Cs4', 61], ['Ds4', 63], ['E4', 64], ['Fs4', 66], ['Gs4', 68], ['A4', 69], ['B4', 71], ['Cs5', 73], ['D5', 74], ['E5', 76], ['Fs5', 78], ['G5', 79], ['Gs5', 80], ['A5', 81], ['As5', 82]];
+// Inspelad elbas (Karoryfer), kontrabas, piano och fiol (VSO2), harmonium (donyaquick) och cello (flcellogrl, Freesound) från tonejs-instruments, CC-BY 3.0.
+// Elgitarr (Karoryfer) för reggaeskanken. Basarna laddas direkt, resten först när en låt behöver dem.
+// Dina egna slag, inspelade på din Bjärton (nylon, utan plektrum): mjukt och kraftigt nedslag, uppslag och dämpat slag per ackord
+const MY_STRUM_CHORDS = ['G', 'C', 'D', 'Em', 'Am', 'E', 'A', 'Dm', 'F', 'Bm', 'Cadd9', 'Fmaj7'];
+const MY_STRUM_TYPES = ['mjuk', 'hard', 'upp', 'dampat'];
+const BASS_SAMPLES = { bass: [['E1', 28], ['G1', 31], ['As1', 34], ['Cs2', 37], ['E2', 40], ['G2', 43], ['As2', 46], ['Cs3', 49], ['E3', 52], ['G3', 55], ['As3', 58]], kontrabas: [['Fs1', 30], ['G1', 31], ['As1', 34], ['C2', 36], ['D2', 38], ['E2', 40], ['Fs2', 42], ['Gs2', 44], ['A2', 45], ['Cs3', 49], ['E3', 52], ['Gs3', 56]], harmonium: [['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['F4', 65], ['A4', 69], ['C5', 72]], piano: [['A1', 33], ['C2', 36], ['Ds2', 39], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72], ['Ds5', 75], ['Fs5', 78], ['A5', 81], ['C6', 84]], violin: [['G3', 55], ['A3', 57], ['C4', 60], ['E4', 64], ['G4', 67], ['A4', 69], ['C5', 72], ['E5', 76], ['G5', 79], ['A5', 81]], cello: [['C2', 36], ['D2', 38], ['E2', 40], ['G2', 43], ['A2', 45], ['C3', 48], ['D3', 50], ['E3', 52], ['G3', 55], ['A3', 57], ['C4', 60]], elgitarr: [['E2', 40], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72]] };
+let SAMPLE_GAIN = 0.37;
+let MINE_GAIN = 0.62; // nivå för dina inspelade slag
+class Engine {
+  constructor() {
+    this.ctx = null; this.cache = new Map(); this.queue = []; this.onVisual = null;
+    this.timer = null; this.prog = null; this.mix = { g: 0.85, b: 0.8, d: 0.7 }; this.muted = false; this.log = [];
+    this.useSamples = true; try { this.useSamples = localStorage.getItem('ng-snd') !== 'synth'; } catch (e) {}
+    // Fler instrument (piano, harmonium, stråkar) är av som standard: ett litet band med trummor, bas och gitarr låter mest äkta
+    this.extras = false; try { this.extras = localStorage.getItem('ng-extras') === '1'; } catch (e) {}
+    this.mine = true; try { this.mine = localStorage.getItem('ng-mine') !== '0'; } catch (e) {}
+    this.smp = null;
+    this.userLat = 0; try { this.userLat = (+localStorage.getItem('ng-lat') || 0) / 1000; } catch (e) {}
+  }
+  // total fördröjning från att ljudet schemaläggs tills det hörs: det webbläsaren rapporterar + egen kalibrering (Bluetooth m.m.)
+  lat() { return ((this.ctx && this.ctx.outputLatency) || 0) + this.userLat; }
+  setLat(ms) { this.userLat = ms / 1000; try { localStorage.setItem('ng-lat', String(Math.round(ms))); } catch (e) {} }
+  // Inspelade toner från en riktig nylongitarr (tonejs-instruments, CC-BY 3.0). Tills de laddats används den syntetiska strängen.
+  loadSamples() {
+    if (this.smp || !this.ctx) return;
+    this.smp = [];
+    NYLON_SAMPLES.forEach(([n, m]) => fetch('audio/nylon/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
+      .then((buf) => { this.smp.push({ m, buf }); this.smp.sort((a, b) => a.m - b.m); }).catch(() => {}));
+  }
+  samplesReady() { return this.useSamples && this.smp && this.smp.length === NYLON_SAMPLES.length; }
+  // Inspelade basar för kompbandet. Tills de laddats (eller om de saknas) spelas den syntetiska basen.
+  loadSets() { if (this.sets || !this.ctx) return; this.sets = {}; this.want('bass'); this.want('kontrabas'); }
+  want(name) {
+    if (!this.ctx || !BASS_SAMPLES[name]) return; this.sets = this.sets || {}; if (this.sets[name]) return;
+    const arr = (this.sets[name] = []);
+    BASS_SAMPLES[name].forEach(([n, m]) => fetch('audio/' + name + '/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
+      .then((buf) => { arr.push({ m, buf }); arr.sort((a, b) => a.m - b.m); }).catch(() => {}));
+  }
+  loadMine() {
+    if (this.myStrums || !this.ctx) return; this.myStrums = {};
+    this.mineBus = this.ctx.createGain(); this.mineBus.gain.value = 1; this.mineBus.connect(this.bus.g);
+    for (const ch of MY_STRUM_CHORDS) for (const ty of MY_STRUM_TYPES)
+      fetch('audio/strums/' + ch + '-' + ty + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
+        .then((buf) => { this.myStrums[ch + ':' + ty] = buf; }).catch(() => {});
+  }
+  mineReady() { return !!this.myStrums && Object.keys(this.myStrums).length === MY_STRUM_CHORDS.length * MY_STRUM_TYPES.length; }
+  // vilket ackord är det här greppet? (byggs en gång från ackordtabellen)
+  shapeKey(frets) {
+    if (!this.shapes) { this.shapes = {}; for (const k of Object.keys(CHORD_DB)) for (const easy of [false, true]) { try { const v = voicing(k, easy); const id = v.frets.join(','); if (!this.shapes[id]) this.shapes[id] = k; } catch (e) {} } }
+    return this.shapes[frets.join(',')] || null;
+  }
+  // hitta en inspelning: samma ackord, annars samma sorts ackord (dur/moll) högst 4 halvtoner bort, tonhöjdsjusterat
+  mineFor(key, ty) {
+    if (!this.mine || !this.myStrums || !key) return null;
+    const has = (k) => this.myStrums[k + ':' + ty];
+    const base = key.split('_')[0].split('/')[0];
+    if (has(base)) return { buf: has(base), shift: 0 };
+    const m = base.match(/^([A-G][#b]?)(.*)$/); if (!m) return null;
+    const PC = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+    const root = PC[m[1]], minor = /^m(?!aj)/.test(m[2]);
+    let best = null;
+    for (const k of MY_STRUM_CHORDS) {
+      const km = k.match(/^([A-G][#b]?)(.*)$/), kMinor = /^m(?!aj)/.test(km[2]);
+      if (kMinor !== minor || /add9|maj7/.test(km[2]) || !has(k)) continue;
+      let d = ((root - PC[km[1]]) % 12 + 12) % 12; if (d > 6) d -= 12;
+      if (Math.abs(d) <= 4 && (!best || Math.abs(d) < Math.abs(best.shift))) best = { buf: has(k), shift: d };
+    }
+    return best;
+  }
+  playMine(frets, t, ty, vel) {
+    const hit = this.mineFor(this.shapeKey(frets), ty); if (!hit) return false;
+    const c = this.ctx, src = c.createBufferSource(), g = c.createGain();
+    const semis = hit.shift + (this.transpose || 0) + (Math.random() - 0.5) * 0.05;
+    src.buffer = hit.buf; src.playbackRate.value = Math.pow(2, semis / 12);
+    const start = Math.max(c.currentTime, t - 0.012);
+    g.gain.setValueAtTime(MINE_GAIN * vel * (0.92 + Math.random() * 0.16), start);
+    // förra slaget tystnar när handen slår igen
+    if (this.mineLast && this.mineLast.t < t) { try { this.mineLast.g.gain.cancelScheduledValues(t - 0.015); this.mineLast.g.gain.setTargetAtTime(0, t - 0.015, ty === 'dampat' ? 0.01 : 0.03); } catch (e) {} }
+    src.connect(g); g.connect(this.mineBus); src.start(start); src.stop(start + hit.buf.duration / src.playbackRate.value + 0.05);
+    this.mineLast = { g, t };
+    this.queue.push({ t, type: 'pluck', strings: frets.map((f, i) => (f >= 0 ? i : -1)).filter((i) => i >= 0) });
+    return true;
+  }
+  setReady(name) { if (!this.sets || !this.sets[name]) { this.want(name); return false; } return this.sets[name].length === BASS_SAMPLES[name].length; }
+  // ladda instrumenten en bandstil behöver innan låten startar
+  prep(style) { this.init(); const need = this.extras ? ({ piano: ['piano'], strings: ['violin', 'cello'], gospel: ['harmonium'] }[style] || []) : []; if (style === 'reggae' || style === 'steppers') need.push('elgitarr'); need.forEach((n) => this.want(n)); }
+  extraReady() { return Object.keys(this.sets || {}).every((k) => this.setReady(k)); }
+  // spela en inspelad ton ur ett set, tonhöjdsjusterad från närmaste inspelning
+  setNote(name, freq, t, len, vel, { lp = 0, gain = 0.5, rel = 0.05, pan = 0, atk = 0, send = 0, dest = null } = {}) {
+    if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
+    const c = this.ctx, arr = this.sets[name], midi = 69 + 12 * Math.log2(freq / 440);
+    let s = arr[0]; for (const x of arr) if (Math.abs(x.m - midi) < Math.abs(s.m - midi)) s = x;
+    const rate = Math.pow(2, (midi - s.m) / 12), src = c.createBufferSource(), g = c.createGain();
+    src.buffer = s.buf; src.playbackRate.value = rate;
+    if (atk) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain * vel, t + atk); } else g.gain.setValueAtTime(gain * vel, t);
+    g.gain.setTargetAtTime(0, t + len, rel);
+    if (send) { const sg = c.createGain(); sg.gain.value = send; g.connect(sg); sg.connect(this.dSend); }
+    let head = src;
+    if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = 0.5; src.connect(f); head = f; }
+    head.connect(g);
+    const out = dest || this.bus.b;
+    if (pan && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(out); } else g.connect(out);
+    src.start(t); src.stop(Math.min(t + s.buf.duration / rate, t + len + rel * 8));
+    return { g, t };
+  }
+  // harmonium: håller ackordet, släpps när ackordet byts
+  harmonium(key, root, t, len) {
+    if (!this.extras) return;
+    const tri = this.triad(key, root); if (!tri || !this.setReady('harmonium')) return;
+    if (this.harm && this.harm.t < t) for (const v of this.harm.v) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, 0.08); } catch (e) {} }
+    let low = root; while (low < 110) low *= 2;
+    const v = [low, ...tri].map((f, i) => this.setNote('harmonium', f, t, len, i ? 0.8 : 0.6, { gain: 0.13, atk: 0.09, rel: 0.25, pan: 0.28, lp: 3200, send: 0.6 }));
+    this.harm = { key, t, v };
+  }
+  setSound(real) { this.useSamples = real; try { localStorage.setItem('ng-snd', real ? 'real' : 'synth'); } catch (e) {} if (real) this.loadSamples(); }
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const c = (this.ctx = new AC({ latencyHint: 'interactive' }));
+    this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.9;
+    // bort med muller under 35 Hz: det hörs inte i en telefon men får kompressorn att pumpa
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35; hp.Q.value = 0.7;
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 2.5; comp.attack.value = 0.008; comp.release.value = 0.25;
+    // lite mer volym efter kompressorn, och en snabb begränsare som tar topparna så att inget spricker
+    const make = c.createGain(); make.gain.value = 1.12;
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.0005; lim.release.value = 0.08;
+    // udda längd på kurvorna: tystnad blir exakt 0, ingen likström
+    // "inspelningsklang": lite bandmättnad och en lugn gemensam kompressor som limmar ihop instrumenten, och mjukare diskant som på en gammal skiva
+    const tape = c.createWaveShaper(), tc = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1; tc[i] = Math.tanh(1.25 * x) / Math.tanh(1.25); } tape.curve = tc; tape.oversample = '4x';
+    const glue = c.createDynamicsCompressor(); glue.threshold.value = -20; glue.knee.value = 8; glue.ratio.value = 2; glue.attack.value = 0.03; glue.release.value = 0.3;
+    const soft = c.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 9000; soft.gain.value = -2.5;
+    this.master.connect(hp); hp.connect(tape); tape.connect(glue); glue.connect(soft); soft.connect(comp); comp.connect(make); make.connect(lim); const outG = c.createGain(); outG.gain.value = 0.92; lim.connect(outG); outG.connect(c.destination);
+    // rumsklang: kort och mjuk, i stereo
+    this.verb = c.createConvolver(); this.verb.buffer = this.makeIR(1.7);
+    const ret = c.createGain(); ret.gain.value = 0.34; this.verb.connect(ret); ret.connect(this.master);
+    this.bus = {};
+    for (const k of ['g', 'b', 'd']) { const g = c.createGain(); g.gain.value = this.mix[k]; g.connect(this.master); this.bus[k] = g; }
+    const gs = c.createGain(); gs.gain.value = 0.24; this.bus.g.connect(gs); gs.connect(this.verb);
+    this.dSend = c.createGain(); this.dSend.gain.value = 0.16; this.dSend.connect(this.verb);
+    // trummor: mindre sub i bastrumman, så att gitarren och basen hörs
+    const dLow = c.createBiquadFilter(); dLow.type = 'lowshelf'; dLow.frequency.value = 90; dLow.gain.value = -6;
+    this.dIn = dLow; dLow.connect(this.bus.d);
+    // gitarrkropp: varm resonans + mjuk diskant
+    this.body = c.createBiquadFilter(); this.body.type = 'peaking'; this.body.frequency.value = 200; this.body.Q.value = 1.2; this.body.gain.value = 4.5;
+    const mid = c.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 2400; mid.Q.value = 0.9; mid.gain.value = -2;
+    const air = c.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 3800; air.Q.value = 0.4;
+    this.body.connect(mid); mid.connect(air); air.connect(this.bus.g);
+    this.noise = this.makeNoise(2);
+    this.shaper = c.createWaveShaper();
+    const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(2.4 * x); }
+    this.shaper.curve = curve; this.shaper.connect(this.bus.b);
+    // inspelade toner går förbi den syntetiska kroppen, med lite värme i botten
+    this.sbus = c.createBiquadFilter(); this.sbus.type = 'highpass'; this.sbus.frequency.value = 75; this.sbus.Q.value = 0.6;
+    const pres = c.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 3000; pres.Q.value = 0.8; pres.gain.value = 3;
+    const warm = c.createBiquadFilter(); warm.type = 'peaking'; warm.frequency.value = 105; warm.Q.value = 1.6; warm.gain.value = 3;
+    this.sbus.connect(warm); warm.connect(pres); pres.connect(this.bus.g);
+    if (this.useSamples) this.loadSamples();
+    this.loadSets();
+    if (this.mine) this.loadMine();
+    setTimeout(() => { for (const s of STRINGS) for (let f = 0; f <= 5; f++) this.ks(fq(s.freq, f), s.wound); }, 20);
+    const loop = () => { this.flush(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  // Rumsklang: några tidiga reflexer och en mjuk svans där diskanten dör ut först, olika i vänster och höger (stereo)
+  makeIR(sec) {
+    const c = this.ctx, sr = c.sampleRate, len = Math.floor(sec * sr), b = c.createBuffer(2, len, sr), pre = Math.floor(0.012 * sr);
+    const early = [[0.011, 0.5], [0.017, 0.36], [0.023, 0.3], [0.031, 0.22], [0.041, 0.16], [0.053, 0.12]];
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch); let lp = 0;
+      for (let i = pre; i < len; i++) {
+        const t = (i - pre) / (len - pre), k = 0.62 - 0.52 * t; // allt mörkare ju längre in i svansen
+        lp += ((Math.random() * 2 - 1) - lp) * k;
+        d[i] = lp * Math.exp(-6.2 * t) * Math.min(1, (i - pre) / (0.02 * sr)) * 0.55;
+      }
+      for (const [dt, a] of early) { const i = Math.floor((dt + (ch ? 0.0037 : 0)) * sr); if (i < len) d[i] += (ch ? -a : a) * 0.9; }
+    }
+    return b;
+  }
+  makeNoise(sec) {
+    const c = this.ctx, len = Math.floor(sec * c.sampleRate), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  // Karplus–Strong: en riktig fysikalisk modell av en knäppt sträng
+  ks(freq, wound) {
+    const key = Math.round(freq * 10) + (wound ? 'w' : 'n');
+    if (this.cache.has(key)) return this.cache.get(key);
+    const LK = 0.72, sr = this.ctx.sampleRate, N = Math.max(4, Math.floor(sr / freq - 0.5 - (1 - LK) / LK)), f0 = sr / (N + 0.5 + (1 - LK) / LK);
+    const secs = 2.6, len = Math.floor(secs * sr), out = new Float32Array(len), buf = new Float32Array(N);
+    const soft = wound ? 0.8 : 0.86; // nylon: fingertoppen ger ett mjukt, mörkt anslag
+    let prev = 0, mean = 0;
+    for (let i = 0; i < N; i++) { prev += (Math.random() * 2 - 1 - prev) * (1 - soft); buf[i] = prev; mean += prev; }
+    mean /= N;
+    const tmp = Float32Array.from(buf, (v) => v - mean), p = Math.max(1, Math.floor(N * 0.2));
+    for (let i = 0; i < N; i++) buf[i] = tmp[i] - 0.7 * tmp[(i - p + N) % N];
+    const t60 = wound ? 1.8 : 1.4, decay = Math.pow(0.001, 1 / (t60 * sr));
+    let idx = 0, peak = 0, lp = 0;
+    for (let i = 0; i < len; i++) {
+      const a = buf[idx], n = idx + 1 === N ? 0 : idx + 1;
+      out[i] = a; if (Math.abs(a) > peak) peak = Math.abs(a);
+      lp += LK * (0.5 * (a + buf[n]) - lp); buf[idx] = decay * lp; idx = n; // extra dämpning av diskanten, som nylon
+    }
+    const fade = Math.floor(0.05 * sr);
+    for (let i = 0; i < len; i++) { out[i] = (out[i] / (peak || 1)) * 0.5; if (i > len - fade) out[i] *= (len - i) / fade; }
+    const ab = this.ctx.createBuffer(1, len, sr); ab.copyToChannel(out, 0);
+    const res = { buf: ab, rate: freq / f0 };
+    this.cache.set(key, res); return res;
+  }
+  // en sträng kan bara låta med en ton: när en ny ton slås på samma sträng tystnar den förra
+  choke(str, t, g, end) {
+    if (str == null) return; this.ring = this.ring || [];
+    const prev = this.ring[str];
+    if (prev && prev.end > t && prev.t < t) { try { prev.g.gain.cancelScheduledValues(t); prev.g.gain.setTargetAtTime(0, t, 0.012); } catch (e) {} }
+    this.ring[str] = { g, t, end };
+  }
+  note(freq, t, { vel = 1, dur = null, wound = false, pan = 0, str = null } = {}) {
+    if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
+    if (this.samplesReady()) {
+      const c = this.ctx, midi = 69 + 12 * Math.log2(freq / 440);
+      // två närmaste inspelningarna; ibland tas den andra, så att samma ton inte låter exakt likadant varje gång
+      const near = this.smp.slice().sort((a, b) => Math.abs(a.m - midi) - Math.abs(b.m - midi));
+      const s = near[1] && Math.abs(near[1].m - midi) <= 2 && Math.random() < 0.4 ? near[1] : near[0];
+      const cents = (Math.random() - 0.5) * 7; // en riktig gitarr är aldrig helt perfekt stämd
+      const rate = Math.pow(2, (midi - s.m + cents / 100) / 12), src = c.createBufferSource();
+      src.buffer = s.buf; src.playbackRate.value = rate;
+      const g = c.createGain(); g.gain.setValueAtTime(SAMPLE_GAIN * vel, t);
+      const end = dur ? t + dur + 0.25 : t + s.buf.duration / rate;
+      if (dur) g.gain.setTargetAtTime(0, t + dur, 0.016);
+      // mjukare anslag gör tonen mörkare, som när fingret tar strängen lätt
+      const tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.Q.value = 0.5;
+      tone.frequency.setValueAtTime(6000 + 10000 * Math.min(1, vel), t); tone.frequency.setTargetAtTime(4500 + 6000 * Math.min(1, vel), t + 0.03, 0.5);
+      src.connect(tone); tone.connect(g); this.choke(str, t, g, end);
+      if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.sbus); } else g.connect(this.sbus);
+      src.start(t); src.stop(end); return;
+    }
+    const c = this.ctx, k = this.ks(freq, wound), src = c.createBufferSource();
+    src.buffer = k.buf; src.playbackRate.value = k.rate;
+    const g = c.createGain(); g.gain.setValueAtTime(0.45 * vel, t);
+    const end = dur ? t + dur + 0.25 : t + k.buf.duration / k.rate;
+    if (dur) g.gain.setTargetAtTime(0, t + dur, 0.016);
+    src.connect(g); this.choke(str, t, g, end);
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.body); } else g.connect(this.body);
+    src.start(t); src.stop(end);
+  }
+  strum(frets, t, dir = 'D', { vel = 1, stagger = 0.016, strings = null, dur = null } = {}) {
+    // hela slag spelas med dina inspelningar om de finns (mjukt eller kraftigt nedslag, uppslag)
+    if (!strings && !dur && this.mine && this.myStrums) {
+      const v = vel * (this.energy || 1), ty = dir === 'U' ? 'upp' : v >= 0.78 ? 'hard' : 'mjuk';
+      const lvl = ty === 'hard' ? Math.min(1.25, v) * 0.85 : ty === 'mjuk' ? 0.55 + v * 0.9 : 0.6 + v * 0.6;
+      const tt = t + (Math.random() - 0.5) * 0.008;
+      if (this.playMine(frets, tt, ty, lvl)) { this.lastShape = frets.join(','); this.lastStrumT = tt; return; }
+    }
+    let order = [0, 1, 2, 3, 4, 5]; if (dir === 'U') order.reverse();
+    if (strings) order = order.filter((i) => strings.includes(i));
+    t += (Math.random() - 0.5) * 0.008; // ingen människa slår exakt på klickspåret
+    vel *= this.energy || 1;
+    // ackordbyte: fingrarna lyfter (strängarna tystnar en kort stund) och ibland hörs ett skrap från de lindade strängarna
+    const shape = frets.join(',');
+    if (!strings && this.lastShape && this.lastShape !== shape && t - (this.lastStrumT || 0) > 0.12) this.lift(t);
+    if (!strings) { this.lastShape = shape; this.lastStrumT = t; }
+    const spread = stagger * (0.8 + Math.random() * 0.45); // vissa slag är snabbare, andra lite lojare
+    let k = 0; const hit = [];
+    for (const i of order) {
+      const f = frets[i]; if (f < 0) continue;
+      if (dir === 'U' && i < 2 && !strings) continue; // uppslag träffar mest de ljusa strängarna
+      // nedslag: basen tyngst och diskanten lättare. Uppslag: tvärtom, och svagare
+      const slope = dir === 'U' ? 0.72 + (i - 2) * 0.07 : 1.08 - i * 0.06;
+      const s = STRINGS[i], v = vel * slope * (0.82 + Math.random() * 0.2);
+      this.note(fq(s.freq, f), t + k * spread * (0.8 + Math.random() * 0.4), { vel: v, dur, wound: s.wound, pan: -0.12 + (i - 2.5) * 0.1, str: i });
+      hit.push(i); k++;
+    }
+    // fingrarnas och naglarnas drag över strängarna
+    if (k > 2 && this.samplesReady()) this.brush(t, k * spread, vel, dir);
+    this.queue.push({ t, type: 'pluck', strings: hit });
+  }
+  lift(t) {
+    const at = t - 0.03;
+    for (const r of this.ring || []) if (r && r.end > at && r.t < at) { try { r.g.gain.cancelScheduledValues(at); r.g.gain.setTargetAtTime(0, at, 0.014); } catch (e) {} }
+    if (!this.samplesReady() || Math.random() > 0.55) return;
+    const c = this.ctx, src = c.createBufferSource(); src.buffer = this.noise;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 6;
+    const s0 = t - 0.07; bp.frequency.setValueAtTime(900 + Math.random() * 400, s0); bp.frequency.linearRampToValueAtTime(2200 + Math.random() * 900, s0 + 0.05);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(0.035, s0 + 0.015); g.gain.linearRampToValueAtTime(0.0001, s0 + 0.055);
+    src.connect(bp); bp.connect(g); g.connect(this.sbus); src.start(s0, Math.random() * 1.5); src.stop(s0 + 0.08);
+  }
+  brush(t, len, vel, dir) {
+    const c = this.ctx, src = c.createBufferSource(); src.buffer = this.noise;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(dir === 'U' ? 4200 : 2200, t); bp.frequency.linearRampToValueAtTime(dir === 'U' ? 2400 : 4200, t + len);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045 * vel, t + 0.004);
+    g.gain.setTargetAtTime(0.0001, t + len, 0.012);
+    src.connect(bp); bp.connect(g); g.connect(this.sbus);
+    src.start(t, Math.random() * 1.5); src.stop(t + len + 0.1);
+  }
+  noiseHit(t, { type = 'bandpass', freq = 2000, q = 1, vel = 0.2, decay = 0.03, dest, send = false, hp = 0 }) {
+    const c = this.ctx, src = c.createBufferSource(); src.buffer = this.noise;
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain(); g.gain.setValueAtTime(vel, t); g.gain.setTargetAtTime(0.0001, t + 0.002, decay);
+    let head = f; src.connect(f);
+    if (hp) { const h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = hp; f.connect(h); head = h; }
+    head.connect(g); g.connect(dest || this.bus.d); if (send) g.connect(this.dSend);
+    src.start(t, Math.random() * 1.5); src.stop(t + decay * 8 + 0.05);
+  }
+  chop(frets, t, { vel = 1 } = {}) {
+    // reggaeskank som på skivorna: kort, dämpat ackord på en ren elgitarr (inspelade toner) i stället för nylon
+    if (this.setReady('elgitarr')) {
+      const amp = this.ampIn('ren'); let k = 0;
+      for (const i of [2, 3, 4, 5]) { const f = frets[i]; if (f < 0) continue;
+        this.setNote('elgitarr', fq(STRINGS[i].freq, f), t + k * 0.006, 0.075, vel * (0.85 + Math.random() * 0.2), { gain: 0.42, rel: 0.012, dest: amp }); k++; }
+      this.noiseHit(t, { freq: 2600, q: 1.4, vel: 0.06 * vel, decay: 0.01, dest: this.bus.g });
+      this.queue.push({ t, type: 'pluck', strings: [3, 4, 5] }); return;
+    }
+    this.strum(frets, t, 'D', { vel: vel * 1.15, stagger: 0.007, strings: [3, 4, 5], dur: 0.095 });
+    this.noiseHit(t, { freq: 2600, q: 1.4, vel: 0.1 * vel, decay: 0.012, dest: this.bus.g });
+  }
+  scratch(t) {
+    this.noiseHit(t, { freq: 1700, q: 1.1, vel: 0.32, decay: 0.018, dest: this.bus.g });
+    this.noiseHit(t + 0.008, { freq: 3400, q: 1.5, vel: 0.12, decay: 0.012, dest: this.bus.g });
+    this.queue.push({ t, type: 'pluck', strings: [3, 4, 5] });
+  }
+  chuck(frets, t) { // dämpat slag: handkanten landar direkt på strängarna
+    if (this.mine && this.myStrums && this.playMine(frets, t, 'dampat', 0.85)) return;
+    this.strum(frets, t, 'D', { vel: 0.5, stagger: 0.005, dur: 0.035 });
+    this.noiseHit(t, { freq: 900, q: 0.8, vel: 0.38, decay: 0.026, dest: this.bus.g });
+    this.noiseHit(t + 0.004, { freq: 2800, q: 1.2, vel: 0.13, decay: 0.015, dest: this.bus.g });
+    this.queue.push({ t, type: 'pluck', strings: [0, 1, 2, 3, 4, 5] });
+  }
+  thumb(frets, t) {
+    for (let i = 0; i < 3; i++) if (frets[i] >= 0) {
+      const s = STRINGS[i]; this.note(fq(s.freq, frets[i]), t, { vel: 0.9, dur: 0.4, wound: true, pan: -0.15 });
+      this.queue.push({ t, type: 'pluck', strings: [i] }); return;
+    }
+  }
+  bass(freq, t, len, vel = 1) {
+    if (this.setReady('bass')) return this.setNote('bass', freq, t, len, vel, { lp: 2200, gain: 0.62 });
+    if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
+    const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), lp = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = freq; o2.frequency.value = freq; g2.gain.value = 0.45;
+    lp.type = 'lowpass'; lp.Q.value = 0.9; lp.frequency.setValueAtTime(1100, t); lp.frequency.setTargetAtTime(230, t + 0.01, 0.06);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.62 * vel, t + 0.01);
+    g.gain.setTargetAtTime(0.42 * vel, t + 0.02, 0.12); g.gain.setTargetAtTime(0.0001, t + len, 0.025);
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(this.shaper);
+    o.start(t); o2.start(t); o.stop(t + len + 0.25); o2.stop(t + len + 0.25);
+  }
+  kick(t, vel = 1) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+    g.gain.setValueAtTime(0.95 * vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    o.connect(g); g.connect(this.bus.d); o.start(t); o.stop(t + 0.5);
+    this.noiseHit(t, { type: 'lowpass', freq: 2500, q: 0.5, vel: 0.22 * vel, decay: 0.006 });
+  }
+  rim(t, vel = 1) {
+    const c = this.ctx;
+    for (const [f, a, d] of [[1720, 0.3, 0.012], [560, 0.32, 0.022]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = f > 1000 ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(a * vel, t); g.gain.setTargetAtTime(0.0001, t + 0.001, d);
+      o.connect(g); g.connect(this.bus.d); g.connect(this.dSend); o.start(t); o.stop(t + 0.2);
+    }
+    this.noiseHit(t, { freq: 3300, q: 2, vel: 0.22 * vel, decay: 0.018, send: true });
+  }
+  hat(t, vel = 1, open = false) {
+    this.noiseHit(t, { freq: 10500, q: 0.8, vel: 0.28 * vel, decay: open ? 0.09 : 0.016, hp: 7200 });
+  }
+  shaker(t, vel = 1) {
+    this.noiseHit(t, { freq: 6200, q: 1.3, vel: 0.13 * vel, decay: 0.028, hp: 3500 });
+  }
+  click(t, accent) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = accent ? 1680 : 1120;
+    g.gain.setValueAtTime(accent ? 0.32 : 0.18, t); g.gain.setTargetAtTime(0.0001, t + 0.001, 0.012);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.1);
+  }
+  // riktiga inspelade trummor (Pearl Master Studio, AVL Drumkits, Berklee), laddas första gången de behövs
+  loadDrums() {
+    if (this.drumReq || !this.ctx) return; this.drumReq = true; this.drumBufs = this.drumBufs || {};
+    const names = new Set(); Object.values(DRUM_FILES).forEach((m) => Object.values(m).forEach((n) => n && names.add(n)));
+    names.forEach((n) => fetch('audio/drums/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej))).then((buf) => { this.drumBufs[n] = buf; }).catch(() => {}));
+  }
+  // Elgitarr: en ljusare sträng (Karplus–Strong med mindre dämpning) genom en liten förstärkare, ren eller med crunch
+  ksEl(freq) {
+    const key = 'e' + Math.round(freq * 10); if (this.cache.has(key)) return this.cache.get(key);
+    const LK = 0.94, sr = this.ctx.sampleRate, N = Math.max(4, Math.floor(sr / freq - 0.5 - (1 - LK) / LK)), f0 = sr / (N + 0.5 + (1 - LK) / LK);
+    const len = Math.floor(2.8 * sr), out = new Float32Array(len), buf = new Float32Array(N);
+    let prev = 0, mean = 0; for (let i = 0; i < N; i++) { prev += (Math.random() * 2 - 1 - prev) * 0.65; buf[i] = prev; mean += prev; } mean /= N;
+    const tmp = Float32Array.from(buf, (v) => v - mean), pp = Math.max(1, Math.floor(N * 0.13)); for (let i = 0; i < N; i++) buf[i] = tmp[i] - 0.8 * tmp[(i - pp + N) % N];
+    const decay = Math.pow(0.001, 1 / (2.6 * sr)); let idx = 0, peak = 0, lp = 0;
+    for (let i = 0; i < len; i++) { const a = buf[idx], n = idx + 1 === N ? 0 : idx + 1; out[i] = a; if (Math.abs(a) > peak) peak = Math.abs(a); lp += LK * (0.5 * (a + buf[n]) - lp); buf[idx] = decay * lp; idx = n; }
+    const fade = Math.floor(0.05 * sr); for (let i = 0; i < len; i++) { out[i] = (out[i] / (peak || 1)) * 0.5; if (i > len - fade) out[i] *= (len - i) / fade; }
+    const ab = this.ctx.createBuffer(1, len, sr); ab.copyToChannel(out, 0);
+    const res = { buf: ab, rate: freq / f0 }; this.cache.set(key, res); return res;
+  }
+  ampIn(tone) {
+    this.amps = this.amps || {}; if (this.amps[tone]) return this.amps[tone];
+    const c = this.ctx, crunch = tone === 'crunch', inp = c.createGain(), hp = c.createBiquadFilter(), ws = c.createWaveShaper(), mid = c.createBiquadFilter(), lp = c.createBiquadFilter(), out = c.createGain(), send = c.createGain();
+    inp.gain.value = crunch ? 3.2 : 1.1; hp.type = 'highpass'; hp.frequency.value = 95;
+    const k = crunch ? 6 : 1.4, curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(k * x) / Math.tanh(k); } ws.curve = curve; ws.oversample = '2x';
+    mid.type = 'peaking'; mid.frequency.value = crunch ? 850 : 1200; mid.Q.value = 0.8; mid.gain.value = crunch ? 4 : 2;
+    lp.type = 'lowpass'; lp.frequency.value = crunch ? 3600 : 5600; lp.Q.value = 0.6; out.gain.value = crunch ? 0.3 : 0.62; send.gain.value = 0.28;
+    inp.connect(hp); hp.connect(ws); ws.connect(mid); mid.connect(lp); lp.connect(out); out.connect(this.bus.g); out.connect(send); send.connect(this.verb);
+    return (this.amps[tone] = inp);
+  }
+  elNote(freq, t, { vel = 1, dur = null, pan = 0 } = {}, tone = 'ren') {
+    if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
+    const c = this.ctx, k = this.ksEl(freq), src = c.createBufferSource(), g = c.createGain();
+    src.buffer = k.buf; src.playbackRate.value = k.rate; g.gain.setValueAtTime(0.42 * vel, t);
+    const end = dur ? t + dur + 0.2 : t + k.buf.duration / k.rate; if (dur) g.gain.setTargetAtTime(0, t + dur, 0.014);
+    src.connect(g);
+    if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(this.ampIn(tone)); } else g.connect(this.ampIn(tone));
+    src.start(t); src.stop(end);
+  }
+  strumEl(frets, t, dir = 'D', { vel = 1, stagger = 0.011, strings = null, dur = null, tone = 'ren' } = {}) {
+    let order = [0, 1, 2, 3, 4, 5]; if (dir === 'U') order.reverse(); if (strings) order = order.filter((i) => strings.includes(i));
+    let k = 0; const hit = [];
+    for (const i of order) {
+      const f = frets[i]; if (f < 0) continue; if (dir === 'U' && i < 2 && !strings) continue;
+      const st = STRINGS[i]; this.elNote(fq(st.freq, f), t + k * stagger * (0.85 + Math.random() * 0.3), { vel: vel * (dir === 'U' ? 0.7 : 1) * (0.86 + Math.random() * 0.14), dur, pan: (i - 2.5) * 0.08 }, tone);
+      hit.push(i); k++;
+    }
+    this.queue.push({ t, type: 'pluck', strings: hit });
+  }
+  // Beatstudion: trummor med valbar karaktär (djup, snärtig, tight …). Riktiga ljud om de finns, annars elektroniska.
+  drum(kind, t, vel = 1, ch = '', kit = this.kit || 'riktig') {
+    const c = this.ctx, d = this.dIn || this.bus.d;
+    if (kit !== 'elektronisk') {
+      const m = DRUM_FILES[kind], f = m && (ch in m ? m[ch] : m._), buf = f && this.drumBufs && this.drumBufs[f];
+      if (!this.drumReq) this.loadDrums();
+      if (buf) {
+        const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.02;
+        g.gain.value = vel * (DRUM_GAIN[kind] || 1); src.connect(g); g.connect(d);
+        if (['snare', 'rim', 'clap', 'tom', 'crash', 'ride'].includes(kind)) g.connect(this.dSend);
+        src.start(t); return;
+      }
+    }
+    const tone = (f0, f1, dec, a, type = 'sine') => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t);
+      if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dec * 0.4);
+      g.gain.setValueAtTime(a * vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + dec);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t + dec + 0.05);
+    };
+    if (kind === 'kick') {
+      if (ch === 'snartig') { tone(210, 52, 0.22, 1); this.noiseHit(t, { type: 'highpass', freq: 3000, q: 0.7, vel: 0.3 * vel, decay: 0.004 }); }
+      else if (ch === 'lofi') { tone(100, 45, 0.32, 1); this.noiseHit(t, { type: 'lowpass', freq: 700, q: 0.8, vel: 0.25 * vel, decay: 0.02 }); }
+      else if (ch === 'tight') { tone(135, 55, 0.14, 0.95); this.noiseHit(t, { type: 'lowpass', freq: 3000, q: 0.5, vel: 0.16 * vel, decay: 0.004 }); }
+      else { tone(120, 38, 0.65, 1.05); tone(58, 0, 0.5, 0.25); }
+    } else if (kind === 'snare') {
+      if (ch === 'kant') this.rim(t, vel);
+      else if (ch === 'borste') this.noiseHit(t, { freq: 3200, q: 0.6, vel: 0.32 * vel, decay: 0.13, send: true, hp: 700 });
+      else if (ch === 'tight') { tone(240, 180, 0.08, 0.35, 'triangle'); this.noiseHit(t, { freq: 4200, q: 1, vel: 0.5 * vel, decay: 0.03, send: true, hp: 1500 }); }
+      else { tone(200, 160, 0.14, 0.4, 'triangle'); this.noiseHit(t, { freq: 2600, q: 0.8, vel: 0.55 * vel, decay: 0.07, send: true, hp: 900 }); }
+    } else if (kind === 'rim') this.rim(t, vel);
+    else if (kind === 'clap') { for (const dt of [0, 0.011, 0.023]) this.noiseHit(t + dt, { freq: 1400, q: 1.1, vel: 0.45 * vel, decay: dt === 0.023 ? 0.06 : 0.008, send: true, hp: 600 }); }
+    else if (kind === 'hat') this.noiseHit(t, { freq: 10500, q: 0.8, vel: 0.3 * vel, decay: ch === 'luftig' ? 0.03 : 0.012, hp: ch === 'luftig' ? 5500 : 7800 });
+    else if (kind === 'ohat') this.noiseHit(t, { freq: 9000, q: 0.7, vel: 0.28 * vel, decay: ch === 'luftig' ? 0.2 : 0.09, hp: 6000 });
+    else if (kind === 'shaker') this.shaker(t, vel * 1.2);
+    else if (kind === 'cowbell') { tone(587, 0, 0.25, 0.16, 'square'); tone(845, 0, 0.25, 0.12, 'square'); }
+    else if (kind === 'tom') tone(ch === 'hog' ? 230 : 130, ch === 'hog' ? 165 : 88, 0.35, 0.8);
+    else if (kind === 'b808') { tone(150, 46, ch === 'lang' ? 1.5 : 0.65, 1.1); this.noiseHit(t, { type: 'lowpass', freq: 1800, q: 0.5, vel: 0.12 * vel, decay: 0.004 }); }
+    else if (kind === 'conga') { const f = ch === 'hog' ? 340 : ch === 'oppen' ? 260 : 210; tone(f * 1.08, f, ch === 'oppen' ? 0.4 : 0.22, 0.7); this.noiseHit(t, { freq: 2000, q: 1, vel: 0.08 * vel, decay: 0.006 }); }
+    else if (kind === 'bongo') tone(ch === 'hog' ? 560 : 410, ch === 'hog' ? 520 : 380, 0.13, 0.6);
+    else if (kind === 'tamb') { for (const dt of [0, 0.007, 0.015]) this.noiseHit(t + dt, { freq: 9000, q: 1.2, vel: 0.16 * vel, decay: 0.03, hp: 6000 }); }
+    else if (kind === 'ride') { if (ch === 'klocka') { tone(880, 0, 0.6, 0.1, 'square'); tone(1320, 0, 0.5, 0.07, 'square'); } this.noiseHit(t, { freq: 7600, q: 0.5, vel: 0.17 * vel, decay: 0.32, hp: 4500, send: true }); }
+    else if (kind === 'crash') this.noiseHit(t, { freq: 6000, q: 0.4, vel: 0.36 * vel, decay: 0.85, hp: 3500, send: true });
+    else if (kind === 'snap') this.noiseHit(t, { freq: 2900, q: 3, vel: 0.5 * vel, decay: 0.014, send: true });
+    else if (kind === 'wood') tone(ch === 'hog' ? 1250 : 880, 0, 0.06, 0.45, 'triangle');
+    else if (kind === 'clave') tone(2500, 0, 0.05, 0.4);
+  }
+  // bas med karaktär: dub (djup och mjuk), rund (som kompbandet) eller snärtig (funk)
+  bassAs(freq, t, len, vel = 1, ch = 'rund') {
+    if (!['dub', 'snartig', 'sub', 'synt', 'akustisk', 'mjuk'].includes(ch)) return this.bass(freq, t, len, vel);
+    // inspelade basar: dub = elbas med mörk ton, mjuk = elbas med fingrarna, akustisk = kontrabas
+    if (ch === 'akustisk' && this.setReady('kontrabas')) return this.setNote('kontrabas', freq, t, len, vel, { lp: 3000, gain: 0.7, rel: 0.08 });
+    if ((ch === 'dub' || ch === 'mjuk') && this.setReady('bass')) return this.setNote('bass', freq, t, len, vel, { lp: ch === 'dub' ? 650 : 1400, gain: ch === 'dub' ? 0.78 : 0.62, rel: ch === 'dub' ? 0.07 : 0.05 });
+    if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
+    const c = this.ctx, o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+    lp.type = 'lowpass';
+    if (ch === 'dub') {
+      o.type = 'sine'; lp.frequency.value = 260; lp.Q.value = 0.7;
+      const sub = c.createOscillator(), sg = c.createGain(); sub.type = 'sine'; sub.frequency.value = freq / 2; sg.gain.value = 0.35;
+      sub.connect(sg); sg.connect(lp); sub.start(t); sub.stop(t + len + 0.4);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.75 * vel, t + 0.02); g.gain.setTargetAtTime(0.0001, t + len, 0.06);
+    } else if (ch === 'akustisk' || ch === 'mjuk') {
+      // akustisk: en knäppt kontrabas med kort klang; mjuk: en elbas spelad med fingrarna
+      const ak = ch === 'akustisk', o2 = c.createOscillator(), g2 = c.createGain();
+      o.type = 'sine'; o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = ak ? 0.18 : 0.1;
+      o2.connect(g2); g2.connect(lp); o2.start(t); o2.stop(t + len + 0.6);
+      lp.Q.value = 0.7; lp.frequency.setValueAtTime(ak ? 1400 : 700, t); lp.frequency.setTargetAtTime(ak ? 350 : 420, t + 0.01, ak ? 0.06 : 0.15);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((ak ? 0.85 : 0.7) * vel, t + (ak ? 0.006 : 0.012));
+      g.gain.setTargetAtTime(0.0001, t + 0.02, ak ? 0.22 : 0.4); g.gain.setTargetAtTime(0.0001, t + len, 0.04);
+      o.frequency.value = freq; o.connect(lp); lp.connect(g); g.connect(this.bus.b); o.start(t); o.stop(t + len + 0.6); return;
+    } else if (ch === 'sub') {
+      o.type = 'sine'; lp.frequency.value = 400; o.frequency.setValueAtTime(freq * 1.06, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.05);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * vel, t + 0.012); g.gain.setTargetAtTime(0.0001, t + len, 0.09);
+      o.connect(lp); lp.connect(g); g.connect(this.shaper); o.start(t); o.stop(t + len + 0.6); return;
+    } else if (ch === 'synt') {
+      o.type = 'square'; lp.Q.value = 2; lp.frequency.setValueAtTime(1500, t); lp.frequency.setTargetAtTime(600, t + 0.01, 0.1);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32 * vel, t + 0.008); g.gain.setTargetAtTime(0.0001, t + len, 0.03);
+    } else {
+      o.type = 'sawtooth'; lp.Q.value = 5; lp.frequency.setValueAtTime(2400, t); lp.frequency.setTargetAtTime(360, t + 0.004, 0.045);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * vel, t + 0.005); g.gain.setTargetAtTime(0.25 * vel, t + 0.03, 0.08); g.gain.setTargetAtTime(0.0001, t + len, 0.02);
+    }
+    o.frequency.value = freq; o.connect(lp); lp.connect(g); g.connect(this.shaper);
+    o.start(t); o.stop(t + len + 0.4);
+  }
+  // egna inspelade ljud i samplern
+  sampleHit(buf, t, vel = 1, { semi = 0, len = 0 } = {}) {
+    const c = this.ctx, src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, semi / 12);
+    src.buffer = buf; src.playbackRate.value = rate; g.gain.setValueAtTime(vel, t);
+    const full = buf.duration / rate, end = len ? Math.min(full, len) : full;
+    if (end < full) g.gain.setTargetAtTime(0.0001, t + Math.max(0.01, end - 0.03), 0.01);
+    src.connect(g); g.connect(this.bus.d); src.start(t); src.stop(t + end + 0.12);
+  }
+  // ackordets tre toner i orgelns läge (mellan A3 och A4)
+  triad(key, root) {
+    const ch = key && CHORD_DB[key]; if (!ch || !root) return null;
+    let f = root; while (f < 220) f *= 2; while (f >= 440) f /= 2;
+    const minor = /^[A-G][#b]?m(?!aj)/.test(key) || /moll/i.test(ch.name || '');
+    return [f, f * Math.pow(2, (minor ? 3 : 4) / 12), f * Math.pow(2, 7 / 12)];
+  }
+  // en enkel orgel (dragstänger 8', 4' och 2 2/3') för reggaens "bubbla"
+  // Hammondorgel: dragstänger 16', 8', 5 1/3' och 4', klick när tangenten går ner, och en roterande högtalare (Leslie) som svävar
+  organ(freqs, t, dur, vel = 1) {
+    const c = this.ctx, tr = this.transpose ? Math.pow(2, this.transpose / 12) : 1;
+    if (!this.leslie) {
+      const inp = c.createGain(), dl = c.createDelay(0.02), lfo = c.createOscillator(), dep = c.createGain(), am = c.createGain(), lfoA = c.createGain();
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.4;
+      const drive = c.createWaveShaper(), cv = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1; cv[i] = Math.tanh(1.8 * x) / Math.tanh(1.8); } drive.curve = cv;
+      dl.delayTime.value = 0.004; lfo.frequency.value = 6.4; dep.gain.value = 0.0009; lfo.connect(dep); dep.connect(dl.delayTime);
+      am.gain.value = 0.85; lfoA.gain.value = 0.15; lfo.connect(lfoA); lfoA.connect(am.gain);
+      const out = c.createGain(); out.gain.value = 1;
+      inp.connect(drive); drive.connect(lp); lp.connect(dl); dl.connect(am); am.connect(out);
+      let dest = this.bus.b; if (c.createStereoPanner) { const pn = c.createStereoPanner(), pl = c.createGain(); pn.pan.value = 0.3; pl.gain.value = 0.35; lfo.connect(pl); pl.connect(pn.pan); out.connect(pn); dest = pn; pn.connect(this.bus.b); } else out.connect(dest);
+      out.connect(this.dSend); lfo.start(); this.leslie = inp;
+    }
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * vel, t + 0.004); g.gain.setTargetAtTime(0.0001, t + dur, 0.012);
+    g.connect(this.leslie);
+    for (const f of freqs) [[0.5, 0.55], [1, 1], [1.5, 0.5], [2, 0.42]].forEach(([h, a]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = f * h * tr * (1 + (Math.random() - 0.5) * 0.002); og.gain.value = a;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.1);
+    });
+    // klick
+    const src = c.createBufferSource(); src.buffer = this.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3000; bp.Q.value = 1.2;
+    const kg = c.createGain(); kg.gain.setValueAtTime(0.012 * vel, t); kg.gain.setTargetAtTime(0.0001, t + 0.001, 0.003);
+    src.connect(bp); bp.connect(kg); kg.connect(this.leslie); src.start(t, Math.random()); src.stop(t + 0.03);
+  }
+  band(style, step, t, sd, root, key, bar = 0) {
+    this.activeAt = performance.now();
+    if (style && style.startsWith('beat:')) { const b = MY_BEATS.find((x) => x.id === style.slice(5)); if (b) this.kit = b.kit || 'riktig'; const mi = !!(key && CHORD_DB[key] && /^[A-G][#b]?m(?!aj)/.test(CHORD_DB[key].name)); if (b) for (const k of [0, 1]) beatStep(b, step * 2 + k, t + k * (sd / 2) * (1 + (b.swing || 0)), sd / 2, root, mi); return; }
+    const r = root, fifth = r * 1.4983, oct = r * 2;
+    // Låtkompen spelas med riktiga inspelade trummor, en varm bas och lite mänsklig ojämnhet, så att det känns som ett band
+    const hum = (dt = 0.007) => t + Math.random() * dt, vv = (a, j = 0.16) => a * (1 - j / 2 + Math.random() * j);
+    // energi: versen lite lugnare, refrängen lite starkare. Första takten: bara bastrumma, sedan kommer bandet in
+    const E = this.energy || 1, intro = this.sinceStart === 0;
+    const D = (kind, vel, ch = '', dt = 0) => { if (intro && kind !== 'kick') return; this.drum(kind, hum() + dt, vv(vel * E * (intro ? 0.7 : 1)), ch, 'riktig'); };
+    const fill = bar % 4 === 3 && !intro, tri = this.triad(key, r);
+    if (this.meter === 3) { // valstakt: BOM-tjack-tjack, basen på ettan och en kvint på trean
+      D('hat', step % 2 ? 0.32 : 0.5, 'luftig');
+      if (step === 0) { D('kick', 0.85, 'djup'); this.bassAs(r, t, sd * 1.8, 0.85, 'mjuk'); }
+      if (step === 2 || step === 4) D(E >= 1.1 ? 'snare' : 'rim', 0.42);
+      if (step === 4) this.bassAs(fifth, t, sd * 1.4, 0.6, 'mjuk');
+      if (fill && step === 5) D('tom', 0.4);
+      return;
+    }
+    if (style === 'reggae') { // One Drop: allt landar på 3, orgeln studsar på &
+      D('hat', step % 2 ? 0.7 : 0.38, 'luftig');
+      if (step === 4) { D('kick', 1.05, 'djup'); D('rim', 0.95); }
+      if (step === 7 && bar % 2 === 1) D('ohat', 0.3, 'tight');
+      if (fill && step === 7) { D('snare', 0.45); D('snare', 0.6, '', sd / 2); }
+      if (step === 0) this.bassAs(r, t, sd * 1.7, 0.8, 'dub');
+      if (step === 3) this.bassAs(fifth, t, sd * 0.7, 0.68, 'dub');
+      if (step === 4) this.bassAs(r, t, sd * 1.5, 0.8, 'dub');
+      if (step === 6) this.bassAs(oct, t, sd * 0.75, 0.64, 'dub');
+      if (tri && step % 2) { this.organ(tri, hum(), sd * 0.42, 0.9); this.organ(tri, hum() + sd / 2, sd * 0.3, 0.45); }
+    } else if (style === 'steppers') { // Steppers: bastrumma på varje slag
+      D('hat', step % 2 ? 0.75 : 0.4, step === 7 ? 'luftig' : '');
+      if (step === 7) D('ohat', 0.28, 'tight');
+      if (step % 2 === 0) D('kick', 0.95, 'tight');
+      if (step === 4) D('rim', 0.95);
+      if (fill && step === 6) { D('snare', 0.5); D('snare', 0.65, '', sd / 2); }
+      if (step === 0 || step === 2 || step === 4) this.bassAs(r, t, sd * 0.85, 0.9, 'dub');
+      if (step === 6) this.bassAs(oct, t, sd * 0.85, 0.8, 'dub');
+      if (step === 7) this.bassAs(fifth, t, sd * 0.6, 0.7, 'dub');
+      if (tri && step % 2) this.organ(tri, hum(), sd * 0.4, 0.8);
+    } else if (style === 'acoustic') { // akustiskt: shaker, borste och kontrabas (väljs bara om du vill ha shakern)
+      D('shaker', step % 2 ? 0.4 : 0.7);
+      if (step === 0) D('kick', 0.9, 'djup');
+      if (step === 5) D('kick', 0.55, 'djup');
+      if (step === 2 || step === 6) D('snare', 0.8, 'borste');
+      if (fill && step === 7) { D('tom', 0.55, 'hog'); D('tom', 0.65, '', sd / 2); }
+      if (step === 0 && bar % 4 === 0) D('ride', 0.22, 'klocka');
+      if (step === 0) this.bassAs(r, t, sd * 2, 0.9, 'akustisk');
+      if (step === 3) this.bassAs(oct, t, sd * 0.8, 0.7, 'akustisk');
+      if (step === 4) this.bassAs(r, t, sd * 1.7, 0.85, 'akustisk');
+      if (step === 7) this.bassAs(fifth, t, sd * 0.8, 0.7, 'akustisk');
+    } else if (style === 'folk') { // lägereld/visa: mjuk bastrumma och kantslag på 2 och 4. Inga borstar eller hi-hat som skallrar
+      if (step === 0) D('kick', 0.8, 'djup');
+      if (step === 4) D('kick', 0.55, 'djup');
+      if (step === 2 || step === 6) D('rim', 0.42);
+      if (fill && step === 7) D('tom', 0.4);
+      if (step === 0) this.bassAs(r, t, sd * 3.5, 0.85, 'mjuk');
+      if (step === 4) this.bassAs(bar % 2 ? fifth : r, t, sd * 3.5, 0.75, 'mjuk');
+    } else if (style === 'piano') { // pianoballad (Let It Be, Imagine): pianot bär låten, trummorna kommer först i refrängen
+      const lowR = (() => { let f = r; while (f < 98) f *= 2; return f; })();
+      if (this.extras && tri && step % 2 === 0) tri.forEach((f, i) => this.setNote('piano', f, hum(0.012), sd * 2.1, (step === 0 ? 0.95 : 0.7) * (i ? 0.85 : 1) * E, { gain: 0.16, rel: 0.12, pan: 0.18, send: 0.5 }));
+      if (this.extras && (step === 0 || step === 4)) { this.setNote('piano', lowR, t, sd * 4.1, 0.85 * E, { gain: 0.2, rel: 0.15, pan: 0.1 }); this.setNote('piano', lowR / 2, t, sd * 4.1, 0.6 * E, { gain: 0.2, rel: 0.15, pan: 0.1 }); }
+      if (step === 0) this.bassAs(r, t, sd * 3.8, 0.75, 'mjuk');
+      if (E >= 1 || !this.extras) { if (step === 0) D('kick', 0.7, 'djup'); if (step === 4) D(this.extras ? 'snare' : 'rim', 0.5); if (fill && step === 7) D('tom', 0.45); }
+    } else if (style === 'country') { // country och visa: boom-chick med kontrabas på 1 och 3, kantslag på 2 och 4, inga skallror
+      if (step === 0) D('kick', 0.7, 'tight');
+      if (step === 4) D('kick', 0.45, 'tight');
+      if (step === 2 || step === 6) D('rim', 0.5);
+      if (fill && step === 7) D('snare', 0.4);
+      // kontrabasen en oktav upp: tydligare i en telefon och mindre mull
+      if (step === 0) this.bassAs(oct, t, sd * 1.8, 0.75, 'akustisk');
+      if (step === 4) this.bassAs(bar % 2 ? fifth * 2 : r * 1.498, t, sd * 1.8, 0.65, 'akustisk');
+      if (step === 6 && bar % 2) this.bassAs(fifth * 2.245, t, sd * 0.9, 0.55, 'akustisk');
+    } else if (style === 'solo') { // bara gitarren, som originalet. I refrängen en mjuk kontrabas under
+      if (E > 1 && step === 0) this.bassAs(r, t, sd * 6, 0.6, 'akustisk');
+    } else if (style === 'strings') { // Viva la Vida: korta stråkackord och trumslag på varje taktslag
+      if (step % 2 === 0) {
+        D('kick', step === 0 ? 0.95 : 0.75, 'djup');
+        if (this.extras && tri) tri.forEach((f) => this.setNote('violin', f * 2, hum(0.01), sd * 0.8, (step === 0 ? 1 : 0.8) * E, { gain: 0.11, rel: 0.05, pan: 0.3, send: 0.6 }));
+        if (this.extras) this.setNote('cello', r * 2, t, sd * 0.85, 0.9 * E, { gain: 0.22, rel: 0.05, pan: -0.25, send: 0.4 });
+      }
+      if (step === 4 && E >= 1) D('snare', 0.55);
+      if (step === 0 || step === 4) this.bassAs(r, t, sd * 1.8, 0.8, 'mjuk');
+    } else if (style === 'gospel') { // som Dylans Knockin': lugn trummis, bas, harmonium som håller ackorden, inga skallror
+      if (step === 0) D('kick', 0.85, 'djup');
+      if (step === 5 && bar % 2) D('kick', 0.35, 'djup');
+      if (step === 2 || step === 6) D('snare', 0.62);
+      if (fill && step === 6) D('tom', 0.5, 'hog');
+      if (fill && step === 7) D('tom', 0.6);
+      if (step === 0) this.bassAs(r, t, sd * 3.6, 0.85, 'mjuk');
+      if (step === 4) this.bassAs(bar % 2 ? fifth : r, t, sd * 3.6, 0.75, 'mjuk');
+      if (step === 0) this.harmonium(key, r, t, sd * 8.2);
+      else if (step === 4 && this.harm && this.harm.key !== key) this.harmonium(key, r, t, sd * 4.2);
+    } else if (style === 'ballad') { // ballad: luftigt, kantslag på 3, långa bastoner
+      if (step === 0) D('kick', 0.7, 'djup');
+      if (step === 4) D('rim', 0.55);
+      if (step === 6 && bar % 2) D('kick', 0.4, 'djup');
+      if (step === 0 && bar % 4 === 0) D('ride', 0.18, 'klocka');
+      if (step % 2 === 1) D('hat', 0.18, 'tight');
+      if (step === 0) this.bassAs(r, t, sd * 7.5, 0.75, 'mjuk');
+    } else if (style === 'rock') { // rock: hi-hat på åttondelar, virvel på 2 och 4, åttondelsbas
+      D('hat', step % 2 ? 0.26 : 0.46);
+      if (step === 0 || step === 4 || (step === 5 && bar % 2)) D('kick', 1, 'snartig');
+      if (step === 2 || step === 6) D('snare', 0.95);
+      if (step === 0 && bar % 4 === 0) D('crash', 0.5);
+      if (fill && step >= 6) { D('tom', 0.7, 'hog'); D('tom', 0.75, 'lag', sd / 2); }
+      this.bassAs(step === 7 ? fifth : r, t, sd * 0.85, step % 2 ? 0.65 : 0.85, 'mjuk');
+    } else if (style === 'pop') { // pop: tight trumma, handklapp på 2 och 4, studsig bas
+      D('hat', step % 2 ? 0.36 : 0.22, 'tight');
+      if (step === 0 || step === 3 || step === 4) D('kick', step === 3 ? 0.7 : 0.95, 'tight');
+      if (step === 2 || step === 6) { D('snare', 0.8, 'tight'); D('clap', 0.45); }
+      if (step === 7 && bar % 2) D('ohat', 0.35, 'tight');
+      if (step === 0) this.bassAs(r, t, sd * 1.6, 0.85, 'mjuk');
+      if (step === 3) this.bassAs(r, t, sd * 0.8, 0.7, 'mjuk');
+      if (step === 4) this.bassAs(r, t, sd * 1.6, 0.8, 'mjuk');
+      if (step === 6) this.bassAs(oct, t, sd * 0.8, 0.65, 'mjuk');
+    } else if (style === 'soul') { // soul (Stand By Me): basgång som går uppåt i varje takt, kantslag som en klav på 2 och 4
+      if (step === 0) D('kick', 0.8, 'djup');
+      if (step === 5) D('kick', 0.45, 'djup');
+      if (step === 2 || step === 6) D('rim', 0.55);
+      if (step === 0) this.bassAs(r, t, sd * 1.4, 0.9, 'mjuk');
+      if (step === 3) this.bassAs(r, t, sd * 0.9, 0.7, 'mjuk');
+      if (step === 4) this.bassAs(fifth, t, sd * 1.4, 0.8, 'mjuk');
+      if (step === 6) this.bassAs(r * 1.6818, t, sd * 0.9, 0.75, 'mjuk');
+      if (step === 7) this.bassAs(fifth, t, sd * 0.9, 0.65, 'mjuk');
+    } else if (style === 'click') {
+      if (step % 2 === 0) this.click(t, step === 0);
+    }
+  }
+  // precis schemaläggning med AudioContext-klockan (ingen setInterval-glidning)
+  start(prog) {
+    this.energy = 1; this.sinceStart = null;
+    this.init(); this.stop(); this.prog = prog; this.meter = (prog.meter && prog.meter()) || 4; this.spb = this.meter * 2;
+    this.step = 0; this.bar = prog.countIn() ? -1 : 0; this.next = this.ctx.currentTime + 0.08;
+    this.timer = setInterval(() => this.tick(), 25); this.tick();
+    if (typeof ngBg !== 'undefined') ngBg.start();
+  }
+  tick() {
+    const c = this.ctx, p = this.prog; if (!p) return;
+    // med skärmen släckt körs timern sällan, så då läggs ljudet ut några sekunder i förväg
+    const hidden = typeof document !== 'undefined' && document.hidden, ahead = hidden ? 3 : 0.13;
+    if (hidden && this.queue.length > 200) this.queue = this.queue.filter((q) => q.t > c.currentTime - 0.5);
+    while (this.next < c.currentTime + ahead) {
+      const sd = 60 / p.bpm() / 2; let t = this.next;
+      if (this.step % 2 === 1) t += sd * p.swing();
+      if (this.bar < 0) { if (this.step % 2 === 0) this.click(t, this.step === 0); }
+      else p.onStep(this.step, this.bar, t, sd);
+      this.queue.push({ t, type: 'step', step: this.step, bar: this.bar });
+      this.log.push({ t, step: this.step, bar: this.bar, sd }); if (this.log.length > 40) this.log.shift();
+      this.next += sd;
+      if (++this.step >= (this.spb || 8)) { this.step = 0; this.bar++; }
+    }
+  }
+  stop() { clearInterval(this.timer); this.timer = null; this.prog = null; this.meter = 4; this.spb = 8; this.queue = []; this.log = []; if (typeof ngBg !== 'undefined') ngBg.stop(); }
+  flush() {
+    if (!this.ctx || !this.queue.length) return;
+    const now = this.ctx.currentTime - this.lat(), due = [], keep = [];
+    for (const q of this.queue) (q.t <= now ? due : keep).push(q);
+    this.queue = keep;
+    for (const q of due) this.onVisual && this.onVisual(q);
+  }
+  setMine(on) { this.mine = on; try { localStorage.setItem('ng-mine', on ? '1' : '0'); } catch (e) {} if (on) this.loadMine(); }
+  setExtras(on) { this.extras = on; try { localStorage.setItem('ng-extras', on ? '1' : '0'); } catch (e) {} }
+  setMix(k, v) { this.mix[k] = v; if (this.bus) this.bus[k].gain.setTargetAtTime(v, this.ctx.currentTime, 0.03); }
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.02); }
+  now() { this.init(); return this.ctx.currentTime + 0.01; }
+  playChord(frets, dir = 'D') { this.strum(frets, this.now(), dir); }
+}
+const engine = new Engine();
+
