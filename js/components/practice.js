@@ -249,7 +249,7 @@ function PracticeCoach({ easy, pair, setPair, onFinish }) {
           <small className="muted" aria-live="polite" style=${{ minHeight: 40 }}>${live.ms ? 'Bytet tog ' + fmtSec(live.ms) + '. ' : ''}${live.msg || (live.n ? '' : 'Vänta tills appen hör ackordet innan du byter.')}</small></div>
         <button className="chip warn" onClick=${finish}>Klar, visa feedback</button>` : null}
       ${phase === 'done' && sum ? html`<div style=${{ display: 'grid', gap: 10, width: '100%', textAlign: 'left' }}>
-        ${sum.hits === 0 ? html`<p className="lead">Appen hörde inga ackord. Kontrollera att mikrofonen får lyssna och kalibrera den under Stämning.</p>` : html`
+        ${sum.hits === 0 ? html`<p className="lead">Appen hörde inga ackord. Kontrollera att mikrofonen får lyssna och kalibrera den under Stämmare.</p>` : html`
           <div className="coach"><span className="big">${sum.changes}</span><div><b>byten</b><br />${sum.changes ? 'Snitt ' + fmtSec(sum.avg) + ', snabbast ' + fmtSec(sum.best) + '.' : 'Spela minst två ackord för att mäta ett byte.'}${sum.prev && sum.avg ? (sum.avg < sum.prev ? ' Snabbare än förra gången (' + fmtSec(sum.prev) + ').' : ' Förra gången: ' + fmtSec(sum.prev) + '.') : ''}</div></div>
           ${sum.judged ? html`<div className="coach"><span className="big">${sum.clean}/${sum.judged}</span><div><b>rena ackord</b>${sum.tips.map((t) => html`<br key=${t.text} />`)}${sum.tips.map((t) => html`<span key=${'t' + t.text} style=${{ display: 'block' }}>${t.text} (${t.n} ggr)</span>`)}</div></div>` : null}
           ${sum.slow ? html`<p className="lead">Öva extra på <strong>${CHORD_DB[sum.slow.from].name} → ${CHORD_DB[sum.slow.to].name}</strong>. Det bytet tar längst, ${fmtSec(sum.slow.avg)} i snitt.</p>` : null}`}

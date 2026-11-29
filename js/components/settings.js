@@ -88,7 +88,7 @@ function PhoneSettings() {
       <div className="seg ng-days" role="group" aria-label="Dagar">${DAYS.map((d, i) => html`<button key=${i} aria-pressed=${r.days.includes(i)} onClick=${() => save({ ...r, days: r.days.includes(i) ? r.days.filter((x) => x !== i) : [...r.days, i].sort() })}>${d}</button>`)}</div></div>
       <label className="jam-check"><input type="checkbox" checked=${r.evening} onChange=${(e) => save({ ...r, evening: e.target.checked })} /> Extra påminnelse kl 20.30 om streaken håller på att brytas</label>` : null}
     ${msg ? html`<small className="muted">${msg}</small>` : null}
-    <div className="set-row"><div><b>Takt i handen</b><small>Telefonen vibrerar på varje slag och starkare på ettan, när en låt eller Rytmspelet spelar</small></div>
+    <div className="set-row"><div><b>Takt i handen</b><small>Telefonen vibrerar på varje slag och starkare på ettan, när en låt eller Rytmbanan spelar</small></div>
       <button className=${'chip' + (vibOn ? ' on' : '')} onClick=${() => { ngPut('ng-beat-vib', !vibOn); setVibOn(!vibOn); try { navigator.vibrate && navigator.vibrate(!vibOn ? [70, 120, 28, 120, 28] : 0); } catch (e) {} }}>${vibOn ? 'På' : 'Av'}</button></div>
     <div className="set-row"><div><b>Studioljud på jamminspelningar</b><small>Tar bort muller och boomig bas, jämnar ut volymen och lägger på ett litet rum</small></div>
       <button className=${'chip' + (studioOn ? ' on' : '')} onClick=${() => { ngPut('ng-studio', !studioOn); setStudioOn(!studioOn); }}>${studioOn ? 'På' : 'Av'}</button></div>

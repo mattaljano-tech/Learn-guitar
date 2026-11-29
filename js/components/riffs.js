@@ -182,7 +182,7 @@ function RiffSchool({ award }) {
   if (!riff) {
     const list = RIFF_LIB.filter((r) => r.lv === lv);
     return html`<div className="ds-page rs-page">
-      <div><h2 className="page">Riffskolan</h2><p className="lead">Riff att lära sig ton för ton. Lyssna först, öva sedan i din egen takt medan appen lyssnar, och spela till sist i takt.</p></div>
+      <div><h2 className="page">Riff</h2><p className="lead">Riff att lära sig ton för ton. Lyssna först, öva sedan i din egen takt medan appen lyssnar, och spela till sist i takt.</p></div>
       <div className="seg rs-levels" role="group" aria-label="Nivå">${RIFF_LEVELS.map((l, i) => html`<button key=${i} aria-pressed=${lv === i} onClick=${() => setLv(i)}>${l}</button>`)}</div>
       <div className="rs-list">${list.map((r) => { const p = prog[r.id] || {}; return html`<button key=${r.id} className="rs-item" onClick=${() => open(r.id)}>
         <span className="rs-it"><b>${r.name}</b><span>${r.key} · ${riffParse(r.tab).notes.length} ${tr('toner')}</span></span>
