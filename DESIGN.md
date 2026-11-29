@@ -4,7 +4,7 @@
 > Använd värden via roll/token. Saknas en roll: lägg till den här och i koden i samma ändring.
 > Skapad med better-design (`.claude/skills/better-design`), härledd ur koden som den ser ut, inte påhittad.
 
-Uppdaterad: 2026-11-25
+Uppdaterad: 2026-11-29
 
 ## Riktning (ärvd, inte ny)
 
@@ -28,23 +28,25 @@ Teman: `ceder` (standard, ljust), `valnot` (mörkt, används vid `auto` + mörkt
 
 | Roll | Familj | Reserv | Vikter | Laddning |
 | --- | --- | --- | --- | --- |
-| Logga | Corinthia | Snell Roundhand, cursive | 700 | Google Fonts / `@fontsource` i appen |
-| Rubriker (h1–h3) | Fraunces (`--f-serif`) | Georgia, serif | 500–700, optisk storlek | samma |
-| Text / UI | Outfit (`--f-body`) | system-ui | 400–800 | samma |
-| Siffror | JetBrains Mono (`--f-mono`, bara i `sol`) | ui-monospace | 500, 700 | samma |
+| Rubriker (h1–h3) | Plus Jakarta Sans (`--f-display`, `--f-serif`) | system-ui | 800 | Google Fonts på webben, `@fontsource/plus-jakarta-sans` i Android-appen |
+| Text / UI | Plus Jakarta Sans (`--f-body`) | system-ui | 400–800 | samma |
+| Siffror | JetBrains Mono (`--f-mono`, bara i grundvärdet och `sol`; ceder/valnöt använder Plus Jakarta Sans) | ui-monospace | 500, 700 | samma |
+| Logga | ingen, loggan är en bild (`icons/logo.png`, `logo-dark.png`) | – | – | – |
 
-Inga andra familjer.
+Inga andra familjer. `app/build-www.sh` bäddar in Plus Jakarta Sans 400–800 och JetBrains Mono, och bygget avbryts om Plus Jakarta Sans saknas.
 
 ## Typskala (som den används)
 
 | Roll | Storlek | Vikt | Användning |
 | --- | --- | --- | --- |
-| display (`.home-h1`) | 46 dator / ~32 mobil | 600 serif | en gång per skärm |
-| h2 (`.h2-mission h2`) | ~38 dator / 26 mobil | 600 serif | dagens mål |
+| display (`.home-h1`) | 46 dator / ~32 mobil | 800 | en gång per skärm |
+| h2 (`.h2-mission h2`) | ~38 dator / 26 mobil | 800 | dagens mål |
 | sektionsrubrik / fällbar rad | 16–22 | 700 | "Jamma direkt", "Mixer och känsla" |
 | brödtext | 15 | 400 | |
 | sekundär | 13–14 | 400–600 | artist, hjälptext |
 | etikett / kicker | 12–13 | 700, ingen versal, ingen spärrning | "Dagens mål", "Veckans utmaning" |
+
+Ingen text under 12 px, inte heller på mobil (slagetiketter, greppsiffror, metadata).
 
 ## Färg (Ceder)
 
@@ -99,8 +101,13 @@ Skuggor: inga på knappar i teman (borttagna medvetet).
 - Minskad rörelse: ingen skalning, fyllningssteget finns kvar.
 - Aldrig `transition: all`.
 
-## Kända motsägelser (inte rättade i den här grenen)
+## CSS-struktur
 
-- `.h2-hero`, `.h2-mission` m.fl. definieras om i 3–4 lager (gamla omdesigner ligger kvar under nyare). Nya värden ska läggas i ett ställe; städa lagren vid nästa större ändring.
+- `.card`, `.play`, `.h2-hero`, `.h2-mission` och `.h2-go` har en grunddefinition var (sök efter klassnamnet följt av `{` i början av raden). Ändra där, lägg inte till ett nytt lager längre ner.
+- Använd inte `:root:is([data-skin=…])` eller `!important` för att vinna över en äldre regel; ändra den äldre regeln i stället.
+
+## Kända motsägelser
+
 - Toppmenyn (`nav.tabs`) använder `role="tab"`/`aria-selected` fast den är navigering; borde vara länkar/knappar med `aria-current="page"`, som bottenmenyn.
-- Grundpaletten i `:root` (neon) används inte av något tema.
+- Grundpaletten i `:root` (neon) används inte av något tema, men Jamma-ringens standardpalett (`RING_SKINS.neon`) och `data-jam="neon"` finns kvar.
+- Andra klasser (`.seg`, `.wrap`, `.top-in`, `.bib-c`, `.now`) definieras fortfarande i flera lager.
