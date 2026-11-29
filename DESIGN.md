@@ -107,8 +107,19 @@ Skuggor: inga på knappar i teman (borttagna medvetet).
 - `.card`, `.play`, `.h2-hero`, `.h2-mission` och `.h2-go` har en grunddefinition var (sök efter klassnamnet följt av `{` i början av raden). Ändra där, lägg inte till ett nytt lager längre ner.
 - Använd inte `:root:is([data-skin=…])` eller `!important` för att vinna över en äldre regel; ändra den äldre regeln i stället.
 
+## Navigering och mönster (Låtstegen, alternativ C)
+
+- **Fyra flikar:** Idag · Låtar · Öva · Jamma (`NAV_MAIN` i `js/components/latstegen.js`). Mer (Stämmare, Ackordtabell, Följder, Framsteg, Inställningar) nås via ⚙ i toppraden på mobil och som femte rad i menyn på dator. Stämmaren har även en egen ikon i toppraden, streak-lågan leder till Framsteg.
+- **Undervyer** hör till en förälder (`TAB_PARENT`): föräldern markeras i menyn och vyn får en tillbaka-knapp (`.sub-back`) överst. Gamla sparade flik-id mappas om i `tabFromStore` (`bib` → `ova`).
+- **Menyknappar** är vanliga knappar med `aria-current="page"`, aldrig `role="tab"`.
+- **Listor i stället för kort:** Öva och Mer är rader (`RowList`, `.rowlist`) med rubrik, en rad förklaring och en pil. Inga ikonrutor.
+- **Idag:** handen med "Din nästa låt", Dagens pass i tre rader (`.pass-steps`: siffra eller bock, rubrik, minuter), en huvudknapp (`.h2-go`), sedan Låtstegen (`.ladder`): låtar i sidled med en 3 px linje ovanför (ember = nu, löv = klar, linje = sedan) i stället för rutor. Nivå visas bara i Framsteg, streak bara i toppraden.
+- **Låtvyn:** huvud på en rad (`.sv-head`: tillbaka, titel/artist, Förenklat, ⋯), segmentval Lyssna / Öva delen / Spela hela (`.sv-mode`), handen som scen, greppbild + stort ackord + "nästa D om 2 slag" (`.sv-now`), komp, tidslinje över delarna (`PartLine`, `.partline`; tryck = loopa delen med tempotrappan). Spela och tempo ligger fast längst ner (`.mbar.song-bar`, sticky även på dator). Allt annat i ⋯-arket (`.sheet`): underifrån på mobil, mitt på skärmen på dator.
+- **Dator ≥ 1000 px:** låtvyn i två spalter (hand + greppbild | ackordlinje `.barline`, komp, delar), högst 1240 px. **≥ 1400 px:** sidomenyn och innehållet är en grid som centreras tillsammans (max 1608 px), så att menyn aldrig står ensam med tomrum. **Ultrabred (≥ 2400 × 1100):** låtlistan står som en smal spalt (300 px) bredvid låten.
+- **På/av** i arket är riktiga reglage (`.sw-row input`), spåret blir ember när det är på; knoppen glider med `--m-spring-snap`.
+- **Namn:** Förenklat (inte Nybörjargrepp), Stämmare (inte Stämning), Rytm med Skank | Tjack, Riff, Rytmbanan (låtens rytmspel), Helskärm (förr Övning).
+
 ## Kända motsägelser
 
-- Toppmenyn (`nav.tabs`) använder `role="tab"`/`aria-selected` fast den är navigering; borde vara länkar/knappar med `aria-current="page"`, som bottenmenyn.
 - Grundpaletten i `:root` (neon) används inte av något tema, men Jamma-ringens standardpalett (`RING_SKINS.neon`) och `data-jam="neon"` finns kvar.
-- Andra klasser (`.seg`, `.wrap`, `.top-in`, `.bib-c`, `.now`) definieras fortfarande i flera lager.
+- Andra klasser (`.seg`, `.wrap`, `.top-in`) definieras fortfarande i flera lager. Ackordrutan (`PlayAlong`) är av som standard i låtvyn (`views.ruta`) och har kvar sin gradient.

@@ -38,6 +38,7 @@ Mikrofonen (stämmaren och ackordkollen) fungerar här, eftersom appen ligger p�
   - `engine.js` – ljudmotorn (`Engine`, `engine`), samplingar
   - `data-course.js` – XP, nivåer, `PLAN`, `MISSIONS`, `BADGES`
   - `components/` – vyerna: `song-library`, `ui` (ackordruta, greppbräda, konfetti), `rhythm`, `practice` (quiz, ackordbyten), `riffs`, `jam` (fritt spel, Jamma, slaganalys), `beats` (Beatstudion), `play-along`, `hand` (3D-handen, Skank), `mic` (stämmare, ackordkoll), `recordings`, `settings` (Android, synk, backup), `new-song` (klistra in ackordblad, ljudanalys)
+  - `components/latstegen.js` – navigeringen (fyra flikar, Mer, tillbaka-knappar), Låtstegen, dagspasset och låtens delar (tidslinjen, ackordlinjen)
   - `app.js` – `App` och uppstarten (laddas sist)
   - `i18n-en.js` – engelska ordlistan, läses bara in när engelska är valt
 - `manifest.webmanifest` – namn, ikon och helskärmsläge
