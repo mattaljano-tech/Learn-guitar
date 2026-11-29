@@ -279,6 +279,18 @@ class Engine {
     if (k > 2 && this.samplesReady()) this.brush(t, k * spread, vel, dir);
     this.queue.push({ t, type: 'pluck', strings: hit });
   }
+  // Plock med fingrarna (nylon): p = tummen på basen (lägsta tonen i greppet), q = tummen på nästa bassträng,
+  // i/m/a = G-, B- och e-strängen, n = tummen och a samtidigt, f = i, m och a samtidigt (nyp)
+  pick(frets, t, sym, { vel = 0.8 } = {}) {
+    let lo = frets.findIndex((f) => f >= 0); if (lo < 0 || lo > 3) lo = 3;
+    const alt = lo < 3 && frets[lo + 1] >= 0 ? lo + 1 : lo;
+    const map = { p: [lo], q: [alt], i: [3], m: [4], a: [5], n: [lo, 5], f: [3, 4, 5] }, hit = [];
+    (map[sym] || []).forEach((i, k) => {
+      const f = frets[i]; if (f == null || f < 0) return; const s = STRINGS[i];
+      this.note(fq(s.freq, f), t + k * 0.005, { vel: vel * (i < 3 ? 0.95 : 0.78) * (0.9 + Math.random() * 0.15), wound: s.wound, pan: -0.12 + (i - 2.5) * 0.1, str: i }); hit.push(i);
+    });
+    if (hit.length) this.queue.push({ t, type: 'pluck', strings: hit });
+  }
   lift(t) {
     const at = t - 0.03;
     for (const r of this.ring || []) if (r && r.end > at && r.t < at) { try { r.g.gain.cancelScheduledValues(at); r.g.gain.setTargetAtTime(0, at, 0.014); } catch (e) {} }

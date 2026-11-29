@@ -1,6 +1,9 @@
 const vib = (pat) => { try { if (localStorage.getItem('ng-vibe') !== '0' && navigator.vibrate) navigator.vibrate(pat); } catch (e) {} };
 const beatLabels = (n) => (n === 16 ? BEATS16 : n === 12 ? BEATS16.slice(0, 12) : n === 6 ? BEATS.slice(0, 6) : BEATS);
+// Plockmönster: vilket finger och vilken sträng (se KOMP_PRE i latstegen.js)
+const PICK_SYM = { p: ['p', 'Bas'], q: ['p', 'Bas 2'], i: ['i', 'G'], m: ['m', 'B'], a: ['a', 'e'], n: ['p+a', 'Bas + e'], f: ['i m a', 'Nyp'] };
 function BeatStrip({ pattern, accents = [], cur, half = 0, count, onEdit }) {
+  if (pattern.some((d) => PICK_SYM[d])) return html`<${PickStrip} pattern=${pattern} cur=${cur} count=${count} />`;
   const n = pattern.length, s16 = n >= 12, per = s16 ? 4 : 2, curI = s16 && cur >= 0 ? cur * 2 + half : cur, beats = n / per;
   return html`<div className=${'beats' + (s16 ? ' b16' : '')} style=${beats === 3 ? { gridTemplateColumns: 'repeat(6,minmax(0,1fr))' } : null} aria-label="Slagmönster">
     ${pattern.map((dir, i) => html`<div key=${i} className=${'beat' + (dir === '-' ? ' rest' : dir === 'X' ? ' hit tj' : ' hit') + (dir === 'D' ? ' d' : dir === 'U' ? ' u' : '') + (dir === 'D' && accents.includes(i) ? ' acc' : '') + (curI === i ? ' cur' : '') + (onEdit ? ' edit' : '')} onClick=${onEdit ? () => onEdit(i) : null} role=${onEdit ? 'button' : null}>
@@ -8,6 +11,17 @@ function BeatStrip({ pattern, accents = [], cur, half = 0, count, onEdit }) {
       <div className="a">${dir === 'D' ? I.down : dir === 'U' ? I.up : dir === 'X' ? html`<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M2 16h20M6 4l2 6M12 2v7M18 4l-2 6" /></svg>` : '·'}</div>
       <div className="t">${dir === 'D' ? (accents.includes(i) ? 'Ner!' : 'Ner') : dir === 'U' ? 'Upp' : dir === 'X' ? 'Tjack' : 'Paus'}</div>
     </div>`)}
+  </div>`;
+}
+
+// Plockläget: samma rutor som kompet, men med finger (p, i, m, a) och sträng i stället för pilar
+function PickStrip({ pattern, cur, count }) {
+  const n = pattern.length, beats = n / 2;
+  return html`<div className="beats picks" style=${beats === 3 ? { gridTemplateColumns: 'repeat(6,minmax(0,1fr))' } : null} aria-label="Plockmönster">
+    ${pattern.map((d, i) => { const s = PICK_SYM[d]; return html`<div key=${i} className=${'beat' + (s ? ' hit pk' + (d === 'p' || d === 'q' || d === 'n' ? ' th' : '') : ' rest') + (i === cur ? ' cur' : '')}>
+      <div className="n">${count != null && i % 2 === 0 ? html`<span className="count">${beats - i / 2}</span>` : beatLabels(n)[i]}</div>
+      <div className="a"><b className="pk-f">${s ? s[0] : '·'}</b></div>
+      <div className="t">${s ? s[1] : 'Paus'}</div></div>`; })}
   </div>`;
 }
 
