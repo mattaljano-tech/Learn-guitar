@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------- app */
 function App() {
-  const [tab, setTab] = useState(() => { try { return sessionStorage.getItem('ng-tab') || 'vag'; } catch (e) { return 'vag'; } });
+  // gamla sparade flik-id (t.ex. Bibliotek) mappas om till de nya i tabFromStore
+  const [tab, setTab] = useState(() => { try { return tabFromStore(sessionStorage.getItem('ng-tab')); } catch (e) { return 'vag'; } });
   useEffect(() => { try { sessionStorage.setItem('ng-tab', tab); } catch (e) {} }, [tab]);
   const [lesson, setLesson] = useState(null); // { day, look } – dagens lektion i helskärm
   const [lessonAway, setLessonAway] = useState(false);
@@ -42,6 +43,7 @@ function App() {
     const b = mkBar(c, p.part); if (easy) { b.chord = simpler(b.chord); if (b.chord2) b.chord2 = simpler(b.chord2); if (b.q) b.q = b.q.map(simpler); }
     return song.barPats ? { ...b, pat: song.barPats[i % song.barPats.length] } : b;
   })), [song, easy]);
+  const parts = useMemo(() => songParts(song), [song]);
   const [loop, setLoop] = useState(null); // { pi, from, to, part } – loopa en del av låten (pi -1 = egna takter)
   const [pickLoop, setPickLoop] = useState(null); // null eller { a } medan du väljer takter att loopa
   const [orig, setOrig] = useState(true);
@@ -84,6 +86,8 @@ function App() {
   const [from, setFrom] = useState('Am');
   const [to, setTo] = useState('C');
   const [tActive, setTActive] = useState('from');
+  // ett par för hela Ackordbyten-sidan; 1-minutsbytet kan även öva tre ackord i följd
+  const setPairAll = (p) => { setChPair(p); if (p.length === 2) { setFrom(p[0]); setTo(p[1]); setTActive('from'); } };
   const [btBpm, setBtBpm] = useState(60);
   const [btStyle, setBtStyle] = useState('click');
 
@@ -99,14 +103,13 @@ function App() {
   const [skinOpen, setSkinOpen] = useState(false); const [skinList, setSkinList] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
-  const [viewOpen, setViewOpen] = useState(false);
-  // 3D-handen är öppen som standard; om användaren fäller ihop den kommer appen ihåg det
-  const [fold, setFold] = useState(() => { try { return { hand: localStorage.getItem('ng-hand-open') !== '0' }; } catch (e) { return { hand: true }; } });
-  const togFold = (k) => setFold((f) => { const n = { ...f, [k]: !f[k] }; if (k === 'hand') { try { localStorage.setItem('ng-hand-open', n.hand ? '1' : '0'); } catch (e) {} } return n; });
-  // på mobilen ligger tunga delar hopfällda under en rubrik; på datorn visas allt som vanligt
-  const Fold = (k, title, body) => !narrowM ? body() : html`<section key=${'f' + k} className="fold-sec">
-    <button className="fold-btn" aria-expanded=${!!fold[k]} onClick=${() => togFold(k)}>${title}<span aria-hidden="true">${fold[k] ? '−' : '+'}</span></button>
-    ${fold[k] ? body() : null}</section>`;
+  const [moreOpen, setMoreOpen] = useState(false); // låtvyns ⋯-ark
+  // Låtvyn: Lyssna (appen spelar allt), Öva delen (loopa en del med tempotrappa) eller Spela hela
+  const [songMode, setSongModeS] = useState(() => { try { const v = localStorage.getItem('ng-songmode'); return ['lyssna', 'ova', 'hela'].includes(v) ? v : 'hela'; } catch (e) { return 'hela'; } });
+  const setSongMode = (m) => { setSongModeS(m); try { localStorage.setItem('ng-songmode', m); } catch (e) {} };
+  const ladderLive = songMode === 'ova' || (songMode === 'hela' && ladderOn); // tempotrappan höjer efter varje varv
+  const [bytStep, setBytStep] = useState('se'); // Ackordbyten: se | takt | tid | lyssna
+  const [passOn, setPassOn] = useState(false); // dagspasset pågår (visar "Nästa i passet")
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const [lefty, setLefty] = useState(() => lsGet('ng-lefty', '0') === '1');
@@ -250,10 +253,14 @@ function App() {
     if (!playing || pos.bar < 0) return;
     const key = playing + ':' + songId;
     // tempotrappa: +5 % efter varje helt varv tills originaltempot
-    if (ladderOn && playing === 'song' && pos.bar > 0 && pos.bar % bars.length === 0 && !doneRef.current['lad' + pos.bar]) {
-      doneRef.current['lad' + pos.bar] = 1; const cur = ladderPct(song.id);
-      if (cur < 100) { const nx = Math.min(100, cur + 5); setBpm(Math.round((song.bpm * nx) / 100)); award(5, 'Tempotrappa: ' + nx + ' % av originaltempot', (n) => { n.ladder = n.ladder || {}; n.ladder[song.id] = nx; }); }
-    }
+    const lap = playing === 'song' && pos.bar > 0 && pos.bar % bars.length === 0 && !doneRef.current['lad' + pos.bar];
+    if (lap) doneRef.current['lad' + pos.bar] = 1;
+    const lapTag = (n) => { if (loop && loop.pi >= 0) addTag(n, 'loop:' + song.id + ':' + loop.pi); };
+    if (lap && ladderLive && !origOn) {
+      const cur = ladderPct(song.id);
+      if (cur < 100) { const nx = Math.min(100, cur + 5); setBpm(Math.round((song.bpm * nx) / 100)); award(5, 'Tempotrappa: ' + nx + ' % av originaltempot', (n) => { n.ladder = n.ladder || {}; n.ladder[song.id] = nx; lapTag(n); }); }
+      else if (loop) award(5, 'Ett varv: ' + loop.part, lapTag);
+    } else if (lap && loop) award(5, 'Ett varv: ' + loop.part, lapTag);
     if (playing === 'song' && !loop && pos.bar === bars.length && !doneRef.current[key]) {
       doneRef.current[key] = 1; const solo = !autoGuitar;
       award(solo ? 60 : 40, 'Låt genomspelad: ' + song.title, (n) => { n.tempo = n.tempo || {}; n.tempo[song.id] = (n.tempo[song.id] || []).concat([{ d: today(), bpm }]).slice(-30); if (!n.songs.includes(song.id)) n.songs.push(song.id); n.plays = n.plays || {}; n.plays[song.id] = (n.plays[song.id] || 0) + 1; if (solo) { n.solo = true; addTag(n, 'solo'); } addTag(n, 'song:' + song.id); });
@@ -269,12 +276,15 @@ function App() {
 
   const goMission = (m) => {
     const g = m.go; if (playing) stopAll();
-    if (g.song) { const s = songs.find((x) => x.id === g.song); if (s) pickSong(s); }
+    if (g.song) { const s = songs.find((x) => x.id === g.song); if (s) pickSong(s, 'hela'); }
+    if (g.tab === 'spela') setPicking(!g.song);
     if (g.chord) setTableChord(g.chord);
-    if (g.game) setGame(g.game);
-    if (g.pair) setChPair(g.pair);
+    if (g.pair) setPairAll(g.pair);
     if (g.skank) setSkMode('skank');
-    setTab(g.tab); window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 1-minutsbytet och lyssnande träning ligger nu på sidan Ackordbyten
+    if (g.tab === 'spel' && (g.game === 'chal' || g.game === 'coach')) { setBytStep(g.game === 'chal' ? 'tid' : 'lyssna'); setTab('byten'); }
+    else { if (g.game) setGame(g.game); if (g.tab === 'byten' && g.pair) setBytStep('tid'); setTab(g.tab); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const barIdx = playing === 'song' && pos.bar >= 0 ? (startBar + pos.bar) % bars.length : startBar;
@@ -439,7 +449,7 @@ function App() {
 
   const toggle = () => {
     if (playing) return stopAll();
-    if (tab === 'spela') startSong(); else if (tab === 'skank') (skMode === 'tjack' ? startTjack() : startSkank()); else if (tab === 'byten') startByten();
+    if (tab === 'spela') startSong(); else if (tab === 'skank') (skMode === 'tjack' ? startTjack() : startSkank()); else if (tab === 'byten' && bytStep === 'takt') startByten();
   };
 
   useEffect(() => {
@@ -507,14 +517,36 @@ function App() {
     return () => { window.removeEventListener('ng-stop-all', stop); document.removeEventListener('visibilitychange', vis); subs.forEach((h) => { try { h.remove(); } catch (e) {} }); };
   }, []);
   const ladderPct = (id) => ((P.current.ladder || {})[id] || 60);
+  const ladderBpm = (s) => Math.round((s.bpm * ladderPct(s.id)) / 100);
   const toggleLadder = () => {
     const on = !ladderOn; setLadderOn(on); try { localStorage.setItem('ng-ladder', on ? '1' : '0'); } catch (e) {}
     setBpm(on ? Math.round((song.bpm * ladderPct(song.id)) / 100) : song.bpm);
   };
-  const pickSong = (s) => {
+  const partLoop = (s, pi) => { const pt = songParts(s)[pi]; return pt ? { pi, from: pt.from, to: pt.from + pt.n - 1, part: pt.name } : null; };
+  // byt låt; mode = 'lyssna' | 'ova' | 'hela' (annars behålls läget), pi = vilken del som loopas i Öva delen
+  const pickSong = (s, mode, pi) => {
     if (playing) stopAll();
-    setSongId(s.id); try { localStorage.setItem('ng-last-song', s.id); } catch (e) {} setBpm(ladderOn ? Math.round((s.bpm * ladderPct(s.id)) / 100) : s.startBpm || s.bpm); setStartBar(0); setPicking(false); setLoop(null);
+    const m = mode || songMode; if (mode) setSongMode(mode);
+    setSongId(s.id); try { localStorage.setItem('ng-last-song', s.id); } catch (e) {} setStartBar(0); setPicking(false);
+    if (m === 'ova') { setLoop(partLoop(s, pi != null ? pi : passParts(songParts(s)).b)); setBpm(ladderBpm(s)); }
+    else { setLoop(null); setBpm(m === 'lyssna' ? s.bpm : ladderOn ? ladderBpm(s) : s.startBpm || s.bpm); }
     setSelChord([].concat(s.form[0].bars[0])[0]); setStyle(songBand(s));
+  };
+  // låtvyns segmentval och tidslinjen
+  const pickMode = (m) => {
+    if (m === songMode) return; if (playing) stopAll(); setSongMode(m); setStartBar(0);
+    if (m === 'ova') { setLoop(loop && loop.pi >= 0 ? loop : partLoop(song, passParts(songParts(song)).b)); setBpm(ladderBpm(song)); }
+    else { setLoop(null); setBpm(m === 'lyssna' ? song.bpm : ladderOn ? ladderBpm(song) : song.startBpm || song.bpm); if (m === 'lyssna') setAutoGuitar(true); }
+  };
+  // Öva delen sparas mellan gångerna: loopa en del direkt när appen öppnas
+  useEffect(() => { if (songMode === 'ova' && !loop && !origOn) { setLoop(partLoop(song, passParts(parts).b)); setBpm(ladderBpm(song)); } }, []);
+  useEffect(() => { setMoreOpen(false); }, [tab, picking]);
+  useEffect(() => { if (!moreOpen) return; const h = (e) => { if (e.key === 'Escape') setMoreOpen(false); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [moreOpen]);
+  const pickPart = (pi) => {
+    if (playing) stopAll(); setStartBar(0);
+    if (songMode === 'ova' && loop && loop.pi === pi) return;
+    if (songMode !== 'ova') { setSongMode('ova'); setBpm(ladderBpm(song)); }
+    setLoop(partLoop(song, pi));
   };
   const setMix = (k, v) => { engine.setMix(k, v); setMixState((m) => ({ ...m, [k]: v })); };
   const [extras, setExtras] = useState(engine.extras);
@@ -538,94 +570,76 @@ function App() {
     ${playing ? I.stop : I.play}${playing ? 'Stoppa' : label}</button>`;
 
   /* ---------- tabs ---------- */
-  const SpelaTab = html`<div className=${'desk' + (picking ? ' picking' : '')}>
-    <nav className="songs lib" aria-label="Låtar">
-      <div className="sheet-head"><h3>Låtar</h3><button className="btn" onClick=${() => setPicking(false)}>Till låten</button></div>
-      <${SongLibrary} songs=${songs} cur=${song} known=${known} easy=${easy} onPick=${pickSong} onResume=${() => setPicking(false)}
-        onDel=${(s) => { const list = custom.filter((c) => c.id !== s.id); setCustom(list); saveCustom(list); if (s.id === song.id) pickSong(INITIAL_SONGS[0]); }} />
-      <button className="add" onClick=${() => { setPicking(false); setModal(true); }}>+ Lägg till låt (ackordblad eller ljudfil)</button>
-    </nav>
-
-    <div className="stage">
-      <div className="songhead">
-      <div className="now">
-        <div style=${{ minWidth: 0 }}>
-          <div className="label">${song.feel === 'reggae' ? 'Reggae · skank på &' : 'Akustiskt komp'}</div>
-          <h2>${song.title}</h2>
-          <div className="meta">${song.artist}${spotifyUrl(song) ? html` <a className="spot-link ico" href=${spotifyUrl(song)} target="_blank" rel="noopener" onClick=${NATIVE ? (e) => { e.preventDefault(); window.location.href = spotifyUrl(song); } : null} title="Lyssna på originalet på Spotify" aria-label="Lyssna på Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1db954"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1M7.2 12.3c3.1-.9 6.4-.6 9.2.9M7.8 15.2c2.5-.7 5-.5 7.2.7" fill="none" stroke="#000" strokeWidth="1.6" strokeLinecap="round"/></svg></a> <a className="spot-link tab-link ico" href=${tabUrl(song)} target="_blank" rel="noopener" onClick=${NATIVE ? (e) => { e.preventDefault(); window.location.href = tabUrl(song); } : null} title="Originalets tabb med riff och solon på Ultimate Guitar" aria-label="Tabb och riff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#ffc600"/><path d="M5 8h14M5 12h14M5 16h14" stroke="#000" strokeWidth="1.3"/><circle cx="9" cy="8" r="2" fill="#000"/><circle cx="15" cy="12" r="2" fill="#000"/></svg></a>` : null}</div>
-          <button className="pick-song" onClick=${() => { if (playing) stopAll(); setPicking(true); }} aria-label=${'Byt låt, ' + songs.length + ' låtar'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Byt låt</button>
-          <p className="song-facts">${[song.level, song.bpm + ' BPM', bars.length + ' takter · ca ' + fmtDur(songSecs(bars.length)), song.strumSrc === 'orig' ? 'Komp som originalet' : 'Vanligt komp', song.capo || null].filter(Boolean).join(' · ')}</p>
-          ${(() => { const ct = capoTip(songChords(song)); return ct ? html`<p className="capo-tip">Svåra grepp? Med <b>capo på band ${ct.capo}</b> spelar du ${[...new Set(ct.to)].map((k) => CHORD_DB[k].name).join(', ')} i stället för ${[...new Set(ct.from)].map((k) => CHORD_DB[k].name).join(', ')}.</p>` : null; })()}
-          <div className="song-tools">
-          ${recBtn}
-          <button className=${'focus-btn' + (gameOpen ? ' on' : '')} aria-expanded=${gameOpen} onClick=${() => { if (gameOpen) setGameOpen(false); else { stopAll(); setGameOpen(true); } }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>Rytmspel</button>
-          <button className="focus-btn" onClick=${enterFocus} title="Helskärm med bara ackord, slag och hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Övning</button>
-          ${narrowM ? html`<button className=${'focus-btn' + (easy ? ' on' : '')} onClick=${() => setEasy(!easy)} title="Förenklade ackord: lättare ackord och nybörjargrepp">${I.spark}Förenklat</button>` : null}
-          <button className=${'focus-btn' + (viewOpen ? ' on' : '')} aria-expanded=${viewOpen} onClick=${() => setViewOpen(!viewOpen)} title="Tempotrappa, visning och rapportera fel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mer</button>
-          </div>
-        </div>
-        <div className="tp-main now-ctl">
-          ${playBtn(origOn ? 'Spela med inspelningen' : 'Starta kompet')}
-          ${origOn ? rateCtl : html`<${Bpm} value=${bpm} set=${setBpm} />`}
-        </div>
-      </div>
-
-      ${viewOpen ? html`<section className="viewbar song-more" aria-label="Fler val för låten">
-        <${SongCheck} song=${song} capoN=${capoN} capoOn=${capoOn} toggleCapo=${toggleCapo} />
-        ${origOn ? null : html`<div className="ladder-row"><button className=${'vb-chip' + (ladderOn ? ' on' : '')} aria-pressed=${ladderOn} onClick=${toggleLadder}>${ladderOn ? 'Tempotrappa på' : 'Tempotrappa'}</button><span className="muted">${ladderOn ? '+5 % efter varje varv, upp till ' + song.bpm + ' BPM' : 'Originaltempo ' + song.bpm + ' BPM'}</span></div>`}
-        <div className="vb-group"><span className="vb-lab">Visa</span>
-          ${[['pa', 'Ackord'], ['beat', 'Komp'], ['hand', 'Hand']].map(([k, l]) => html`<button key=${k} className=${'vb-chip' + (views[k] ? ' on' : '')} aria-pressed=${views[k]} onClick=${() => togView(k)}>${l}</button>`)}</div>
-        <div className="vb-group"><span className="vb-lab">Takt</span>
-          ${[['top', 'Boll i ackord'], ['meter', 'Mätare vid handen']].map(([k, l]) => html`<button key=${k} className=${'vb-chip' + (marker === k ? ' on' : '')} aria-pressed=${marker === k} onClick=${() => pickMarker(k)}>${l}</button>`)}</div>
-      </section>` : null}
-      </div>
-
-      ${focusOn ? html`<div className="focusbar">
-        <button className="fb-x" onClick=${exitFocus} aria-label="Avsluta övningsläget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        <div className="fb-t"><b>${song.title}</b><span>${song.artist}</span></div>
+  /* ---------- låtvyn: lugnt huvud, Lyssna / Öva delen / Spela hela, handen som scen ---------- */
+  const playingSong = playing === 'song' && pos.bar >= 0;
+  const absBar = (loop ? loop.from : 0) + barIdx;
+  const partNow = playingSong && !origOn ? partAt(parts, absBar) : -1;
+  const nxt = nextChange(bars, barIdx, playingSong ? pos.step : -1, SPB);
+  const linePart = loop ? null : parts[partAt(parts, barIdx)] || null;
+  const lineFrom = loop ? 0 : linePart ? linePart.from : 0, lineN = loop ? bars.length : linePart ? linePart.n : bars.length;
+  const jumpBar = (i, c0) => { if (c0) setSelChord(c0); setStartBar(i); if (playing === 'song') { engine.stop(); startSong(i); } else if (c0) hear(c0); };
+  const closeMore = () => setMoreOpen(false);
+  const toByten = (p, st) => { if (playing) stopAll(); setPairAll(p); setBytStep(st); setMoreOpen(false); setTab('byten'); window.scrollTo({ top: 0 }); };
+  const svgDots = html`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
+  const tempoLine = ladderLive && !origOn ? html`<p className="sv-tempo">Tempotrappa: <b>${ladderPct(song.id)} %</b> av originalet, +5 % efter varje varv${loop && loop.pi < 0 ? html` · <button className="ls-link" onClick=${() => { if (playing) stopAll(); setLoop(null); setStartBar(0); }}>Sluta loopa ${loop.part}</button>` : null}</p>` : null;
+  const chartView = html`<section className="chart" aria-label="Ackordschema">
+        <div className="chart-head"><p className="muted">${pickLoop ? (pickLoop.a == null ? 'Tryck på första takten i loopen.' : 'Tryck på sista takten i loopen.') : 'En ruta är en takt. Tryck för att starta därifrån. Pilarna ← → hoppar en takt.'}</p>
+          ${origOn ? null : html`<button className=${'chip' + (pickLoop ? ' on' : '')} onClick=${() => { if (pickLoop) return setPickLoop(null); if (playing) stopAll(); setPickLoop({ a: null }); }}>${pickLoop ? 'Avbryt' : 'Loopa takter'}</button>`}</div>
+        ${(() => { let n = 0; return song.form.map((p, pi) => { const from = n, on = loop && loop.pi === pi; return html`<div className=${'part' + (loop && loop.pi >= 0 && !on ? ' dim' : '')} key=${pi}>
+          <div className="part-head"><div className="label">${p.part}</div>
+            <button className=${'chip loopchip' + (on ? ' on' : '')} onClick=${() => { if (on) { pickMode('hela'); return; } pickPart(pi); setMoreOpen(false); }}>${on ? 'Loopar ×' : 'Loopa'}</button></div>
+          <div className="bars">${p.bars.map((c) => { const i = n++, inL = !loop || (i >= loop.from && i <= loop.to), rel = loop ? i - loop.from : i;
+            const cur = playingSong && inL && rel === barIdx;
+            return html`<button key=${i} className=${'bar' + (cur ? ' cur' : '') + (!playing && inL && rel === startBar ? ' start' : '') + (loop && loop.pi < 0 && !inL ? ' out' : '') + (pickLoop && pickLoop.a === i ? ' pick' : '')}
+              onClick=${() => { const c0 = easy ? simpler([].concat(c)[0]) : [].concat(c)[0]; setSelChord(c0);
+                if (pickLoop) { if (pickLoop.a == null) { setPickLoop({ a: i }); hear(c0); return; }
+                  const f = Math.min(pickLoop.a, i), t2 = Math.max(pickLoop.a, i); setPickLoop(null); setStartBar(0);
+                  if (songMode !== 'ova') { setSongMode('ova'); setBpm(ladderBpm(song)); }
+                  setLoop({ pi: -1, from: f, to: t2, part: f === t2 ? 'takt ' + (f + 1) : 'takt ' + (f + 1) + '–' + (t2 + 1) }); setMoreOpen(false); return; }
+                if (!inL) { if (playing) stopAll(); setLoop(null); setSongMode('hela'); setStartBar(i); hear(c0); return; }
+                jumpBar(rel, null); if (playing !== 'song') hear(c0); }}>
+              <small>${i + 1}</small>${(() => { const cc = [].concat(c).map((k) => (easy ? simpler(k) : k)).filter((k, j, a) => j === 0 || k !== a[j - 1]);
+                return cc.length > 1 ? html`<b className=${'split' + (cc.length > 2 ? ' q' : '')}>${CHORD_DB[cc[0]].name}${cc.slice(1).map((k, j) => html`<i key=${j}>${CHORD_DB[k].name}</i>`)}</b>` : html`<b>${CHORD_DB[cc[0]].name}</b>`; })()}
+              ${cur ? html`<span className="prog" style=${{ width: ((pos.step + 1) / SPB * 100) + '%' }}></span>` : null}
+            </button>`; })}</div>
+        </div>`; }); })()}
+      </section>`;
+  const MoreSheet = moreOpen ? html`<div className="scrim sheet-scrim" onClick=${(e) => e.target === e.currentTarget && closeMore()}>
+    <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="sv-more-h">
+      <div className="sheet-top"><div><h3 id="sv-more-h" tabIndex="-1" ref=${(el) => { if (el && !el.dataset.f) { el.dataset.f = '1'; el.focus(); } }}>${song.title}</h3>
+        <p className="muted">${[song.artist, song.level, song.bpm + ' BPM', bars.length + ' takter, ca ' + fmtDur(songSecs(bars.length)), song.strumSrc === 'orig' ? 'komp som originalet' : null].filter(Boolean).join(', ')}</p></div>
+        <button className="btn" onClick=${closeMore}>Klar</button></div>
+      <div className="sheet-sec"><h4>Spela</h4><div className="row">
         ${recBtn}
-        ${origOn ? rateCtl : html`<${Bpm} value=${bpm} set=${setBpm} />`}
-        <button className=${'play' + (playing ? ' stop' : '')} onClick=${toggle}>${playing ? I.stop : I.play}${playing ? 'Stoppa' : 'Spela'}</button>
-      </div>` : null}
-
-      <div className=${'practice' + (views.hand && (views.pa || views.beat) ? ' split' : '')}>
-      <div className="pr-main">
-      ${views.pa ? html`<${PlayAlong} bars=${bars} startBar=${startBar} playing=${playing === 'song'} easy=${easy} noBall=${marker !== 'top' && views.hand} />` : null}
-      ${songProg ? html`<div className="song-prog-wrap">${songProg}</div>` : null}
-
-      ${gameOpen && !origOn ? html`<${RhythmGame} song=${song} bars=${bars} bpm=${bpm} style=${style} easy=${easy} onBefore=${stopAll} onClose=${() => setGameOpen(false)} award=${award} />` : null}
-      ${views.beat && !(gameOpen && !origOn) ? html`<section className="card beatcard" aria-label="Slagkomp">
+        ${origOn ? null : html`<button className=${'focus-btn' + (gameOpen ? ' on' : '')} aria-pressed=${gameOpen} onClick=${() => { if (gameOpen) setGameOpen(false); else { stopAll(); setGameOpen(true); } closeMore(); }}>Rytmbanan</button>`}
+        <button className="focus-btn" onClick=${() => { closeMore(); enterFocus(); }}>Helskärm</button>
+        <button className="focus-btn" onClick=${() => { if (playing) stopAll(); closeMore(); setPicking(true); }}>Byt låt</button></div>
+        <label className="sw-row"><input type="checkbox" checked=${autoGuitar} onChange=${(e) => setAutoGuitar(e.target.checked)} />Appen spelar gitarren (stäng av när du kan)</label>
+        <label className="sw-row"><input type="checkbox" checked=${countIn} onChange=${(e) => setCountIn(e.target.checked)} />Räkna in en takt först</label>
+        ${origOn || songMode !== 'hela' ? null : html`<label className="sw-row"><input type="checkbox" checked=${ladderOn} onChange=${toggleLadder} />Tempotrappa även när du spelar hela låten</label>`}
+      </div>
+      <div className="sheet-sec"><h4>Tonart och komp</h4>
+        ${(() => { const ct = capoTip(songChords(song)); return ct ? html`<p className="capo-tip">Svåra grepp? Med <b>capo på band ${ct.capo}</b> spelar du ${[...new Set(ct.to)].map((k) => CHORD_DB[k].name).join(', ')} i stället för ${[...new Set(ct.from)].map((k) => CHORD_DB[k].name).join(', ')}.</p>` : null; })()}
+        <${SongCheck} song=${song} capoN=${capoN} capoOn=${capoOn} toggleCapo=${toggleCapo} />
         ${song0.alt && !origOn ? html`<div className="seg alt-seg" role="group" aria-label="Vilket komp">
           <button aria-pressed=${!altOn} onClick=${() => pickAlt(false)}>Appens komp</button>
           <button aria-pressed=${altOn} onClick=${() => pickAlt(true)}>${song0.alt.label}</button></div>` : null}
-        ${altOn && !origOn ? html`<p className="alt-now"><b>${CHORD_DB[chordAt(bars[barIdx] || bars[0], 0)].name}</b> ${(() => { const b = bars[barIdx] || bars[0], L = song0.alt.legend.find(([, k]) => String(song0.alt.pats[k]) === String(b.pat)); return L ? '· ' + L[0] : ''; })()}</p>` : null}
-        <${BeatStrip} pattern=${(!origOn && bars[barIdx] && bars[barIdx].pat) || song.pattern} accents=${song.accents} cur=${playing === 'song' ? pos.step : -1} half=${pos.half || 0} count=${playing === 'song' && counting ? 1 : null} />
-        ${altOn && !origOn ? html`<details className="alt-more"><summary>Alla mönster i varianten</summary>
-          ${song0.alt.legend.map(([l, k]) => html`<div key=${k} className="alt-row"><span>${l}</span><${BeatStrip} pattern=${song0.alt.pats[k]} accents=${song0.alt.accents} cur=${-1} /></div>`)}
-          <p className="muted" style=${{ fontSize: 14, margin: '8px 0 0' }}>${song0.alt.note}</p></details>` : null}
-      </section>` : null}
-      </div>
-
-      ${views.hand ? Fold('hand', '3D-hand och ackordbyte', () => html`<${Hand3D} cur=${shownChord} next=${handNext} upcoming=${handUpcoming} easy=${easy} minis=${!views.pa} playing=${playing === 'song' && pos.bar >= 0} stepSec=${30 / (origOn ? song.bpm : bpm)}
-        chords=${[...new Set(bars.flatMap(barChords))]}
-        pulse=${marker === 'top' && views.pa ? null : html`<${HandPulse} bars=${bars} startBar=${startBar} playing=${playing === 'song'} mode="meter" />`} />`) : null}
-      </div>
-
-      <section className="card transport" aria-label="Kompband">
         ${aud ? html`<div className="row" style=${{ gap: 8 }}>
-          <button className=${'chip' + (orig ? ' on' : '')} onClick=${() => { if (playing) stopAll(); setOrig(!orig); setStartBar(0); }}>🎧 Följ din inspelning ${orig ? 'på' : 'av'}</button>
+          <button className=${'chip' + (orig ? ' on' : '')} aria-pressed=${orig} onClick=${() => { if (playing) stopAll(); setOrig(!orig); setStartBar(0); }}>Följ din inspelning</button>
           ${origOn ? html`<div className="seg" role="group" aria-label="Vad du hör">
             ${[['both', 'Musik + ackord', true, true], ['music', 'Bara musik', true, false], ['chords', 'Bara ackord', false, true]].map(([id, l, m, gt]) =>
               html`<button key=${id} aria-pressed=${origMusic === m && origGuitar === gt} onClick=${() => { setOrigMusic(m); setOrigGuitar(gt); }}>${l}</button>`)}
           </div>` : null}
-          ${origLoad ? html`<span className="muted" style=${{ fontSize: 12 }}>${origRate !== 1 ? 'Gör en långsammare version …' : 'Laddar inspelningen …'}</span>`
-            : origOn ? html`<span className="muted" style=${{ fontSize: 12 }}>Ackorden följer din låt. Sänk tempot med procentknapparna, tonhöjden är densamma.</span>` : null}
+          ${origLoad ? html`<span className="muted">${origRate !== 1 ? 'Gör en långsammare version …' : 'Laddar inspelningen …'}</span>` : null}
           ${origOn && startBar > 0 && !playing ? html`<button className="chip" onClick=${() => setStartBar(0)}>Från början</button>` : null}
         </div>` : null}
-        ${loop && !origOn ? html`<div className="row" style=${{ gap: 8 }}><button className="chip on" onClick=${() => { if (playing) stopAll(); setLoop(null); setStartBar(0); }}>Loopar ${loop.part.toLowerCase()} ×</button></div>` : null}
-        ${capoN ? html`<div className="row" style=${{ gap: 8 }}><button className=${'chip' + (capoOn ? ' on' : '')} onClick=${toggleCapo} title=${'Sätt capo på band ' + capoN + ' så låter det som originalet'}>Originaltonart · capo ${capoN} ${capoOn ? 'på' : 'av'}</button></div>` : null}
-        <${narrowM ? 'details' : 'div'} className="tp-grid more">
-          ${narrowM ? html`<summary>Mixer och känsla</summary>` : null}
+      </div>
+      <div className="sheet-sec"><h4>Visa</h4>
+        <div className="row">${[['ruta', 'Ackordrutan'], ['beat', 'Komp'], ['hand', 'Hand']].map(([k, l]) => html`<button key=${k} className=${'vb-chip' + (views[k] ? ' on' : '')} aria-pressed=${!!views[k]} onClick=${() => togView(k)}>${l}</button>`)}</div>
+        ${views.hand && views.ruta ? html`<div className="row"><span className="vb-lab">Takten</span>${[['top', 'Boll i ackordrutan'], ['meter', 'Mätare vid handen']].map(([k, l]) => html`<button key=${k} className=${'vb-chip' + (marker === k ? ' on' : '')} aria-pressed=${marker === k} onClick=${() => pickMarker(k)}>${l}</button>`)}</div>` : null}
+      </div>
+      <details className="more sheet-sec"><summary>Mixer och känsla</summary>
+        <div className="tp-grid">
           <div className="mixer">
             <div className="label">Mixer</div>
             <label className="jam-check"><input type="checkbox" checked=${mine} onChange=${(e) => { engine.setMine(e.target.checked); setMine(e.target.checked); }} /> Din gitarr (dina inspelade slag)</label>
@@ -644,56 +658,77 @@ function App() {
             <label className="slider"><span>Gung</span>
               <input type="range" id="swing" min="0" max="0.3" step="0.01" value=${swing} onInput=${(e) => setSwing(+e.target.value)} onChange=${() => {}} />
               <span>${Math.round(swing / 0.3 * 100)}</span></label>
-            <div className="checks" style=${{ marginTop: 4 }}>
-              <label><input type="checkbox" id="countin" checked=${countIn} onChange=${(e) => setCountIn(e.target.checked)} />Räkna in en takt först</label>
-              <label><input type="checkbox" id="autog" checked=${autoGuitar} onChange=${(e) => setAutoGuitar(e.target.checked)} />Appen spelar gitarren (stäng av när du kan)</label>
-            </div>
           </div>
-        </${narrowM ? 'details' : 'div'}>
-      </section>
+        </div>
+      </details>
+      <details className="more sheet-sec"><summary>Ackordschema</summary>${chartView}</details>
+      <details className="more sheet-sec"><summary>Greppen och tips</summary>
+        <div style=${{ display: 'grid', gap: 18 }}><p className="tip-line">${song.tip}</p>
+        <div className="diagrams">${[...new Set(bars.flatMap(barChords))].map((k) => html`<${Diagram} key=${k} k=${k} easy=${easy} selected=${shownChord === k} onClick=${() => { setSelChord(k); hear(k); }} />`)}</div>
+        ${(() => { const seq = bars.flatMap(barChords), pr = new Map();
+          for (let i = 1; i < seq.length; i++) if (seq[i] !== seq[i - 1]) { const key = [seq[i - 1], seq[i]].sort().join('|'); if (!pr.has(key)) pr.set(key, [seq[i - 1], seq[i]]); }
+          const q = songSeq(song.id);
+          return pr.size ? html`<div style=${{ display: 'grid', gap: 8 }}><h4>Öva bytena i låten</h4>
+            <div className="pair-chips">${[...pr.values()].map(([a, b2]) => html`<button key=${a + b2} className="vb-chip" onClick=${() => toByten([a, b2], 'se')}>${CHORD_DB[a].name} ⇄ ${CHORD_DB[b2].name}</button>`)}
+              ${[...q.three.slice(0, 3), ...q.full.slice(0, 2)].map((sq) => html`<button key=${'s' + sq.join()} className="vb-chip" onClick=${() => toByten(sq, 'tid')}>${sq.map((k) => CHORD_DB[k].name).join(' → ')}</button>`)}</div></div>` : null; })()}
+        </div></details>
+      ${recs.length ? html`<details className="more sheet-sec"><summary>Dina inspelningar (${recs.length})</summary>
+        <p className="muted">De sparas bara på den här enheten.</p>
+        <ul className="rec-list">${recs.map((r) => html`<${RecItem} key=${r.id} r=${r} onDel=${delRec} />`)}</ul></details>` : null}
+      ${spotifyUrl(song) ? html`<div className="sheet-sec"><h4>Originalet</h4><div className="row">
+        <a className="btn" href=${spotifyUrl(song)} target="_blank" rel="noopener" onClick=${NATIVE ? (e) => { e.preventDefault(); window.location.href = spotifyUrl(song); } : null}>Lyssna på Spotify</a>
+        <a className="btn" href=${tabUrl(song)} target="_blank" rel="noopener" onClick=${NATIVE ? (e) => { e.preventDefault(); window.location.href = tabUrl(song); } : null}>Tabb och riff på Ultimate Guitar</a></div></div>` : null}
+    </section></div>` : null;
 
-      ${Fold('chart', 'Ackordschema', () => html`<section className="card chart" aria-label="Ackordschema">
-        <div className="section-head chart-head" style=${{ margin: 0 }}><h3>Ackordschema</h3>
-          <p>${pickLoop ? (pickLoop.a == null ? 'Tryck på första takten i loopen.' : 'Tryck på sista takten i loopen.') : 'En ruta är en takt. Klicka för att starta därifrån. Pilarna ← → hoppar en takt.'}</p>
-          ${origOn ? null : html`<button className=${'chip' + (pickLoop ? ' on' : '')} onClick=${() => { if (pickLoop) return setPickLoop(null); if (playing) stopAll(); setPickLoop({ a: null }); }}>${pickLoop ? 'Avbryt' : 'Loopa takter'}</button>`}</div>
-        ${(() => { let n = 0; return song.form.map((p, pi) => { const from = n, on = loop && loop.pi === pi; return html`<div className=${'part' + (loop && loop.pi >= 0 && !on ? ' dim' : '')} key=${pi}>
-          <div className="part-head"><div className="label">${p.part}</div>
-            <button className=${'chip loopchip' + (on ? ' on' : '')} onClick=${() => { if (playing) stopAll(); setStartBar(0); setLoop(on ? null : { pi, from, to: from + p.bars.length - 1, part: p.part }); }}>${on ? 'Loopar ×' : 'Loopa'}</button></div>
-          <div className="bars">${p.bars.map((c) => { const i = n++, inL = !loop || (i >= loop.from && i <= loop.to), rel = loop ? i - loop.from : i;
-            const cur = playing === 'song' && pos.bar >= 0 && inL && rel === barIdx;
-            return html`<button key=${i} className=${'bar' + (cur ? ' cur' : '') + (!playing && inL && rel === startBar ? ' start' : '') + (loop && loop.pi < 0 && !inL ? ' out' : '') + (pickLoop && pickLoop.a === i ? ' pick' : '')}
-              onClick=${() => { const c0 = easy ? simpler([].concat(c)[0]) : [].concat(c)[0]; setSelChord(c0);
-                if (pickLoop) { if (pickLoop.a == null) { setPickLoop({ a: i }); hear(c0); return; }
-                  const f = Math.min(pickLoop.a, i), t2 = Math.max(pickLoop.a, i); setPickLoop(null); setStartBar(0);
-                  setLoop({ pi: -1, from: f, to: t2, part: f === t2 ? 'takt ' + (f + 1) : 'takt ' + (f + 1) + '–' + (t2 + 1) }); return; }
-                if (!inL) { if (playing) stopAll(); setLoop(null); setStartBar(i); hear(c0); return; }
-                setStartBar(rel); if (playing === 'song') { engine.stop(); startSong(rel); } else hear(c0); }}>
-              <small>${i + 1}</small>${(() => { const cc = [].concat(c).map((k) => (easy ? simpler(k) : k)).filter((k, j, a) => j === 0 || k !== a[j - 1]);
-                return cc.length > 1 ? html`<b className=${'split' + (cc.length > 2 ? ' q' : '')}>${CHORD_DB[cc[0]].name}${cc.slice(1).map((k, j) => html`<i key=${j}>${CHORD_DB[k].name}</i>`)}</b>` : html`<b>${CHORD_DB[cc[0]].name}</b>`; })()}
-              ${cur ? html`<span className="prog" style=${{ width: ((pos.step + 1) / SPB * 100) + '%' }}></span>` : null}
-            </button>`; })}</div>
-        </div>`; }); })()}
-      </section>`)}
+  const SpelaTab = html`<div className=${'desk' + (picking ? ' picking' : '')}>
+    <nav className="songs lib" aria-label="Låtar">
+      <h2 className="page lib-title">Låtar</h2>
+      <${SongLibrary} songs=${songs} cur=${song} known=${known} easy=${easy} onPick=${(s) => { pickSong(s); window.scrollTo({ top: 0 }); }} onResume=${() => setPicking(false)}
+        onDel=${(s) => { const list = custom.filter((c) => c.id !== s.id); setCustom(list); saveCustom(list); if (s.id === song.id) pickSong(INITIAL_SONGS[0]); }} />
+      <button className="add" onClick=${() => { setPicking(false); setModal(true); }}>+ Lägg till låt (ackordblad eller ljudfil)</button>
+    </nav>
 
-      ${recs.length ? html`<section className="card recs" aria-label="Dina inspelningar">
-        <div className="section-head" style=${{ margin: 0 }}><h3>Dina inspelningar</h3><p>Lyssna på hur du låter. De ${Math.min(20, recs.length) === 1 ? 'sparas' : 'sparas'} bara på den här enheten.</p></div>
-        <ul className="rec-list">${recs.map((r) => html`<${RecItem} key=${r.id} r=${r} onDel=${delRec} />`)}</ul>
-      </section>` : null}
+    <div className="stage sv">
+      <div className="sv-head">
+        <button className="sv-back" onClick=${() => { if (playing) stopAll(); setPicking(true); window.scrollTo({ top: 0 }); }} aria-label="Till låtlistan">${BACK_ICON}</button>
+        <div className="sv-title"><h2>${song.title}</h2><span>${song.artist}</span></div>
+        <button className=${'sv-easy' + (easy ? ' on' : '')} aria-pressed=${easy} onClick=${() => setEasy(!easy)} title="Förenklat: lättare ackord och grepp">Förenklat</button>
+        <button className="sv-more" aria-haspopup="dialog" aria-expanded=${moreOpen} onClick=${() => setMoreOpen(true)} aria-label="Mer för låten" title="Mer för låten">${svgDots}</button>
+      </div>
+      ${origOn ? html`<div className="sv-mode-row">${rateCtl}</div>` : html`<div className="seg sv-mode" role="group" aria-label="Läge">
+        ${[['lyssna', 'Lyssna'], ['ova', 'Öva delen'], ['hela', 'Spela hela']].map(([m, l]) => html`<button key=${m} aria-pressed=${songMode === m} onClick=${() => pickMode(m)}>${l}</button>`)}</div>`}
 
-      ${Fold('grips', 'Greppen och tips', () => html`<div style=${{ display: 'grid', gap: 18 }}><div className="tip"><span className="mark">Tips</span><p>${song.tip}</p></div>
+      ${focusOn ? html`<div className="focusbar">
+        <button className="fb-x" onClick=${exitFocus} aria-label="Avsluta helskärmen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div className="fb-t"><b>${song.title}</b><span>${song.artist}</span></div>
+        ${recBtn}
+        ${origOn ? rateCtl : html`<${Bpm} value=${bpm} set=${setBpm} />`}
+        <button className=${'play' + (playing ? ' stop' : '')} onClick=${toggle}>${playing ? I.stop : I.play}${playing ? 'Stoppa' : 'Spela'}</button>
+      </div>` : null}
 
-      <section className="song-chords">
-        <div className="section-head"><h3>Greppen i låten</h3><p>Klicka för att lyssna och se greppet på greppbrädan.</p></div>
-        <div className="diagrams">${[...new Set(bars.flatMap(barChords))].map((k) => html`<${Diagram} key=${k} k=${k} easy=${easy} selected=${shownChord === k}
-          onClick=${() => { setSelChord(k); hear(k); }} />`)}</div>
-      </section>
-      ${(() => { const seq = bars.flatMap(barChords).map((k) => (easy ? simpler(k) : k)), pr = new Map();
-        for (let i = 1; i < seq.length; i++) if (seq[i] !== seq[i - 1]) { const key = [seq[i - 1], seq[i]].sort().join('|'); if (!pr.has(key)) pr.set(key, [seq[i - 1], seq[i]]); }
-        return pr.size ? html`<section className="song-chords">
-          <div className="section-head"><h3>Öva bytena i låten</h3><p>Tryck på ett byte så öppnas Ackordbyten med just de två ackorden. Följderna övar du i Ackordbyte på tid.</p></div>
-          <div className="pair-chips">${(() => { const q = songSeq(song.id); return [...q.three.slice(0, 3), ...q.full.slice(0, 2)].map((sq) => html`<button key=${'s' + sq.join()} className="vb-chip on" onClick=${() => { if (playing) stopAll(); setChPair(sq); setGame('chal'); setTab('spel'); window.scrollTo({ top: 0 }); }}>${sq.map((k) => CHORD_DB[k].name).join(' → ')}</button>`); })()}</div>
-          <div className="pair-chips">${[...pr.values()].map(([a, b2]) => html`<button key=${a + b2} className="vb-chip" onClick=${() => { if (playing) stopAll(); setFrom(a); setTo(b2); setTab('byten'); window.scrollTo({ top: 0 }); }}>${CHORD_DB[a].name} ⇄ ${CHORD_DB[b2].name}</button>`)}</div>
-        </section>` : null; })()}</div>`)}
+      <div className=${'practice sv-grid' + (views.hand ? '' : ' no-hand')}>
+        <div className="sv-left">
+          ${views.hand ? html`<${Hand3D} cur=${shownChord} next=${handNext} upcoming=${handUpcoming} easy=${easy} minis=${false} playing=${playingSong} stepSec=${30 / (origOn ? song.bpm : bpm)}
+            chords=${[...new Set(bars.flatMap(barChords))]}
+            pulse=${marker === 'top' && views.ruta ? null : html`<${HandPulse} bars=${bars} startBar=${startBar} playing=${playing === 'song'} mode="meter" />`} />` : null}
+          ${songCur && CHORD_DB[songCur] ? html`<div className="sv-now" aria-live="off">
+            <${Diagram} k=${songCur} easy=${easy} onClick=${() => hear(songCur)} />
+            <b className="sv-cur">${CHORD_DB[songCur].name}</b>
+            ${nxt ? html`<p className="sv-next"><small>${playingSong ? 'nästa' : 'sedan'}</small><b>${CHORD_DB[nxt.chord].name}</b>${playingSong ? html`<small>om ${nxt.beats} ${nxt.beats === 1 ? 'slag' : 'slag'}</small>` : null}</p>` : null}
+          </div>` : null}
+        </div>
+        <div className="sv-right">
+          ${views.ruta ? html`<${PlayAlong} bars=${bars} startBar=${startBar} playing=${playing === 'song'} easy=${easy} noBall=${marker !== 'top' && views.hand} />` : null}
+          ${!origOn ? html`<${BarLine} bars=${bars} from=${lineFrom} n=${lineN} cur=${playingSong ? barIdx : -1} start=${startBar} off=${loop ? loop.from : 0} onPick=${jumpBar} />` : null}
+          ${gameOpen && !origOn ? html`<${RhythmGame} song=${song} bars=${bars} bpm=${bpm} style=${style} easy=${easy} onBefore=${stopAll} onClose=${() => setGameOpen(false)} award=${award} />` : null}
+          ${views.beat && !(gameOpen && !origOn) ? html`<section className="beatcard" aria-label="Komp">
+            ${altOn && !origOn ? html`<p className="alt-now"><b>${CHORD_DB[chordAt(bars[barIdx] || bars[0], 0)].name}</b> ${(() => { const b = bars[barIdx] || bars[0], L = song0.alt.legend.find(([, k]) => String(song0.alt.pats[k]) === String(b.pat)); return L ? L[0] : ''; })()}</p>` : null}
+            <${BeatStrip} pattern=${(!origOn && bars[barIdx] && bars[barIdx].pat) || song.pattern} accents=${song.accents} cur=${playing === 'song' ? pos.step : -1} half=${pos.half || 0} count=${playing === 'song' && counting ? 1 : null} />
+          </section>` : null}
+          ${!origOn ? html`<${PartLine} parts=${parts} now=${partNow} sel=${songMode === 'ova' && loop ? loop.pi : -1} onPick=${pickPart} />` : null}
+          ${tempoLine}
+        </div>
+      </div>
     </div>
   </div>`;
 
@@ -734,7 +769,7 @@ function App() {
       <div className="rules">
         <div className="rule"><h4>Rulla pekfingret lite</h4><p>Vrid pekfingret en aning mot tummen så att den hårdare, benigare sidan trycker mot strängarna.</p></div>
         <div className="rule"><h4>Tummen mitt bakom halsen</h4><p>Vid barré sitter tummen som ett mothåll mitt på halsens baksida, rakt bakom pekfingret.</p></div>
-        <div className="rule"><h4>Minibarré räcker i reggae</h4><p>Slå på Nybörjargrepp uppe i hörnet. Skanket träffar ändå bara de tunnaste strängarna, så pekfingret behöver bara trycka ner två eller tre.</p></div>
+        <div className="rule"><h4>Minibarré räcker i reggae</h4><p>Slå på Förenklat i låten eller i Inställningar. Skanket träffar ändå bara de tunnaste strängarna, så pekfingret behöver bara trycka ner två eller tre.</p></div>
       </div>
     </section>
   </div>`;
@@ -743,8 +778,8 @@ function App() {
   const skSel = skLevel === 1 ? 'mute' : skLevel === 3 ? 'AmEm' : skChord;
   const pickSk = (v) => { if (v === 'mute') setSkLevel(1); else if (v === 'AmEm') setSkLevel(3); else { setSkLevel(2); setSkChord(v); } };
   const TJ_OPTS = [['mute', 'Dämpat'], ['Em', 'Em'], ['C', 'C'], ['G', 'G'], ['D', 'D'], ['loop', 'Em C G D']];
-  const modeSwitch = html`<div className="seg sk-mode" role="group" aria-label="Övning">
-    ${[['skank', 'Reggae-skank'], ['tjack', 'Tjack (pop)']].map(([id, l]) => html`<button key=${id} aria-pressed=${skMode === id} onClick=${() => { if (playing) stopAll(); setSkMode(id); }}>${l}</button>`)}
+  const modeSwitch = html`<h2 className="page">Rytm</h2><div className="seg sk-mode" role="group" aria-label="Rytm">
+    ${[['skank', 'Skank'], ['tjack', 'Tjack']].map(([id, l]) => html`<button key=${id} aria-pressed=${skMode === id} onClick=${() => { if (playing) stopAll(); setSkMode(id); }}>${l}</button>`)}
   </div>`;
   const tjRec = (TJ_LEVELS.find((l) => !tjDone.includes(l.id)) || {}).id;
   const pickTj = (id) => { if (playing) stopAll(); setTjLevel(id); };
@@ -853,36 +888,37 @@ function App() {
     </details>
   </div>`;
 
-  const BytenTab = html`<div style=${{ display: 'grid', gap: 22 }}>
-    <section className="card" style=${{ display: 'grid', gap: 16 }}>
-      <div>
-        <h2 className="page">Ackordbyten</h2>
-        <p className="lead" style=${{ marginTop: 4 }}>Välj två grepp. Först ser du hur fingrarna ska röra sig, sedan övar du bytet i takt.</p>
-      </div>
-      <div className="pick">
-        <label>Från<select id="from" value=${from} onChange=${(e) => { setFrom(e.target.value); setTActive('from'); }}>${CHORD_KEYS.map((k) => html`<option key=${k} value=${k}>${CHORD_DB[k].name} · ${CHORD_DB[k].fullName}</option>`)}</select></label>
-        <label>Till<select id="to" value=${to} onChange=${(e) => { setTo(e.target.value); setTActive('to'); }}>${CHORD_KEYS.map((k) => html`<option key=${k} value=${k}>${CHORD_DB[k].name} · ${CHORD_DB[k].fullName}</option>`)}</select></label>
+  // Ackordbyten: ett ställe i stället för fem. Se bytet, öva det i takt, 1 minut på tid och lyssnande träning.
+  const BYT_STEPS = [['se', 'Se bytet'], ['takt', 'I takt'], ['tid', '1 minut'], ['lyssna', 'Lyssna']];
+  const chalFinish = (cnt, pair) => { const k = pair.join('-'), rec = cnt > (P.current.best[k] || 0) && cnt > 0;
+    award(cnt * 2 + (rec ? 20 : 0), rec ? 'Nytt rekord: ' + cnt + ' byten!' : cnt + ' byten på en minut', (n) => { n.best[k] = Math.max(n.best[k] || 0, cnt); addTag(n, 'chal:' + k + ':' + cnt); }); };
+  const BytenTab = html`<div className="ds-page byt-page">
+    <h2 className="page">Ackordbyten</h2>
+    <div className="seg byt-steps" role="group" aria-label="Steg">${BYT_STEPS.map(([id, l], i) => html`<button key=${id} aria-pressed=${bytStep === id} onClick=${() => { if (playing) stopAll(); setBytStep(id); }}>${i + 1} · ${l}</button>`)}</div>
+    ${bytStep === 'se' || bytStep === 'takt' ? html`<div className="pick">
+        <label>Från<select id="from" value=${from} onChange=${(e) => setPairAll([e.target.value, to])}>${CHORD_KEYS.map((k) => html`<option key=${k} value=${k}>${CHORD_DB[k].name} · ${CHORD_DB[k].fullName}</option>`)}</select></label>
+        <label>Till<select id="to" value=${to} onChange=${(e) => setPairAll([from, e.target.value])}>${CHORD_KEYS.map((k) => html`<option key=${k} value=${k}>${CHORD_DB[k].name} · ${CHORD_DB[k].fullName}</option>`)}</select></label>
         <div className="row" style=${{ gap: 6 }}>
-          ${[['Am', 'C'], ['G', 'Em'], ['Em', 'D'], ['C', 'G'], ['Am', 'E'], ['G', 'D']].map(([a, b]) => html`<button key=${a + b} className="chip" onClick=${() => { setFrom(a); setTo(b); setTActive('from'); }}>${a} ↔ ${b}</button>`)}
+          ${[['Am', 'C'], ['G', 'Em'], ['Em', 'D'], ['C', 'G'], ['Am', 'E'], ['G', 'D']].map(([a, b]) => html`<button key=${a + b} className=${'chip' + (from === a && to === b ? ' on' : '')} onClick=${() => setPairAll([a, b])}>${a} ↔ ${b}</button>`)}
         </div>
-      </div>
-    </section>
-    <${ChangeCoach} from=${from} to=${to} easy=${easy} />
-    <details className="card more">
-      <summary>Sju knep för snabba byten</summary>
-      <ol className="knep">
-        <li><b>Titta framåt.</b> Tänk på nästa grepp redan medan du spelar det här. Bytet börjar i huvudet.</li>
-        <li><b>Ankarfingrar ligger kvar.</b> Ett finger som sitter rätt i båda greppen ska aldrig lyftas. Det håller handen på plats.</li>
-        <li><b>Glid i stället för att lyfta.</b> Ska ett finger stanna på samma sträng, släpp trycket och dra det längs strängen.</li>
-        <li><b>Flytta formen, inte fingrarna.</b> Lyft alla fingrar samtidigt och håll formen i luften. Landa alla på en gång.</li>
-        <li><b>Lyft lagom.</b> Någon centimeter räcker. Ju närmare strängarna fingrarna är, desto kortare väg.</li>
-        <li><b>Basen först.</b> Fingret på den tjockaste strängen du slår an ska vara först på plats, för den hörs först.</li>
-        <li><b>Byt lite tidigt.</b> Släpp greppet på sista slaget i takten. Då låter de öppna strängarna en kort stund, men du landar i tid på ettan. Det låter mycket bättre än ett sent byte.</li>
-      </ol>
-      <p className="muted" style=${{ fontSize: 14, marginTop: 12 }}>Övning: byt tyst tio gånger, utan att slå an. Blunda de sista gångerna. Sedan i takt nedan.</p>
-    </details>
-    <section className="card" style=${{ display: 'grid', gap: 16 }}>
-      <div className="section-head" style=${{ marginBottom: 0 }}><h3>Öva i takt</h3><p>Tränaren växlar ackord varje takt</p></div>
+      </div>` : null}
+    ${bytStep === 'se' ? html`
+      <${ChangeCoach} from=${from} to=${to} easy=${easy} />
+      <details className="more">
+        <summary>Sju knep för snabba byten</summary>
+        <ol className="knep">
+          <li><b>Titta framåt.</b> Tänk på nästa grepp redan medan du spelar det här. Bytet börjar i huvudet.</li>
+          <li><b>Ankarfingrar ligger kvar.</b> Ett finger som sitter rätt i båda greppen ska aldrig lyftas. Det håller handen på plats.</li>
+          <li><b>Glid i stället för att lyfta.</b> Ska ett finger stanna på samma sträng, släpp trycket och dra det längs strängen.</li>
+          <li><b>Flytta formen, inte fingrarna.</b> Lyft alla fingrar samtidigt och håll formen i luften. Landa alla på en gång.</li>
+          <li><b>Lyft lagom.</b> Någon centimeter räcker. Ju närmare strängarna fingrarna är, desto kortare väg.</li>
+          <li><b>Basen först.</b> Fingret på den tjockaste strängen du slår an ska vara först på plats, för den hörs först.</li>
+          <li><b>Byt lite tidigt.</b> Släpp greppet på sista slaget i takten. Då låter de öppna strängarna en kort stund, men du landar i tid på ettan. Det låter mycket bättre än ett sent byte.</li>
+        </ol>
+        <p className="muted" style=${{ fontSize: 14, marginTop: 12 }}>Övning: byt tyst tio gånger, utan att slå an. Blunda de sista gångerna. Sedan i takt.</p>
+      </details>
+      <button className="btn primary" style=${{ justifySelf: 'start' }} onClick=${() => setBytStep('takt')}>Nästa: öva bytet i takt</button>` : null}
+    ${bytStep === 'takt' ? html`
       <div className="swap">
         <button aria-pressed=${btShown === 'from'} onClick=${() => { setTActive('from'); hear(from); }}>1 · ${CHORD_DB[from].name}</button>
         <button aria-pressed=${btShown === 'to'} onClick=${() => { setTActive('to'); hear(to); }}>2 · ${CHORD_DB[to].name}</button>
@@ -892,14 +928,16 @@ function App() {
         <${Bpm} value=${btBpm} set=${setBtBpm} min=${40} max=${120} />
         <div className="seg" role="group" aria-label="Komp">${STYLES.map((s) => html`<button key=${s.id} aria-pressed=${btStyle === s.id} onClick=${() => setBtStyle(s.id)}>${s.label}</button>`)}</div>
       </div>
-    </section>
-    <${PlayAlong} bars=${[{ chord: from, part: 'Ackordbyte' }, { chord: to, part: 'Ackordbyte' }]} startBar=${0} playing=${playing === 'byten'} easy=${easy} />
-    <${Fretboard} k=${btShown === 'from' ? from : to} ghost=${btShown === 'from' ? to : from} easy=${easy}
-      title=${CHORD_DB[from].name + ' → ' + CHORD_DB[to].name} />
+      <${PlayAlong} bars=${[{ chord: from, part: 'Ackordbyte' }, { chord: to, part: 'Ackordbyte' }]} startBar=${0} playing=${playing === 'byten'} easy=${easy} />
+      <${Fretboard} k=${btShown === 'from' ? from : to} ghost=${btShown === 'from' ? to : from} easy=${easy}
+        title=${CHORD_DB[from].name + ' → ' + CHORD_DB[to].name} />` : null}
+    ${bytStep === 'tid' ? html`<${Challenge} easy=${easy} pair=${chPair} setPair=${setPairAll} best=${prog.best} onFinish=${chalFinish} />` : null}
+    ${bytStep === 'lyssna' ? html`<${PracticeCoach} easy=${easy} pair=${[from, to]} setPair=${setPairAll}
+        onFinish=${(s, pair) => award(Math.min(30, s.changes + s.clean), s.changes + ' byten i lyssnande träning', (n) => addTag(n, 'coach:' + pair.join('-')))} />` : null}
   </div>`;
 
   const StamTab = html`<div style=${{ display: 'grid', gap: 22 }}>
-    <div><h2 className="page">Stämning och lyssna</h2><p className="lead">Stämmaren och greppkollen lyssnar på din gitarr genom mikrofonen. Referenstonerna längre ner fungerar alltid.</p></div>
+    <div><h2 className="page">Stämmare</h2><p className="lead">Stämmaren lyssnar på din gitarr genom mikrofonen. Referenstonerna längre ner fungerar alltid.</p></div>
     <${MicCalib} />
     <${MicTools} easy=${easy}
       onTuned=${(i) => award(10, 'Sträng ' + STRINGS[i].n + ' stämd', (n) => { if (!n.tuned.includes(i)) n.tuned.push(i); addTag(n, 'tune'); })}
@@ -937,7 +975,7 @@ function App() {
     : st.k === 'chal' ? '1-minutsbyte ' + CHORD_DB[st.p[0]].name + ' ↔ ' + CHORD_DB[st.p[1]].name + ': minst ' + st.n + ' byten'
     : st.k === 'skank' ? 'Skanka 8 takter i Skank-skolan' : st.k === 'song' ? 'Spela ' + songTitle(st.s) + ' (hela låten)'
     : st.k === 'solo' ? 'Spela en hel låt med "Appen spelar gitarren" avstängd' : 'Spela en låt';
-  const stepGo = (st) => st.k === 'tune' ? { tab: 'stam' } : st.k === 'chord' ? { tab: 'ackord', chord: st.c } : st.k === 'chal' ? { tab: 'spel', game: 'chal', pair: st.p }
+  const stepGo = (st) => st.k === 'tune' ? { tab: 'stam' } : st.k === 'chord' ? { tab: 'ackord', chord: st.c } : st.k === 'chal' ? { tab: 'byten', pair: st.p }
     : st.k === 'skank' ? { tab: 'skank', skank: true } : st.k === 'song' ? { tab: 'spela', song: st.s } : { tab: 'spela' };
   const planDone = (prog.planDay || 0), planDay = Math.min(PLAN.length, planDone + 1), pd = PLAN[planDay - 1];
   /* ---------- dagens lektion: ett steg i taget ---------- */
@@ -1030,29 +1068,27 @@ function App() {
     ${lessonStepView()}
   </div>` : null;
 
-  const doneCount = lDone.filter(Boolean).length;
-  const stepShort = (st) => st.k === 'tune' ? 'Stäm gitarren' : st.k === 'chord' ? 'Lär dig ' + CHORD_DB[st.c].name
-    : st.k === 'chal' ? 'Byt mellan ' + CHORD_DB[st.p[0]].name + ' och ' + CHORD_DB[st.p[1]].name : st.k === 'skank' ? 'Reggae-skank'
-    : st.k === 'song' ? songTitle(st.s) : st.k === 'solo' ? 'Spela en hel låt själv' : st.n + ' stjärnor i ' + (st.s === 'any' ? 'valfri låt' : songTitle(st.s));
-  const topSongs = [...prog.songs].reverse().sort((a, b) => ((prog.plays || {})[b] || 0) - ((prog.plays || {})[a] || 0)).slice(0, 3).map(songTitle);
-  const launchTimers = useRef([]);
-  useEffect(() => () => launchTimers.current.forEach(clearTimeout), []);
-  // Kort övergång: rummet zoomar mot gitarren och lektionen glider upp (ingen video längre)
-  const launchLesson = () => {
-    const root = document.documentElement, sc = document.querySelector('.home .scene');
-    let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    if (calm || !sc) { openLesson(); return; }
-    sc.classList.add('zoom');
-    launchTimers.current.push(setTimeout(() => { root.classList.add('ls-rise'); openLesson(); }, 380));
-    launchTimers.current.push(setTimeout(() => { root.classList.remove('ls-rise'); sc.classList.remove('zoom'); }, 1200));
+  /* ---------- Idag: din nästa låt, dagens pass och Låtstegen ---------- */
+  const ladder = ladderOf(songs, prog);
+  const nuL = ladder.find((x) => x.st === 'nu');
+  const heroSong = nuL ? nuL.s : canPlay[0] || song;
+  const pass = dayPass(heroSong, prog);
+  const passCur = pass.findIndex((st) => !st.done);
+  const [passIdx, setPassIdx] = useState(0);
+  const openSong = (s, mode, pi) => { pickSong(s, mode, pi); setTab('spela'); setPicking(false); window.scrollTo({ top: 0 }); };
+  const runPass = (i) => {
+    const st = pass[i]; setPassOn(true); setPassIdx(i);
+    if (!st) { setPassOn(false); openSong(heroSong, 'hela'); return; }
+    if (st.k === 'byte') { if (playing) stopAll(); setPairAll(st.p); setBytStep('tid'); setTab('byten'); window.scrollTo({ top: 0 }); }
+    else if (st.k === 'hela') openSong(heroSong, 'hela');
+    else openSong(heroSong, 'ova', st.pi);
   };
-  const allDone = (prog.planDay || 0) >= PLAN.length;
-  const daySong = [...lSteps].reverse().find((st) => st.k === 'song');
-  const jamSongs = (canPlay.length ? canPlay : songs.filter((x) => x.level === 'Superlätt' || x.level === 'Lätt')).slice(0, narrowM ? 3 : 6);
-  const homeHead = allDone ? 'Nu är det bara att spela' : lCur < 0 ? 'Dagens lektion är klar!' : doneCount ? 'Du är igång. Kör vidare!' : streak ? streak + (streak === 1 ? ' dag i rad. Håll elden vid liv!' : ' dagar i rad. Håll elden vid liv!') : 'Ta fram gitarren';
-  const playSong = (x) => { pickSong(x); goTab('spela'); window.scrollTo({ top: 0 }); };
-  // Idag-sidans hjälte: 3D-handen gör ett ackordbyte ur dagens låt, om och om igen
-  const heroSong = (daySong && songs.find((x) => x.id === daySong.s)) || jamSongs[0];
+  // passet: när steget man gick iväg för är klart blir knappen "Nästa"
+  const passStepDone = passOn && pass[passIdx] && pass[passIdx].done;
+  const prevDone = useRef(false);
+  useEffect(() => { if (passStepDone && !prevDone.current) toast({ x: '✓', t: 'Steg ' + (passIdx + 1) + ' i passet klart', s: passCur >= 0 ? 'Nästa: ' + passTitle(pass[passCur]) : 'Hela passet är klart!', big: passCur < 0 }); prevDone.current = !!passStepDone; }, [passStepDone]);
+  const PassBack = passOn && tab !== 'vag' ? html`<button className="ls-back" onClick=${() => { if (passStepDone && passCur >= 0) runPass(passCur); else { if (playing) stopAll(); setPassOn(false); setTab('vag'); window.scrollTo({ top: 0 }); } }}>
+    ${I.play}${passStepDone ? (passCur >= 0 ? 'Nästa i passet: ' + passTitle(pass[passCur]) : 'Passet klart, tillbaka till Idag') : 'Tillbaka till passet'}</button>` : null;
   const heroPair = (() => { const ch = heroSong ? songChords(heroSong) : [];
     for (let i = 0; i + 1 < ch.length; i++) if (HAND_SET.has(ch[i] + '>' + ch[i + 1])) return [ch[i], ch[i + 1]];
     for (const a of ch) for (const b of ch) if (a !== b && HAND_SET.has(a + '>' + b)) return [a, b];
@@ -1074,67 +1110,66 @@ function App() {
       // spola tillbaka det dolda klippet direkt, så att det är färdigt till nästa byte
       setTimeout(() => { try { v.currentTime = 0; } catch (e) {} }, 120); }, 450)));
     play(vs[0]); };
-  const HomeTab = () => html`<div className="home home2">
-    <div className="h2-greet">
-      <div><span className="ls-kicker">${allDone ? 'Alla 14 dagar klara' : 'Dag ' + lessonDay + ' av ' + PLAN.length}</span>
-        <h1 className="home-h1">${homeHead}</h1></div>
-      <p className="h2-line"><span className=${streak ? 'hot' : ''}>${FlameIcon}${streak} ${streak === 1 ? 'dag i rad' : 'dagar i rad'}</span><span>Nivå ${lvl} · ${TITLES[Math.min(lvl - 1, TITLES.length - 1)]}</span><span>${prog.songs.length} ${prog.songs.length === 1 ? 'låt' : 'låtar'}</span></p>
-    </div>
+  const HomeTab = () => html`<div className="home today">
+    <h1 className="sr-only">Idag</h1>
+    <figure className="h2-hand today-hand" key=${heroPair.join('>')} ref=${heroBox}>
+      <video className="on" src=${handClip(heroPair[0], heroPair[1])} poster=${NO_POSTER} muted playsInline preload="auto" disablePictureInPicture aria-hidden="true"></video>
+      ${heroBack ? html`<video src=${handClip(heroPair[1], heroPair[0])} poster=${NO_POSTER} muted playsInline preload="auto" disablePictureInPicture aria-hidden="true"></video>` : null}
+      <figcaption><b>${heroSong.title}</b><span>Din nästa låt, ${andList(songChordList(heroSong).map((k) => CHORD_DB[k].name))}</span></figcaption>
+    </figure>
 
-    <div className="h2-main">
-    <section className="h2-hero">
-      <figure className="h2-hand" key=${heroPair.join('>')} ref=${heroBox}>
-        <video className="on" src=${handClip(heroPair[0], heroPair[1])} poster=${NO_POSTER} muted playsInline preload="auto" disablePictureInPicture aria-hidden="true"></video>
-        ${heroBack ? html`<video src=${handClip(heroPair[1], heroPair[0])} poster=${NO_POSTER} muted playsInline preload="auto" disablePictureInPicture aria-hidden="true"></video>` : null}
-        <figcaption><b>${CHORD_DB[heroPair[0]].name} <span aria-hidden="true">→</span> ${CHORD_DB[heroPair[1]].name}</b><span>${heroSong ? 'Bytet ur ' + heroSong.title : 'Så ser bytet ut'}</span></figcaption>
-      </figure>
-      <div className="h2-mission">
-        ${allDone ? html`<span className="h2-kick">Fritt spel</span><h2>Välj en låt och kör</h2>
-          <p className="h2-sub">Du har gått igenom hela planen. Nu bygger du repertoar.</p>
-          <button className="ls-btn big h2-go" onClick=${() => goTab('spela')}>${I.play}Till låtarna</button>`
-        : html`<span className="h2-kick">Dagens mål · ${lp.t}</span>
-          <h2>${daySong ? html`Spela <em>${songTitle(daySong.s)}</em>` : lp.t}</h2>
-          <div className="h2-prog" aria-label=${doneCount + ' av ' + lSteps.length + ' steg klara'}>${lSteps.map((st, i) => html`<i key=${i} className=${lDone[i] ? 'done' : i === lCur ? 'cur' : ''}></i>`)}</div>
-          <ol className=${'h2-steps' + (stepsOpen ? '' : ' one')}>${lSteps.map((st, i) => html`<li key=${i} className=${i === (lCur < 0 ? lSteps.length - 1 : lCur) ? 'h2-now' : ''}><button className=${lDone[i] ? 'done' : i === lCur ? 'cur' : ''} onClick=${() => goMission({ go: stepGo(st) })}>
-            <span className="n">${lDone[i] ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>` : i + 1}</span>
-            <span className="t">${stepShort(st)}</span>${st.k === 'song' ? html`<span className="star">Målet</span>` : null}</button></li>`)}</ol>
-          <button className="h2-more" onClick=${() => setStepsOpen(!stepsOpen)}>${stepsOpen ? 'Visa bara nästa steg' : 'Steg ' + (lCur < 0 ? lSteps.length : lCur + 1) + ' av ' + lSteps.length + ' · Visa alla steg'}</button>
-          <button className="ls-btn big h2-go" onClick=${launchLesson}>${I.play}${lCur < 0 ? 'Kör lektionen igen' : doneCount ? 'Fortsätt där du var' : 'Kör igång'}</button>
-`}
-      </div>
+    <section className="pass" aria-labelledby="pass-h">
+      <h2 id="pass-h" className="pass-h">Dagens pass<span>ca 10 min</span></h2>
+      <ol className="pass-steps">${pass.map((st, i) => html`<li key=${i}><button className=${st.done ? 'done' : i === passCur ? 'cur' : ''} onClick=${() => runPass(i)}>
+        <span className="n">${st.done ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-label="Klart"><path d="M5 12l5 5 9-10" /></svg>` : i + 1}</span>
+        <span className="t"><b>${passTitle(st)}</b><small>${passSub(st, heroSong)}</small></span><span className="m">${st.min} min</span></button></li>`)}</ol>
+      <button className="ls-btn big h2-go" onClick=${() => runPass(passCur)}>${I.play}${passCur < 0 ? 'Spela hela låten' : passCur > 0 ? 'Fortsätt passet' : 'Starta passet'}</button>
     </section>
 
-    ${(() => { const W = weeklyNow(), v = Math.min(W.goal, W.val(prog)), wp = weakPair(prog), done = prog.weekDone === W.key; return html`<section className="h2-extra">
-      <button className="h2-week" onClick=${() => goTab('stat')}>
-        <span className="h2-week-k">Veckans utmaning${done ? ' · klar!' : ''}</span><b>${W.t}</b>
-        <span className="h2-week-bar"><i style=${{ width: (v / W.goal) * 100 + '%' }}></i></span><small>${v} / ${W.goal}</small></button>
-      ${wp ? html`<button className="h2-week" onClick=${() => goMission({ go: stepGo({ k: 'chal', p: wp.p, n: wp.n }) })}>
-        <span className="h2-week-k">Öva extra på</span><b>${CHORD_DB[wp.p[0]].name} ↔ ${CHORD_DB[wp.p[1]].name}</b><small>Ditt rekord: ${wp.best} byten/min · försök nå ${wp.n}</small></button>` : null}
-    </section>`; })()}
-
-    <section className="h2-jam">
-      <div className="h2-jam-head"><h3>${canPlay.length ? 'Låtar du kan spela nu' : 'Jamma direkt'}</h3><button className="ls-link" onClick=${() => goTab('spela')}>Alla låtar</button></div>
-      <div className="h2-jam-grid">${jamSongs.map((x) => html`<button key=${x.id} className="h2-song" onClick=${() => playSong(x)}>
-        <span className="pl">${I.play}</span>
-        <span className="tx"><b>${x.title}</b><i>${x.artist}</i><span className="ch">${songChords(x).map((k) => CHORD_DB[k].name).join(' · ')}</span></span></button>`)}</div>
+    <section className="ladder-sec" aria-labelledby="ladder-h">
+      <div className="ladder-head"><h2 id="ladder-h">Låtstegen</h2><span>${ladder.filter((x) => x.st === 'klar').length} av ${ladder.length} låtar</span></div>
+      <${LadderRow} list=${ladder} onPick=${(x) => openSong(x, 'hela')} />
+      <button className="ls-link" onClick=${() => goTab('spela')}>Alla låtar</button>
     </section>
-    </div>
-
-    <div className="band-div" aria-hidden="true"></div>
-    <details className="card more home-more"><summary>Dina framsteg, uppdrag och märken</summary>
-      <div style=${{ display: 'grid', gap: 22, marginTop: 14 }}>${OldVag}</div>
-    </details>
   </div>`;
 
-  const BIB = [['ackordbyte', 'Ackordbyte', 'En minut, valfria ackord. Slå ditt rekord', 'var(--brass)', 'Spela'], ['spela', 'Låtar', 'Alla låtar och dina egna', 'var(--ember)', 'Spela'], ['skank', 'Rytm', 'Skank och tjack med vågen', 'var(--leaf)', 'Spela'], ['spel', 'Spel', 'Quiz och 1‑minutsutmaningen', 'var(--ember)', 'Spela'],
-    ['ackord', 'Ackord', 'Alla grepp med ljud', 'var(--sky)', 'Lär dig'], ['byten', 'Ackordbyten', 'Öva två ackord', 'var(--leaf)', 'Lär dig'], ['riff', 'Riffskolan', 'Lär dig riff ton för ton', 'var(--brass)', 'Lär dig'], ['guide', 'Följder och riff', 'Ackord som passar ihop', 'var(--sky)', 'Lär dig'],
-    ['stat', 'Framsteg', 'Grafer, veckans utmaning och dagbok', 'var(--ember)', 'Verktyg'], ['stam', 'Stämmare', 'Lyssnar på gitarren', 'var(--brass)', 'Verktyg']];
+  /* ---------- Öva och Mer: listor med rader, inga ikonkort ---------- */
+  const goSub = (t) => { if (playing) stopAll(); setTab(t); window.scrollTo({ top: 0 }); };
+  const OvaTab = () => { const wp = weakPair(prog); return html`<div className="ds-page">
+    <h2 className="page">Öva</h2>
+    <${RowList} label="Övningar" rows=${[
+      ['byten', 'Ackordbyten', wp ? 'Ditt svagaste byte: ' + CHORD_DB[wp.p[0]].name + ' ⇄ ' + CHORD_DB[wp.p[1]].name + ', rekord ' + wp.best + ' per minut' : 'Se bytet, öva i takt, 1 minut på tid', () => { if (wp) setPairAll(wp.p); setBytStep('se'); goSub('byten'); }],
+      ['skank', 'Rytm', 'Skank och tjack, med vågen', () => goSub('skank')],
+      ['riff', 'Riff', 'Riff ton för ton, appen lyssnar', () => goSub('riff')],
+      ['spel', 'Spel', 'Ackordquiz och fritt spel', () => goSub('spel')],
+    ]} />
+  </div>`; };
+  const MerTab = () => html`<div className="ds-page">
+    <h2 className="page">Mer</h2>
+    <${RowList} label="Mer" rows=${[
+      ['stam', 'Stämmare', 'Mikrofonen lyssnar, referenstoner', () => goSub('stam')],
+      ['ackord', 'Ackordtabell', CHORD_KEYS.length + ' grepp med ljud och greppkoll', () => goSub('ackord')],
+      ['guide', 'Följder', 'Ackord som passar ihop', () => goSub('guide')],
+      ['stat', 'Framsteg', 'Nivå, veckans utmaning, grafer och dagbok', () => goSub('stat')],
+      ['set', 'Inställningar', 'Färgtema, språk, ljud, synk och säkerhetskopia', () => { setSkinOpen(true); setCodeMsg(''); setCodeOut(''); setCodeAsk(null); }],
+    ]} />
+  </div>`;
+  const RiffPage = html`<div className="ds-page">
+    <${RiffSchool} award=${award} />
+    <details className="more"><summary>Fler riff att läsa som tabb</summary>
+      <div style=${{ display: 'grid', gap: 14, marginTop: 10 }}>
+        <p className="muted">Varje rad är en sträng, tunnaste överst. Siffran är bandet, 0 är öppen sträng.</p>
+        ${RIFFS.map(([cat, t, key, tab, tip]) => html`<div key=${t} className="gd-prog">
+          <div className="row between"><div><b>${t}</b> <span className="muted">${cat === 'Reggae' ? 'Reggae, ' : ''}${key}</span></div><button className="chip" onClick=${() => playRiff(tab)}>Lyssna</button></div>
+          <${RiffTab} tab=${tab} /><p className="muted" style=${{ margin: 0 }}>${tip}</p></div>`)}
+      </div></details>
+  </div>`;
   const chordCard = (k, i) => CHORD_DB[k] ? html`<${Diagram} key=${k + i} k=${k} easy=${easy} onClick=${() => engine.playChord(voicing(k, easy).frets)} />`
     : html`<div key=${k + i} className="gd-chip">${k}<small>barré, finns ej i tabellen</small></div>`;
   const inKey = (steps) => steps.split(' ').map((d) => GUIDE_KEYS[gKey][GUIDE_IDX[d]]);
   const GuideTab = html`<div style=${{ display: 'grid', gap: 18 }}>
-    <div><h2 className="page">Följder och riff</h2><p className="lead">Ackord som passar ihop, färdiga följder och riff att spela en sträng i taget. Tryck på ett grepp för att höra det.</p></div>
-    <div className="seg" role="group" aria-label="Del">${[['foljder', 'Följder'], ['reggae', 'Reggae'], ['riff', 'Riff']].map(([id, l]) => html`<button key=${id} aria-pressed=${gPart === id} onClick=${() => setGPart(id)}>${l}</button>`)}</div>
+    <div><h2 className="page">Följder</h2><p className="lead">Ackord som passar ihop och färdiga följder. Tryck på ett grepp för att höra det.</p></div>
+    <div className="seg" role="group" aria-label="Del">${[['foljder', 'Pop och rock'], ['reggae', 'Reggae']].map(([id, l]) => html`<button key=${id} aria-pressed=${gPart === id} onClick=${() => setGPart(id)}>${l}</button>`)}</div>
     ${gPart === 'foljder' ? html`
       <section className="card" style=${{ display: 'grid', gap: 12 }}>
         <div className="row between"><h3 style=${{ margin: 0 }}>Välj tonart</h3>
@@ -1165,14 +1200,6 @@ function App() {
           <div className="row between"><b>${t}</b><button className="chip" onClick=${() => playProg(list, easy, true)}>Lyssna</button></div>
           <div className="diagrams" style=${{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>${list.map(chordCard)}</div></div>`; })}
       </section>` : null}
-    ${gPart === 'riff' || gPart === 'reggae' ? html`
-      <section className="card" style=${{ display: 'grid', gap: 14 }}>
-        <div><h3 style=${{ margin: 0 }}>${gPart === 'reggae' ? 'Reggaeriff' : 'Sköna riff'}</h3><p className="muted" style=${{ margin: '4px 0 0' }}>Varje rad är en sträng, tunnaste överst. Siffran är bandet, 0 är öppen sträng.</p></div>
-        <button className="btn primary" style=${{ justifySelf: 'start' }} onClick=${() => goTab('riff')}>Öva riffen i Riffskolan</button>
-        ${RIFFS.filter((r) => (gPart === 'reggae') === (r[0] === 'Reggae')).map(([cat, t, key, tab, tip]) => html`<div key=${t} className="gd-prog">
-          <div className="row between"><div><b>${t}</b> <span className="muted">${key}</span></div><button className="chip" onClick=${() => playRiff(tab)}>Lyssna</button></div>
-          <${RiffTab} tab=${tab} /><p className="muted" style=${{ margin: 0 }}>${tip}</p></div>`)}
-      </section>` : null}
   </div>`;
 
   const StatTab = () => {
@@ -1186,9 +1213,11 @@ function App() {
     const W = weeklyNow(), wv = Math.min(W.goal, W.val(prog));
     const weekMin = weeks[7].v, total = Math.round(Object.values(mins).reduce((a, b) => a + b, 0));
     return html`<div className="ds-page stat-page">
-      <div><h2 className="page">Framsteg</h2><p className="lead">Hur mycket du övar, hur tempot växer och vad du gjort. Allt räknas automatiskt.</p></div>
+      <div><h2 className="page">Framsteg</h2><p className="lead">${streak} ${streak === 1 ? 'dag' : 'dagar'} i rad, nivå ${lvl} (${TITLES[Math.min(lvl - 1, TITLES.length - 1)]}), ${prog.xp} XP. Allt räknas automatiskt.</p></div>
       <section className="card stat-card"><span className="label">Veckans utmaning${prog.weekDone === W.key ? ' · klar!' : ''}</span><b>${W.t}</b>
         <span className="h2-week-bar"><i style=${{ width: (wv / W.goal) * 100 + '%' }}></i></span><small className="muted">${wv} av ${W.goal} · ny utmaning varje måndag, +40 XP när den är klar</small></section>
+      <details className="card more stat-card"><summary>Nivå ${lvl}, tvåveckorsplanen, uppdrag och märken</summary>
+        <div style=${{ display: 'grid', gap: 22, marginTop: 14 }}>${OldVag}</div></details>
       <section className="card stat-card"><span className="label">Övningsminuter per vecka</span><b>${weekMin} min den här veckan · ${total} min totalt</b>
         <${MiniBars} data=${weeks} unit="minuter" /><small className="muted">Räknas när appen spelar eller lyssnar på dig.</small></section>
       <section className="card stat-card"><span className="label">XP per dag, två veckor</span><${MiniBars} data=${days} unit="XP" color="var(--leaf)" /></section>
@@ -1197,22 +1226,13 @@ function App() {
           : html`<small className="muted">Spela en låt hela vägen så börjar tempot loggas här.</small>`}</section>
       <section className="card stat-card"><span className="label">Bästa ackordbyten per minut</span>
         ${pairs.length ? html`<ul className="stat-list">${pairs.map(([k, v]) => html`<li key=${k}><span><b>${k.split('-').map((c) => CHORD_DB[c].name).join(' ↔ ')}</b></span><b className="mono">${v}</b></li>`)}</ul>`
-          : html`<small className="muted">Gör 1‑minutsutmaningen under Spel så syns dina rekord här.</small>`}</section>
+          : html`<small className="muted">Gör 1-minutsbytet under Öva, Ackordbyten, så syns dina rekord här.</small>`}</section>
       <section className="card stat-card"><span className="label">Övningsdagbok</span>
         ${byDay.length ? byDay.slice(0, 14).map((g) => html`<div key=${g.k} className="stat-day"><b>${new Date(g.k + 'T12:00').toLocaleDateString(NG_LANG === 'en' ? 'en-GB' : 'sv-SE', { weekday: 'long', day: 'numeric', month: 'short' })}${mins[g.k] ? ' · ' + Math.round(mins[g.k]) + ' min' : ''}</b>
           <ul>${g.e.map((e, i) => html`<li key=${i}><span className="mono">${new Date(e.t).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}</span>${e.w}${e.xp ? html`<i>+${e.xp}</i>` : null}</li>`)}</ul></div>`)
           : html`<small className="muted">Dagboken fylls i av sig själv när du övar.</small>`}</section>
     </div>`;
   };
-  const BibTab = () => html`<div className="ds-page">
-    <div><h2 className="page">Bibliotek</h2><p className="lead">Allt i appen på ett ställe. Spela, lär dig nya grepp eller stäm gitarren.</p></div>
-    ${['Spela', 'Lär dig', 'Verktyg'].map((g) => html`<section key=${g} className="bib-group"><h3 className="ds-eyebrow">${g}</h3>
-      <div className="bib">${BIB.filter((x) => x[4] === g).map(([id, t, d, c]) => html`<button key=${id} className="bib-c" style=${{ '--c': c }} onClick=${() => { if (id === 'ackordbyte') { setGame('chal'); goTab('spel'); } else goTab(id); }}>
-        <span className="bib-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${id === 'ackordbyte' ? 'M12 7v5l3 2M12 3a9 9 0 1 0 .01 0' : TabIcon[id]} /></svg></span>
-        <span className="bib-tx"><b>${t}</b><span>${d}</span></span>
-        <svg className="bib-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>`)}</div></section>`)}
-  </div>`;
-
   const OldVag = html`<div style=${{ display: 'grid', gap: 22 }}>
     <section className="card hero">
       <div className="medal"><small>NIVÅ</small><b>${lvl}</b></div>
@@ -1236,7 +1256,8 @@ function App() {
       ${planDone < PLAN.length ? html`<ol className="plan-steps">${pd.steps.map((st, i) => { const ok = stepDone(prog, st); return html`<li key=${i} className=${ok ? 'done' : ''}>
         <span className="ck">${ok ? '✓' : i + 1}</span><span className="tx">${stepLabel(st)}</span>
         ${ok ? null : html`<div className="row" style=${{ gap: 4, flexWrap: 'nowrap' }}>${st.k === 'chord' ? html`<button className="chip" title="Bocka av utan mikrofon" onClick=${() => award(0, '', (n) => addTag(n, 'chord:' + st.c), true)}>Klar</button>` : null}<button className="chip" onClick=${() => goMission({ go: stepGo(st) })}>Kör</button></div>`}</li>`; })}</ol>
-        <p className="muted" style=${{ fontSize: 12 }}>Stegen bockas av automatiskt när du gör dem. Missar du en dag fortsätter du där du var. Målet: hela låtar efter 14 dagar.</p>`
+        <p className="muted" style=${{ fontSize: 12 }}>Stegen bockas av automatiskt när du gör dem. Målet: hela låtar efter 14 dagar.</p>
+        <div className="row"><button className="btn" onClick=${() => openLesson()}>Öppna dagens lektion</button></div>`
         : html`<p className="lead">Nu kan du lägga in egna låtar under Låtar och köra dem med tempotrappan tills du spelar i originaltempo.</p>`}
     </section>
 
@@ -1274,26 +1295,20 @@ function App() {
       <div className="badges">${BADGES.map((b) => { const got = prog.badges.includes(b.id);
         return html`<div key=${b.id} className=${'badge-c' + (got ? ' got' : '')}><span className="ring">${b.ch}</span><b>${b.title}</b><span>${b.desc}</span></div>`; })}</div>
     </section>
-    <p className="muted" style=${{ fontSize: 12 }}>Dina framsteg sparas i den här webbläsaren på den här enheten. Version 41.</p>
+    <p className="muted" style=${{ fontSize: 12 }}>Dina framsteg sparas på den här enheten. Synk och säkerhetskopia finns under Inställningar.</p>
   </div>`;
 
-  const SpelTab = html`<div style=${{ display: 'grid', gap: 18 }}>
-    <div><h2 className="page">Spel</h2><p className="lead">Korta utmaningar som tränar öra, grepp och byten. Välj ett spel.</p></div>
-    <div className="games" role="group" aria-label="Välj spel">
-      <button className="game" aria-pressed=${game === 'quiz'} onClick=${() => setGame('quiz')}><b>Ackordquiz</b><span>Känn igen greppet på bild eller ljud. Rätt i rad ger combo-bonus.</span></button>
-      <button className="game" aria-pressed=${game === 'chal'} onClick=${() => setGame('chal')}><b>Ackordbyte</b><span>Hur många byten hinner du på en minut? Välj vilka två ackord som helst och slå ditt rekord.</span></button>
-      <button className="game" aria-pressed=${game === 'coach'} onClick=${() => setGame('coach')}><b>Lyssnande träning</b><span>Byt i din egen takt. Appen lyssnar och säger vad du ska öva på.</span></button>
-      <button className="game" aria-pressed=${game === 'free'} onClick=${() => setGame('free')}><b>Fritt spel</b><span>Spela vad du vill. Appen hör ackord och rytm och ger feedback efteråt.</span></button>
+  const SpelTab = html`<div className="ds-page">
+    <h2 className="page">Spel</h2>
+    <div className="seg" role="group" aria-label="Välj spel">
+      <button aria-pressed=${game !== 'free'} onClick=${() => setGame('quiz')}>Ackordquiz</button>
+      <button aria-pressed=${game === 'free'} onClick=${() => setGame('free')}>Fritt spel</button>
     </div>
-    ${game === 'quiz' ? html`<${Quiz} easy=${easy} record=${prog.quizCombo} onAnswer=${(ok, combo) => {
+    <p className="muted">${game === 'free' ? 'Spela vad du vill. Appen hör ackord och rytm och ger feedback efteråt.' : 'Känn igen greppet på bild eller ljud. Rätt i rad ger combo-bonus.'}</p>
+    ${game === 'free' ? html`<${FreePlay} easy=${easy} vol=${levelOf(prog.xp)} onFinish=${(s) => award(Math.min(30, 5 + s.changes), s.chords.length + ' ackord i fritt spel', (n) => addTag(n, 'free'))} />`
+      : html`<${Quiz} easy=${easy} record=${prog.quizCombo} onAnswer=${(ok, combo) => {
         if (!ok) return 0; const xp = 5 + Math.min(combo, 10);
-        award(xp, '', (n) => { n.quizRight++; n.quizCombo = Math.max(n.quizCombo, combo); }, true); return xp; }} />`
-      : game === 'free' ? html`<${FreePlay} easy=${easy} vol=${levelOf(prog.xp)} onFinish=${(s) => award(Math.min(30, 5 + s.changes), s.chords.length + ' ackord i fritt spel', (n) => addTag(n, 'free'))} />`
-      : game === 'coach' ? html`<${PracticeCoach} easy=${easy} pair=${chPair} setPair=${setChPair}
-        onFinish=${(s, pair) => award(Math.min(30, s.changes + s.clean), s.changes + ' byten i lyssnande träning', (n) => addTag(n, 'coach:' + pair.join('-')))} />`
-      : html`<${Challenge} easy=${easy} pair=${chPair} setPair=${setChPair} best=${prog.best}
-        onFinish=${(cnt, pair) => { const k = pair.join('-'), rec = cnt > (P.current.best[k] || 0) && cnt > 0;
-          award(cnt * 2 + (rec ? 20 : 0), rec ? 'Nytt rekord: ' + cnt + ' byten!' : cnt + ' byten på en minut', (n) => { n.best[k] = Math.max(n.best[k] || 0, cnt); addTag(n, 'chal:' + k + ':' + cnt); }); }} />`}
+        award(xp, '', (n) => { n.quizRight++; n.quizCombo = Math.max(n.quizCombo, combo); }, true); return xp; }} />`}
   </div>`;
 
   const JamOnly = html`<${Jam} easy=${easy}
@@ -1304,49 +1319,42 @@ function App() {
     ${jamMode === 'beat' ? html`<${BeatStudio} toast=${toast} onJam=${() => setJamMode('jam')} />` : JamOnly}
   </div>`;
 
-  const NAV = [['vag', 'Idag', 'Idag'], ['spela', 'Låtar', 'Låtar'], ['jam', 'Jamma', 'Jamma'], ['skank', 'Rytm', 'Rytm'], ['bib', 'Bibliotek', 'Bibliotek']];
-  const navOn = (id) => tab === id || (id === 'bib' && ['ackord', 'byten', 'spel', 'stam', 'guide', 'stat', 'riff'].includes(tab));
-  const TabIcon = {
-    bib: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', stat: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-    jam: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
-    vag: 'M5 19c3-1 3-6 7-7s4-6 7-7', spela: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
-    spel: 'M6 9h12a3 3 0 0 1 3 3v2a3 3 0 0 1-5 2l-1-1H9l-1 1a3 3 0 0 1-5-2v-2a3 3 0 0 1 3-3zM8 11v3M6.5 12.5h3M16 12h.01', skank: 'M4 12h3l2-6 4 12 2-6h5',
-    ackord: 'M6 4v16M10 4v16M14 4v16M18 4v16M4 8h16M4 13h16', riff: 'M3 17l4-9 4 6 4-8 4 7 2-3', guide: 'M4 17h4l3-10 3 10h6M4 7h3M17 7h3', byten: 'M4 8h13l-3-3M20 16H7l3 3', stam: 'M12 3v10M8 7l4-4 4 4M5 20a7 7 0 0 1 14 0',
-  };
+  // Navigeringen: fyra flikar (+ Mer på dator). Riktiga knappar med aria-current, inte flikar (role=tab).
+  const navOn = (id) => tab === id || TAB_PARENT[tab] === id;
+  const navBtn = (id, l, cls) => html`<button key=${id} className=${cls} aria-current=${navOn(id) ? 'page' : null} onClick=${() => { goTab(id); window.scrollTo({ top: 0 }); }}>
+    <svg className=${cls === 'bn' ? null : 'tab-ic'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth=${id === 'mer' ? 3.2 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${NAV_ICON[id]} /></svg>${l}</button>`;
+  const parentTab = TAB_PARENT[tab];
+  const subBack = parentTab ? html`<button className="sub-back" onClick=${() => { if (playing) stopAll(); setTab(parentTab); window.scrollTo({ top: 0 }); }}>${BACK_ICON}${TAB_NAME[parentTab]}</button>` : null;
+  const showBar = (tab === 'spela' && !picking) || (narrowM && (tab === 'skank' || (tab === 'byten' && bytStep === 'takt')));
+  const songBar = showBar ? html`<div className=${'mbar' + (tab === 'spela' ? ' song-bar' : '')}>
+      ${tab === 'spela' ? songProg : null}
+      <button className=${'play' + (playing ? ' stop' : '')} onClick=${toggle}>${playing ? I.stop : I.play}${playing ? 'Stoppa' : tab === 'spela' ? (songMode === 'ova' && loop ? 'Spela ' + loop.part.toLowerCase() : 'Spela') : tab === 'skank' ? (skMode === 'tjack' ? 'Starta tjack' : 'Starta skank') : 'Öva bytet'}</button>
+      ${tab === 'spela' ? (origOn ? rateCtl : html`<${Bpm} value=${bpm} set=${setBpm} />`) : tab === 'skank' ? (skMode === 'tjack' ? html`<${Bpm} value=${tjBpm} set=${setTjBpm} min=${40} max=${110} />` : html`<${Bpm} value=${skBpm} set=${setSkBpm} min=${40} max=${110} />`) : html`<${Bpm} value=${btBpm} set=${setBtBpm} min=${40} max=${120} />`}
+    </div>` : null;
 
   return html`<div className=${'app' + (tab === 'spela' ? ' on-spela' : '') + (focusOn && tab === 'spela' ? ' focus' : '')}>
     <header className="top"><div className="wrap top-in">
       <div className="brand"><h1 className="brand-logo"><img className="logo-l" src="icons/logo.png" alt="Nylon Gitarr" width="856" height="240" /><img className="logo-d" src="icons/logo-dark.png" alt="" aria-hidden="true" width="856" height="240" /></h1></div>
-      <nav className="tabs" role="tablist">
-        ${NAV.map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${navOn(id)} onClick=${() => goTab(id)}>
-          <svg className="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${TabIcon[id]} /></svg>${l}</button>`)}
-      </nav>
+      <nav className="tabs" aria-label="Huvudmeny">${[...NAV_MAIN, ['mer', 'Mer']].map(([id, l]) => navBtn(id, l, id === 'mer' ? 'nav-mer' : ''))}</nav>
       <div className="quick">
-        <button className="lvl" onClick=${() => goTab('vag')} title="Din nivå och dagens streak">
-          <span className="num">${lvl}</span><span className="mini"><i style=${{ width: pct + '%' }}></i></span>
-          <span className="flame mono">${FlameIcon}${streak}</span>
-        </button>
-        <button className=${'chip desk-only-i' + (easy ? ' on' : '')} onClick=${() => setEasy(!easy)} title="Förenklade ackord: lättare ackord och nybörjargrepp">${I.spark}<span className="hide-s">Förenklade ackord ${easy ? 'på' : 'av'}</span><span className="show-s">Förenklat</span></button>
-        <button className="chip lang-chip" onClick=${() => ngSetLang(NG_LANG === 'en' ? 'sv' : 'en')} aria-label=${NG_LANG === 'en' ? 'Svenska' : 'English'} title=${NG_LANG === 'en' ? 'Byt till svenska' : 'Switch to English'}><span className=${NG_LANG === 'sv' ? 'on' : ''}>SV</span><span className=${NG_LANG === 'en' ? 'on' : ''}>EN</span></button>
-        <button className="chip" onClick=${() => { setSkinOpen(true); setCodeMsg(''); setCodeOut(''); setCodeAsk(null); }} aria-label="Inställningar" title="Inställningar"><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-        <button className=${'chip' + (muted ? ' warn' : ' desk-only-i')} onClick=${() => { engine.setMuted(!muted); setMuted(!muted); }} aria-label=${muted ? 'Slå på ljud' : 'Stäng av ljud'}>${muted ? I.mute : I.vol}</button>
+        <button className=${'chip streak' + (streak ? ' hot' : '')} onClick=${() => goTab('stat')} aria-label=${streak + (streak === 1 ? ' dag' : ' dagar') + ' i rad. Visa framsteg'} title="Framsteg">${FlameIcon}<span>${streak}</span></button>
+        <button className=${'chip ico-chip' + (tab === 'stam' ? ' on' : '')} onClick=${() => goTab('stam')} aria-label="Stämmare" title="Stämmare">${TUNER_ICON}</button>
+        ${muted ? html`<button className="chip warn" onClick=${() => { engine.setMuted(false); setMuted(false); }} aria-label="Slå på ljud">${I.mute}</button>` : null}
+        <button className=${'chip ico-chip mob-only' + (tab === 'mer' || parentTab === 'mer' ? ' on' : '')} onClick=${() => { goTab('mer'); window.scrollTo({ top: 0 }); }} aria-label="Mer: ackordtabell, framsteg och inställningar" title="Mer"><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
     </div></header>
-    <main className="wrap">
-      ${tab === 'vag' ? HomeTab() : tab === 'jam' ? JamTab : tab === 'bib' ? BibTab() : tab === 'spel' ? SpelTab : tab === 'spela' ? SpelaTab : tab === 'ackord' ? AckordTab : tab === 'guide' ? GuideTab : tab === 'skank' ? SkankTab : tab === 'byten' ? BytenTab : tab === 'stat' ? StatTab() : tab === 'riff' ? html`<${RiffSchool} award=${award} />` : StamTab}
-      ${['spela', 'skank', 'byten'].includes(tab) ? html`<p className="muted desk-only" style=${{ fontSize: 12 }}>Tryck <span className="kbd">mellanslag</span> för att starta och stoppa.</p>` : null}
+    <main className=${'wrap' + (tab === 'spela' ? ' main-song' : '')}>
+      ${subBack}
+      ${tab === 'vag' ? HomeTab() : tab === 'jam' ? JamTab : tab === 'ova' ? OvaTab() : tab === 'mer' ? MerTab() : tab === 'spel' ? SpelTab : tab === 'spela' ? SpelaTab : tab === 'ackord' ? AckordTab : tab === 'guide' ? GuideTab : tab === 'skank' ? SkankTab : tab === 'byten' ? BytenTab : tab === 'stat' ? StatTab() : tab === 'riff' ? RiffPage : StamTab}
+      ${['skank', 'byten'].includes(tab) ? html`<p className="muted desk-only" style=${{ fontSize: 12 }}>Tryck <span className="kbd">mellanslag</span> för att starta och stoppa.</p>` : null}
+      ${songBar}
     </main>
-    ${['spela', 'skank', 'byten'].includes(tab) ? html`<div className="mbar">
-      <button className=${'play' + (playing ? ' stop' : '')} onClick=${toggle}>${playing ? I.stop : I.play}${playing ? 'Stoppa' : tab === 'spela' ? 'Spela låten' : tab === 'skank' ? (skMode === 'tjack' ? 'Starta tjack' : 'Starta skank') : 'Öva bytet'}</button>
-      ${tab === 'spela' ? (origOn ? rateCtl : html`<${Bpm} value=${bpm} set=${setBpm} />`) : tab === 'skank' ? (skMode === 'tjack' ? html`<${Bpm} value=${tjBpm} set=${setTjBpm} min=${40} max=${110} />` : html`<${Bpm} value=${skBpm} set=${setSkBpm} min=${40} max=${110} />`) : html`<${Bpm} value=${btBpm} set=${setBtBpm} min=${40} max=${120} />`}
-    </div>` : null}
-    <nav className="bottomnav" aria-label="Meny">
-      ${NAV.map(([id, , s]) => html`<button key=${id} aria-current=${navOn(id) ? 'page' : null} onClick=${() => { goTab(id); window.scrollTo({ top: 0 }); }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${TabIcon[id]} /></svg>${s}</button>`)}
-    </nav>
+    <nav className="bottomnav" aria-label="Huvudmeny">${NAV_MAIN.map(([id, l]) => navBtn(id, l, 'bn'))}</nav>
+    ${MoreSheet}
+    ${PassBack}
     ${LessonView}
     ${lessonAway && !lesson ? html`<button className="ls-back" onClick=${() => openLesson(lessonAway)}>${I.play}Tillbaka till lektionen</button>` : null}
-    ${playing ? html`<button className="fab" onClick=${toggle} aria-label="Stoppa">${I.stop}<span>Stoppa</span></button>` : null}
+    ${playing && tab !== 'spela' ? html`<button className="fab" onClick=${toggle} aria-label="Stoppa">${I.stop}<span>Stoppa</span></button>` : null}
     <div className="toasts" aria-live="polite">${toasts.map((t) => html`<div key=${t.id} className=${'toast' + (t.big ? ' big' : '')}><span className="x">${t.x}</span><div><b>${t.t}</b>${t.s ? html`<span>${t.s}</span>` : null}</div></div>`)}</div>
     ${skinOpen ? html`<div className="scrim" onClick=${(e) => e.target === e.currentTarget && setSkinOpen(false)}>
       <div className="modal settings"><div className="row between"><h3 style=${{ fontSize: 20 }}>Inställningar</h3><button className="btn" onClick=${() => setSkinOpen(false)}>Klar</button></div>
@@ -1355,7 +1363,9 @@ function App() {
           <span className="st-r"><span className="sw">${(SKINS.find((k) => k.id === skin) || SKINS[0]).sw.map((c) => html`<i key=${c} style=${{ background: c }}></i>`)}</span><span className="chev" aria-hidden="true">${skinList ? '▴' : '▾'}</span></span></button>
         ${skinList ? html`<div className="skins">${SKINS.map((k) => html`<button key=${k.id} className="skin" aria-pressed=${skin === k.id} style=${{ background: k.bg, color: k.fg }} onClick=${() => setSkinState(k.id)}>
           <span className="sw">${k.sw.map((c) => html`<i key=${c} style=${{ background: c }}></i>`)}</span><b>${k.name}</b><small>${k.sub}</small></button>`)}</div>` : null}
-        <div className="set-row"><div><b>Förenklade ackord</b><small>Av: låtarnas riktiga ackord. På: svåra ackord byts mot lättare (till exempel Em7 till Em, Cadd9 till C) och greppen blir nybörjargrepp</small></div>
+        <div className="set-row"><div><b>Språk</b><small>Appen laddas om när du byter</small></div>
+          <div className="seg" role="group" aria-label="Språk">${[['sv', 'Svenska'], ['en', 'English']].map(([l, n]) => html`<button key=${l} lang=${l} aria-pressed=${NG_LANG === l} onClick=${() => { if (NG_LANG !== l) ngSetLang(l); }}>${n}</button>`)}</div></div>
+        <div className="set-row"><div><b>Förenklat</b><small>Av: låtarnas riktiga ackord. På: svåra ackord byts mot lättare (till exempel Em7 till Em, Cadd9 till C) och lättare grepp</small></div>
           <button className=${'chip' + (easy ? ' on' : '')} onClick=${() => setEasy(!easy)}>${easy ? 'På' : 'Av'}</button></div>
         <div className="set-row"><div><b>Ljud</b><small>Stäng av allt ljud i appen</small></div>
           <button className=${'chip' + (muted ? ' warn' : ' on')} onClick=${() => { engine.setMuted(!muted); setMuted(!muted); }}>${muted ? 'Av' : 'På'}</button></div>

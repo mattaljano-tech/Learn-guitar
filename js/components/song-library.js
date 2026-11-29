@@ -36,11 +36,11 @@ function SongLibrary({ songs, cur, known, easy, onPick, onResume, onDel }) {
       <input type="search" placeholder="Sök låt eller artist" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Sök låt eller artist" />
       ${q ? html`<button type="button" className="lib-clr" onClick=${() => setQ('')} aria-label="Rensa sökningen">×</button>` : null}</label>
     <div className="lib-chips" role="group" aria-label="Filter">${LIB_CHIPS.filter(([k]) => k !== 'kan' || learned).filter(([k]) => k !== 'egna' || info.some((x) => x.s.custom)).map(([k, l]) => html`<button key=${k} type="button" aria-pressed=${chip === k} onClick=${() => setChip(k)}>${l}${k === 'alla' ? ' ' + songs.length : ''}</button>`)}</div>
-    ${!flat ? html`<button type="button" className="lib-resume" onClick=${onResume}><span className="lib-cv" style=${{ background: '#2e7d5b' }} aria-hidden="true">▶</span><span className="lib-tx"><b>Fortsätt: ${cur.title}</b><small>${cur.artist}</small></span></button>` : null}
+    ${!flat ? html`<button type="button" className="lib-resume" onClick=${onResume}><span className="lib-cv" style=${{ background: 'var(--ember)', color: 'var(--ember-ink)' }} aria-hidden="true">▶</span><span className="lib-tx"><b>Fortsätt: ${cur.title}</b><small>${cur.artist}</small></span></button>` : null}
     ${flat ? html`<div className="lib-sec">${list.length ? list.sort(byTitle).map(row) : html`<p className="muted lib-empty">Ingen låt matchar${nq ? ' "' + q.trim() + '"' : ''}.</p>`}</div>` : html`
-      ${canNow.length ? html`<div className="lib-h ok">Kan spela nu · ${canNow.length}</div><div className="lib-sec">${canNow.map(row)}</div>` : null}
-      ${oneMore.length ? html`<div className="lib-h">Ett nytt ackord bort · ${oneMore.length}</div><div className="lib-sec">${oneMore.map(row)}</div>` : null}
-      ${tiers.map((t) => html`<div key=${t}><div className="lib-h">${t} · ${info.filter((x) => x.tier === t).length}</div><div className="lib-sec">${info.filter((x) => x.tier === t).sort(byLevel).map(row)}</div></div>`)}`}
+      ${canNow.length ? html`<div className="lib-h ok">Kan spela nu (${canNow.length})</div><div className="lib-sec">${canNow.map(row)}</div>` : null}
+      ${oneMore.length ? html`<div className="lib-h">Ett nytt ackord bort (${oneMore.length})</div><div className="lib-sec">${oneMore.map(row)}</div>` : null}
+      ${tiers.map((t) => html`<div key=${t}><div className="lib-h">${t} (${info.filter((x) => x.tier === t).length})</div><div className="lib-sec">${info.filter((x) => x.tier === t).sort(byLevel).map(row)}</div></div>`)}`}
   </div>`;
 }
 

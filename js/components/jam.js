@@ -105,7 +105,7 @@ function FreePlay({ easy, vol, onFinish }) {
         <button className="chip warn" onClick=${finish}>Klar, visa feedback</button>` : null}
       ${phase === 'done' && sum ? html`<div style=${{ display: 'grid', gap: 10, width: '100%', textAlign: 'left' }}>
         <div className="free-cover"><${VinylDeck} vol=${vol} /><span className="ls-kicker">Fritt spel</span><h2 className="home-h1">Det här spelade du</h2></div>
-        ${!sum.chords.length ? html`<p className="lead">Appen kände inte igen några ackord den här gången. Spela lite längre på varje ackord, eller kalibrera mikrofonen under Stämning.</p>` : html`
+        ${!sum.chords.length ? html`<p className="lead">Appen kände inte igen några ackord den här gången. Spela lite längre på varje ackord, eller kalibrera mikrofonen under Stämmare.</p>` : html`
           <div className="coach"><span className="big">${sum.chords.length}</span><div><b>ackord</b><br />${sum.chords.slice(0, 8).map((k) => CHORD_DB[k].name).join(', ')}. ${sum.changes} byten.</div></div>
           ${sum.bpm ? html`<div className="coach"><span className="big">${sum.bpm}</span><div><b>slag per minut</b><br />${feel(sum.steady)} Jämnhet ${sum.steady} %.</div></div>` : html`<p className="muted">Spela lite fler slag så kan appen mäta tempot.</p>`}
           ${sum.key ? html`<p className="lead">${sum.key.share >= 0.7 ? 'Det du spelade hör hemma i tonarten ' + sum.key.key + '.' : 'Du rörde dig över flera tonarter, närmast ' + sum.key.key + '.'}${sum.topMoves.length ? ' Din vanligaste rörelse var ' + sum.topMoves[0][0] + ' (' + sum.topMoves[0][1] + ' ggr).' : ''}</p>` : null}
@@ -1048,7 +1048,7 @@ function Jam({ easy, onSave, onDone }) {
       ${phase === 'done' && res ? html`<div className="jam-res">
         <span className="ls-kicker">Din jam · ${fmtDur(res.dur)}</span>
         <h2 className="home-h1">Det här spelade du</h2>
-        ${!res.chords.length && !res.bpm ? html`<p className="lead">Appen hörde inte tillräckligt. Spela lite längre och lite starkare, eller kalibrera mikrofonen under Stämning.</p>` : null}
+        ${!res.chords.length && !res.bpm ? html`<p className="lead">Appen hörde inte tillräckligt. Spela lite längre och lite starkare, eller kalibrera mikrofonen under Stämmare.</p>` : null}
         ${res.loop.length ? html`<div className="jam-block"><span className="label">Ackord, takt för takt</span>
           <div className="ns-bars jam-bars">${res.loop.map((b, i) => html`<span key=${i}>${barTxt(b)}</span>`)}</div>
           ${res.bars.length > res.loop.length ? html`<small className="muted">Rundan upprepades. Hela jammet var ${res.bars.length} takter.</small>` : null}</div>`

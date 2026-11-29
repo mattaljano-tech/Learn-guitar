@@ -13,7 +13,7 @@ input,select,textarea{font-size:16px}
   body{-webkit-user-select:none;user-select:none}
   input,textarea{-webkit-user-select:text;user-select:text}
 }
-.ladder-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+
 .rec-sheet{grid-column:1/-1;display:grid;gap:10px}
 .rec-sheet>.btn{justify-self:start}
 .jsheet{display:grid;gap:12px;padding:12px;border-radius:14px;background:var(--surface-2)}
@@ -124,7 +124,7 @@ header.top{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs button{padding:8px 13px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
 .tabs button:hover{color:var(--text);background:var(--surface)}
-.tabs button[aria-selected="true"]{color:var(--brass-ink);background:linear-gradient(135deg,var(--brass),var(--brass-2))}
+.tabs button[aria-current="page"]{color:var(--brass-ink);background:var(--brass)}
 .quick{display:flex;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--muted)}
 .chip:hover{color:var(--text);border-color:var(--faint)}
@@ -138,8 +138,10 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .muted{color:var(--muted)}
 
 /* Play layout */
-.desk{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
-.songs{display:grid;gap:6px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+/* Låtlistan är en egen sida (Låtar); låtvyn visas när man valt en låt. På ultrabred skärm står listan som en smal spalt bredvid. */
+.songs{display:grid;gap:6px;width:100%;max-width:760px;margin:0 auto}
+.desk:not(.picking) .songs,.desk.picking .stage{display:none}
 
 /* Låtbiblioteket */
 .songs.lib{grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
@@ -152,7 +154,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-chips::-webkit-scrollbar{display:none}
 .lib-chips button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 12px;font:600 13px/1 var(--f-body)}
 .lib-chips button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
-.lib-h{font:700 12px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--brass);margin:12px 2px 2px}
+.lib-h{font:700 14px/1.2 var(--f-body);color:var(--muted);margin:14px 2px 2px}
 .lib-h.ok{color:var(--leaf)}
 .lib-sec{display:grid}
 .lib-row{position:relative;border-top:1px solid color-mix(in oklab,var(--line) 70%,transparent)}
@@ -161,6 +163,8 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-row.sel .lib-hit{background:color-mix(in oklab,var(--brass) 10%,transparent)}
 .lib-resume{background:var(--surface);border:1px solid var(--line);padding:10px}
 .lib-cv{width:38px;height:38px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font:800 13px/1 var(--f-body)}
+/* inga initialrutor i listan: titel, artist och ackord räcker */
+.lib-hit .lib-cv{display:none}
 .lib-tx{flex:1;min-width:0;display:grid;gap:2px}
 .lib-tx b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -172,7 +176,8 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-row:has(.del) .lib-hit{padding-right:34px}
 .lib-empty{padding:16px 4px}
 .lib,.lib-sec,.lib-row,.lib-hit,.lib-resume,.lib-search{box-sizing:border-box;max-width:100%;min-width:0}
-@media (min-width:761px){.songs.lib .lib-ch{display:none}.songs.lib{padding-right:8px}
+@media (min-width:2400px) and (min-height:1100px){.desk{grid-template-columns:300px minmax(0,1fr)}.mbar.song-bar{margin-left:322px;width:auto;max-width:none}.desk .songs,.desk:not(.picking) .songs{display:grid;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin;margin:0}.desk.picking .stage{display:grid}
+  .songs.lib .lib-ch{display:none}.songs.lib{padding-right:8px}
   .songs.lib .lib-cv{width:30px;height:30px;font-size:12px;border-radius:8px}
   .songs.lib .lib-hit,.songs.lib .lib-resume{padding:6px 4px;gap:10px}
   .songs.lib .lib-resume{padding:8px}
@@ -181,7 +186,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
   .songs.lib .lib-ok{font-size:0}.songs.lib .lib-ok::after{content:'✓';font-size:12px}
   .songs.lib .lib-search{height:38px}.songs.lib .lib-search input{font-size:14px}
   .songs.lib .lib-chips button{font-size:12px;padding:5px 10px}
-  .songs.lib .lib-h{margin-top:8px;font-size:12px}}
+  .songs.lib .lib-h{margin-top:8px;font-size:13px}}
 .song{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid transparent;position:relative}
 .song:hover{background:var(--surface)}
 .song.sel{background:var(--surface-2);border-color:var(--line)}
@@ -428,8 +433,10 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 /* Bred skärm: menyn som en lodrät sidopanel till vänster */
 .tab-ic{display:none}
 @media (min-width:1400px){
-  .app{padding-left:248px}
-  header.top{position:fixed;top:0;left:0;bottom:0;width:248px;border-bottom:0;border-right:1px solid var(--line);overflow-y:auto}
+  /* sidomenyn och innehållet hålls ihop och centreras tillsammans, så att det inte blir ett tomrum mellan dem på ultrabred skärm */
+  .app{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;max-width:1608px;margin:0 auto}
+  header.top{grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;border-bottom:0;border-right:1px solid var(--line);overflow-y:auto}
+  .app>main{grid-column:2;grid-row:1;width:100%;box-sizing:border-box}
   header.top>.wrap.top-in{max-width:none;margin:0;padding:24px 16px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:24px;min-height:100%;box-sizing:border-box}
   .brand{margin-right:0}
   .brand small{max-width:170px}
@@ -437,8 +444,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
   .tabs button{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:15px;text-align:left}
   .tab-ic{display:block;width:20px;height:20px;flex:none}
   .quick{margin-top:auto;flex-wrap:wrap}
-  .quick .lvl{width:100%;justify-content:flex-start}
-  .toasts{left:calc(50% + 124px)}
+  .nav-mer{margin-top:4px}
 }
 /* Dagens lektion och ny startsida */
 .home{display:grid;gap:22px;max-width:640px;margin:0 auto;width:100%}
@@ -450,7 +456,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .ls-btn.big{height:66px;font-size:19px;width:100%}
 .ls-btn.ghost{background:var(--surface-2);color:var(--text)}
 .ls-link{background:none;border:0;color:var(--muted);font-weight:600;font-size:15px;padding:12px 6px;text-decoration:underline;text-underline-offset:3px}
-.home-more>summary{font-size:15px}
+
 .ls{position:fixed;inset:0;z-index:65;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column;padding:max(16px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) max(20px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) max(24px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(20px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
 .ls-top{display:flex;align-items:center;gap:14px;max-width:640px;width:100%;margin:0 auto}
 .ls-x{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);border:0}
@@ -500,8 +506,8 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 
 .spot-link.ico{padding:3px;margin-left:6px;width:30px;height:30px;justify-content:center;box-sizing:border-box}
 .spot-link.ico svg{width:22px;height:22px}
-.song-facts{margin:6px 0 2px;font-size:13px;color:var(--muted);line-height:1.5}
-.viewbar.song-more{display:grid;gap:12px;justify-items:start}
+
+
 
 .pair-chips{display:flex;flex-wrap:wrap;gap:8px}
 .chal-rec{margin:0;font-size:15px;color:var(--muted)}.chal-rec b{color:var(--brass);font-size:22px;margin-left:4px}
@@ -522,11 +528,11 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .rtab-row span{width:34px;flex:none;display:grid;place-items:center;height:22px}
 .rtab-row i{font-style:normal;font-weight:700;font-size:13px;width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:var(--brass);color:var(--brass-ink)}
 .bib{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.bib-c{display:grid;gap:6px;justify-items:start;text-align:left;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--text);min-height:130px}
-.bib-c svg{width:28px;height:28px}
-.bib-c b{font-size:17px}
-.bib-c span{font-size:13px;color:var(--muted)}
-.bib-c:hover{border-color:var(--brass)}
+
+
+
+
+
 /* Lugn rytmvy */
 .rc{display:grid;gap:14px}
 .rc-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -968,7 +974,7 @@ html.jam-stage .jam-mode{display:none}
 
 @media (max-width:760px){
   .tabs{display:none}
-  .bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in oklab,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(4px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+  .bottomnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in oklab,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(4px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
   .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:52px;border-radius:12px;font-size:12px;font-weight:700;color:var(--muted)}
   .bottomnav svg{width:22px;height:22px}
   .bottomnav button[aria-current="page"]{color:var(--brass);background:color-mix(in oklab,var(--brass) 12%,transparent)}
@@ -986,7 +992,6 @@ html.jam-stage .jam-mode{display:none}
 
 @media (max-width:860px){
   .desk{grid-template-columns:1fr}
-  .songs{position:static;max-height:none;overflow:visible;padding-right:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
   .song{background:var(--surface);border-color:var(--line);height:100%}
   .song.sel{border-color:var(--brass);background:color-mix(in oklab,var(--brass) 8%,var(--surface))}
   .add{display:flex;align-items:center;justify-content:center;min-height:64px}
@@ -1015,7 +1020,7 @@ html.jam-stage .jam-mode{display:none}
 .h3-cap{display:flex;align-items:baseline;gap:10px;padding:10px 16px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .h3-cap b{font-family:var(--f-display);font-size:18px;font-weight:800;color:var(--text)}
 .now{position:relative}
-.pick-song{display:none}
+
 @media (max-width:760px){
   .pa{height:248px}
   .pa-card{top:62px;gap:6px}
@@ -1024,15 +1029,15 @@ html.jam-stage .jam-mode{display:none}
   .pa-msg{top:10px}
   .pa-dots{bottom:10px}
   .now{padding-right:96px}
-  .now .song-tools{margin-right:-96px}
-  .pick-song{display:inline-flex;position:absolute;top:0;right:0;z-index:5;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:800;color:var(--brass);background:var(--surface);border:1px solid color-mix(in oklab,var(--brass) 45%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.08)}
-  .pick-song svg{width:15px;height:15px}
+  
+  
+  
   .beatcard{padding:10px 8px}
   .h3-cap{padding:8px 12px 10px}
 }
 /* Vyväljare och taktmarkör i handrutan */
-.viewbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.vb-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+
+
 .vb-lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
 .vb-chip{padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:transparent}
 .vb-chip.on{color:var(--text);background:color-mix(in oklab,var(--leaf) 16%,var(--surface));border-color:color-mix(in oklab,var(--leaf) 45%,transparent)}
@@ -1050,7 +1055,7 @@ html.jam-stage .jam-mode{display:none}
 .beatcard .beat.cur{background:color-mix(in oklab,var(--brass) 26%,var(--surface));transform:none;box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--brass) 55%,transparent)}
 .beatcard .beat.cur *{color:var(--text)!important}
 .beatcard .beat.tj.cur{background:color-mix(in oklab,#ff9a4a 28%,var(--surface))}
-@media (max-width:760px){.viewbar{gap:6px 10px}.vb-chip{padding:5px 9px;font-size:12px}}
+@media (max-width:760px){.vb-chip{padding:5px 9px;font-size:12px}}
 .h3-cap{align-items:center;justify-content:center;gap:14px;padding:10px 14px 12px}
 .h3-mini{display:grid;justify-items:center;gap:2px;width:84px;min-width:0}
 .h3-mini b{font-family:var(--f-display);font-size:16px;font-weight:800;line-height:1;color:var(--text)}
@@ -1084,7 +1089,7 @@ html.jam-stage .jam-mode{display:none}
 @media (prefers-reduced-motion:reduce){.beat.cur .a svg{animation:none}}
 main,.stage,main > div,.transport,.chart,.part,section.card[style],.mixer{grid-template-columns:minmax(0,1fr)}
 .mbar,.sheet-head{display:none}
-.chip.pick-song{display:none}
+
 .more>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
 .more>summary::after{content:"+";font-size:20px;line-height:1;color:var(--brass)}
 .more[open]>summary::after{content:"−"}
@@ -1098,14 +1103,9 @@ details.tp-grid>.mixer{margin-top:14px}
   .quick{gap:6px;margin-left:auto}
   .quick .chip,.quick .lvl{padding-top:6px;padding-bottom:6px}
   .desk{grid-template-columns:minmax(0,1fr)}
-  .songs{display:none!important}
-  .desk.picking .songs{display:grid!important;position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;max-height:none;align-content:start;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
-  /* menyn längst ner ska synas ovanpå låtlistan, så att man kan gå därifrån */
-  body:has(.desk.picking) .bottomnav{z-index:60}
-  .desk.picking .songs.lib{padding-bottom:calc(92px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))!important}
   .sheet-head{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;position:sticky;top:calc(-8px - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));background:var(--bg);padding-block:10px;z-index:1}
   .sheet-head h3{font-size:20px}
-  .chip.pick-song{display:inline-flex;margin-top:10px;color:var(--brass);border-color:color-mix(in oklab,var(--brass) 50%,transparent)}
+  
   .now{gap:10px}
   .now h2{font-size:26px}
   .tags{display:none}
@@ -1146,9 +1146,9 @@ details.tp-grid>.mixer{margin-top:14px}
 @media (min-width:1700px){.wrap{max-width:1500px}}
 @media (min-width:2400px) and (min-height:1100px){.wrap{max-width:1720px}}
 .stage{container-type:inline-size}
-.songhead{display:grid;gap:12px}
-.now-ctl{justify-self:end;align-self:center}
-.now-ctl .inline-play{min-width:200px;justify-content:center}
+
+
+
 .practice,.pr-main{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
 @container (min-width:900px){
   .practice.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
@@ -1163,11 +1163,11 @@ details.tp-grid>.mixer{margin-top:14px}
 }
 @media (min-width:761px){
   .practice .pa{height:330px}
-  .songhead{position:sticky;top:0;z-index:15;margin:-12px -16px 0;padding:12px 16px 14px;background:color-mix(in oklab,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  
 }
-@media (min-width:761px) and (max-width:1399px){.songhead{top:70px}}
+
 @media (min-width:1400px){.app.on-spela .fab{display:none}}
-@media (max-width:860px){.now-ctl{justify-self:start}}
+
 /* Aktivt ackord tydligt, nästa nedtonat */
 .pa-card .pill{border:2px solid transparent}
 .pa-card:not(.cur) .pill{color:var(--muted);border-color:var(--line)}
@@ -1185,63 +1185,58 @@ details.tp-grid>.mixer{margin-top:14px}
 
 
 /* Idag: pepp först, lektionen som väg mot dagens låt */
-.home2{max-width:1120px;gap:24px}
-.h2-greet{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-top:8px}
-.h2-greet .home-h1{font-size:clamp(30px,4.4vw,46px);margin-top:4px}
-.h2-line{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;color:var(--muted);font-size:15px}
-.h2-line span{display:inline-flex;align-items:center;gap:4px}.h2-line svg{width:15px;height:15px}.h2-line .hot{color:var(--ember);font-weight:700}
-.h2-line span+span::before{content:"·";margin-right:10px;color:var(--faint)}
-@media (max-width:760px){.h2-line{gap:2px 16px}.h2-line span+span::before{content:none}}
-.h2-steps.one li:not(.h2-now){display:none}
-.h2-mission .h2-steps.one{grid-template-columns:minmax(0,1fr)}
-.h2-mission .h2-more{justify-self:stretch}
 
-@media (max-width:760px){.song-tools{gap:6px}.song-tools .rec-btn,.song-tools .focus-btn{padding:0 10px;gap:6px}}
-.h2-more{justify-self:stretch;text-align:left;border:0;background:none;padding:2px 8px 0 46px;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+
+
+
+
+
+
+
+
+
+
 @media (max-width:760px){.desk-only-i{display:none!important}header.top .lvl .mini,header.top .lvl .flame{display:none}}
-.h2-kick{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ember)}
-.h2-mission h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:-6px 0 0}
-.h2-mission h2 em{font-style:normal;color:inherit}
-.h2-sub{margin:0;color:var(--muted);font-size:16px}
-.h2-prog{display:flex;gap:5px}
-.h2-prog i{flex:1;height:8px;border-radius:4px;background:var(--surface-3)}
-.h2-prog i.done{background:var(--leaf)}
-.h2-prog i.cur{background:linear-gradient(90deg,var(--ember) 35%,var(--surface-3) 35%)}
-.h2-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.h2-steps button{width:100%;display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:12px;border:0;background:transparent;color:var(--muted);font-size:15px;text-align:left}
-.h2-steps button:hover{background:color-mix(in oklab,var(--text) 5%,transparent)}
-.h2-steps .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:inset 0 0 0 2px var(--line)}
-.h2-steps .n svg{width:14px;height:14px}
-.h2-steps .done{color:var(--faint)}
-.h2-steps .done .t{text-decoration:line-through;text-decoration-color:color-mix(in oklab,var(--text) 25%,transparent)}
-.h2-steps .done .n{background:var(--leaf);color:var(--leaf-ink);box-shadow:none}
-.h2-steps .cur{color:var(--text);font-weight:700;background:color-mix(in oklab,var(--ember) 9%,transparent)}
-.h2-steps .cur .n{background:var(--ember);color:var(--ember-ink);box-shadow:none}
-.h2-steps .star{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ember);padding:3px 8px;border-radius:999px;background:color-mix(in oklab,var(--ember) 12%,transparent)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .h2-go{background:var(--ember)!important;color:var(--ember-ink)!important;border-radius:14px;box-shadow:none}
 .h2-go:hover{filter:brightness(1.06)}
-.h2-jam{display:grid;gap:12px}
+
 .h2-jam-head{display:flex;align-items:baseline;justify-content:space-between}
 .h2-jam-head h3{font-size:22px;margin:0}
 .h2-jam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.h2-song{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-align:left;transition:transform .12s,border-color .12s}
-.h2-song:hover{transform:translateY(-2px);border-color:color-mix(in oklab,var(--ember) 45%,transparent)}
-.h2-song .pl{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--ember) 14%,var(--surface));color:var(--ember)}
-.h2-song:hover .pl{background:var(--ember);color:var(--ember-ink)}
-.h2-song .pl svg{width:16px;height:16px;margin-left:2px}
-.h2-song .tx{display:grid;gap:1px;min-width:0}
-.h2-song b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h2-song i{font-style:normal;font-size:13px;color:var(--muted)}
-.h2-song .ch{font-size:12px;font-weight:700;color:var(--ember);margin-top:2px}
+
+
+
+
+
+
+
+
+
 @media (max-width:760px){
-  .h2-greet{gap:12px}
+  
   .h2-jam-grid{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:760px){
-  .h2-greet .home-h1{font-size:30px}
-  .h2-steps button{padding:5px 8px;font-size:14px}
-  .h2-mission h2{font-size:26px}
-}
+
 
 /* =====================================================================
    DESIGNSYSTEM · NylonGitarr Studio
@@ -1276,17 +1271,17 @@ h2.page + .lead,.page + .lead{margin-top:6px}
 .rc-word{color:var(--ember)}
 .rc-word.idle{font-size:20px;font-weight:700;color:var(--faint);align-self:center}
 /* Bibliotek */
-.bib-group{display:grid}
+
 .bib{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.bib-c{display:flex;align-items:center;gap:16px;min-height:0;padding:18px 18px 18px 16px;border-radius:var(--ds-r);box-shadow:var(--ds-shadow);transition:transform .12s,border-color .12s}
-.bib-c:hover{transform:translateY(-2px);border-color:color-mix(in oklab,var(--c) 50%,transparent)}
-.bib-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in oklab,var(--c) 13%,var(--surface))}
-.bib-ic svg{width:26px;height:26px}
-.bib-tx{display:grid;gap:2px;min-width:0;flex:1}
-.bib-tx b{font-size:18px}
-.bib-tx span{font-size:14px;color:var(--muted)}
-.bib-c .bib-go{width:20px;height:20px;color:var(--faint);flex:none}
-.bib-c:hover .bib-go{color:var(--c)}
+
+
+
+
+
+
+
+
+
 /* Följder och riff: rimligt stora diagram */
 .gd-six{grid-template-columns:repeat(auto-fill,minmax(120px,170px));justify-content:start}
 .gd-prog .diagrams{grid-template-columns:repeat(auto-fill,minmax(110px,150px))!important;justify-content:start}
@@ -1323,11 +1318,11 @@ details.card.more{padding:18px 0 0}
 .rule{background:transparent;padding:0}
 .rules{gap:18px 28px}
 /* Listor med val: rader i stället för kort */
-.game,.h2-song,.bib-c,.tstr{background:transparent;border-color:transparent;box-shadow:none}
-.game:hover,.h2-song:hover,.bib-c:hover,.tstr:hover{background:color-mix(in oklab,var(--text) 4%,transparent);border-color:transparent;transform:none}
+.game,.tstr{background:transparent;border-color:transparent;box-shadow:none}
+.game:hover,.tstr:hover{background:color-mix(in oklab,var(--text) 4%,transparent);border-color:transparent;transform:none}
 .game[aria-pressed="true"],.tstr.sel{background:color-mix(in oklab,var(--ember) 9%,transparent);border-color:transparent;box-shadow:none}
 .game[aria-pressed="true"] b{color:var(--ember)}
-.h2-song,.bib-c{padding-left:8px}
+
 /* Låtrutan och handen: mjukare, utan kantlinje */
 .pa{border:0}
 .song.sel{border-color:transparent}
@@ -1347,15 +1342,15 @@ details.card.more{padding:18px 0 0}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
 
 /* Idag utan bild: målet och låtarna sida vid sida på bred skärm */
-.h2-main{display:grid;gap:24px;align-items:start}
+
 @media (min-width:1000px){
-  .h2-main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
+  
   .h2-jam-grid{grid-template-columns:minmax(0,1fr)}
-  .h2-jam{padding-top:6px}
+  
 }
 
 /* Spela in + övningsläge: knappar i låtraden */
-.song-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
 .spot-link{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:var(--text);text-decoration:none;padding:2px 9px 2px 3px;border-radius:999px;background:var(--surface-2);vertical-align:middle}.spot-link svg{width:18px;height:18px}
 .rs-levels{flex-wrap:wrap}
 .rs-list{display:grid;gap:8px}
@@ -1399,9 +1394,9 @@ details.card.more{padding:18px 0 0}
 .rec-strum{grid-column:1/-1;display:grid;gap:6px}.rec-strum .beats{transform-origin:left;}
 .sync-code{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}.sync-code b{font-size:18px;letter-spacing:.04em}
 .capo-tip{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
-.h2-extra{display:grid;gap:10px}
-.h2-week{display:grid;gap:5px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}
-.h2-week b{font-size:16px}.h2-week small{color:var(--muted);font-size:13px}
+
+
+
 .h2-week-k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ember)}
 .h2-week-bar{display:block;height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden}.h2-week-bar i{display:block;height:100%;background:var(--ember);border-radius:6px}
 .stat-page{display:grid;gap:14px}.stat-card{display:grid;gap:8px}.stat-card>b{font-size:16px}
@@ -1436,10 +1431,10 @@ details.card.more{padding:18px 0 0}
 .bs-top>.more{border-top:1px solid var(--line);padding-top:10px}
 .jam-more{justify-self:stretch;text-align:left;margin-top:6px}
 .focus-btn.on{background:var(--text);color:var(--bg);border-color:var(--text)}
-.fold-sec{display:grid;gap:12px}
-.fold-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font-size:16px;font-weight:700;text-align:left}
-.fold-btn span{font-size:22px;line-height:1;color:var(--ember);font-weight:500}
-@media (max-width:760px){.now .tags{display:none}.stage>.fold-sec:first-of-type .fold-btn,.practice .fold-sec:first-child .fold-btn{border-top:1px solid var(--line)}}
+
+
+
+@media (max-width:760px){.now .tags{display:none}}
 .now{grid-template-areas:none}
 .rec-btn,.focus-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:700;font-size:13.5px}
 .rec-btn:hover,.focus-btn:hover{background:color-mix(in oklab,var(--text) 5%,transparent)}
@@ -1463,7 +1458,7 @@ details.card.more{padding:18px 0 0}
 /* ---------- Övningsläge ---------- */
 .focusbar{display:none}
 .app.focus{padding-left:0!important}
-.app.focus header.top,.app.focus .bottomnav,.app.focus .mbar,.app.focus .fab,.app.focus .desk-only,.app.focus .songs,.app.focus .songhead{display:none!important}
+.app.focus header.top,.app.focus .bottomnav,.app.focus .mbar,.app.focus .fab,.app.focus .desk-only,.app.focus .songs{display:none!important}
 .app.focus .stage>:not(.practice):not(.focusbar){display:none!important}
 .app.focus main.wrap{max-width:none;padding:0 max(12px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 12px max(12px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));margin:0}
 .app.focus main{padding-bottom:12px!important}
@@ -1536,9 +1531,9 @@ details.card.more{padding:18px 0 0}
 /* En accentfärg: andra färgen i alla gradienter blir samma som den första, så ytorna blir enfärgade */
 :root[data-skin][data-skin]{--brass-2:var(--brass)}
 /* Rubriker i Plus Jakarta Sans, samma som brödtexten men kraftigare */
-h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-serif)!important;font-weight:800!important;letter-spacing:-.02em}
+h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;font-weight:800!important;letter-spacing:-.02em}
 /* Små rubriker i vanlig skrift, inte VERSALER */
-.label,.beat .t,.dg .badge,.tip .mark,.tstr .kind,.pa-part,.sk-lab,.ls-kicker,.ls-next small,.rc-chord small,.bx-verb,.bx-tips b,.bs-tip-k,.vb-lab,.h2-kick,.h2-steps .star,.ds-eyebrow,.h2-week-k{text-transform:none!important;letter-spacing:0!important;font-weight:700}
+.label,.beat .t,.dg .badge,.tip .mark,.tstr .kind,.pa-part,.sk-lab,.ls-kicker,.ls-next small,.rc-chord small,.bx-verb,.bx-tips b,.bs-tip-k,.vb-lab,.ds-eyebrow,.h2-week-k{text-transform:none!important;letter-spacing:0!important;font-weight:700}
 /* Fyllda markeringar: en färg, ingen gradient */
 .beat.cur,.bar.cur,.pa-dots i.on,.plan-dots i.cur,.xpbar i{background:var(--brass)}
 .plan-dots i.done,.xpbar.goal i,.h3-gauge .hp-fill,.h3-gauge .hp-fill.hot{background:var(--leaf)}
@@ -1548,10 +1543,10 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .plan-dots i.cur,.step.cur .node,.bx-pulse{animation:none}
 
 /* ---------- Idag ---------- */
-.h2-greet .ls-kicker{color:var(--muted);font-size:14px;font-weight:600}
+
 /* Idag: .h2-hero och .h2-mission definieras bara här (bred skärm: se @media min-width:1000px nedan) */
-.h2-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-.h2-mission{display:grid;gap:14px;align-content:start;padding:0}
+
+
 .h2-hand{position:relative;margin:0;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:720/456}
 .h2-hand video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#000;opacity:0}
 .h2-hand video.on{opacity:1}
@@ -1564,19 +1559,14 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .brand>:first-child{flex:none}
 @media (max-width:480px){.brand h1{display:block;font-size:30px}.brand{flex:0 1 auto;gap:6px}}
 @media (max-width:380px){.brand h1{font-size:27px}}
-.h2-steps .cur{background:transparent}
-.h2-steps .star{background:none;padding:0}
-.h2-extra{gap:0}
-.h2-week{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
-.h2-week:last-child{border-bottom:1px solid var(--line)}
+
+
+
+
+
 .h2-week-k{color:var(--muted);font-size:13px}
 .h2-week-bar{height:4px;background:var(--surface-3)}
-@media (min-width:1000px){
-  .h2-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px}
-  .h2-hero{grid-column:1/-1;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
-  .h2-jam{grid-column:1;grid-row:2}
-  .h2-extra{grid-column:2;grid-row:2;align-self:start;margin-top:44px}
-}
+
 @media (max-width:760px){
   .h2-hand{border-radius:14px}
   .h2-hand figcaption b{font-size:19px}
@@ -1592,6 +1582,153 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 
 /* Loggan: en kort bit av bandet bredvid namnet. Fast höjd, så att sidhuvudet inte växer */
 @media (max-width:760px){.top-in{padding-block:6px}}
+/* ---------- Låtstegen: navigering, Idag-passet och låtvyn (alternativ C) ----------
+   Nya klasser, definierade en gång här. Inga lådor: rader med tunna linjer, en huvudknapp per vy. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico-chip{width:38px;height:38px;padding:0;justify-content:center}
+.ico-chip svg{width:18px;height:18px}
+.chip.streak{gap:4px;padding:0 12px;height:38px;font-weight:700}
+.chip.streak svg{width:15px;height:15px}
+.chip.streak.hot{color:var(--ember)}
+@media (min-width:761px){.quick .mob-only{display:none}}
+/* tillbaka-knapp överst i undervyerna */
+.sub-back{justify-self:start;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 0;margin-bottom:-14px;font-weight:700;font-size:15px;color:var(--muted);border-radius:10px}
+.sub-back svg{width:20px;height:20px}
+.sub-back:hover{color:var(--text)}
+/* Öva och Mer: rader */
+.rowlist{list-style:none;margin:0;padding:0;display:grid;max-width:760px}
+.rowlist li+li{border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.rowlist-b{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 4px;text-align:left;border-radius:10px;color:var(--text)}
+.rowlist-b>span{display:grid;gap:3px;flex:1;min-width:0}
+.rowlist-b b{font-size:18px;font-weight:700}
+.rowlist-b small{font-size:14px;color:var(--muted)}
+.row-go{width:20px;height:20px;flex:none;color:var(--faint)}
+/* Idag: din nästa låt, dagens pass och Låtstegen */
+.home.today{max-width:720px;gap:28px}
+.today-hand figcaption b{font-size:24px}
+@media (min-width:761px){.today-hand{aspect-ratio:16/7}}
+.pass{display:grid;gap:12px}
+.pass-h{font-size:20px;font-weight:800;display:flex;align-items:baseline;gap:10px;margin:0}
+.pass-h span{font-size:14px;font-weight:600;color:var(--muted)}
+.pass-steps{list-style:none;margin:0 0 4px;padding:0;display:grid}
+.pass-steps li+li{border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.pass-steps button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 2px;text-align:left;color:var(--text);border-radius:10px}
+.pass-steps .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--surface-2);color:var(--muted)}
+.pass-steps .n svg{width:15px;height:15px}
+.pass-steps .t{display:grid;gap:2px;min-width:0}
+.pass-steps .t b{font-size:16px;font-weight:700}
+.pass-steps .t small{font-size:13px;color:var(--muted)}
+.pass-steps .m{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pass-steps .cur .n{background:var(--ember);color:var(--ember-ink)}
+.pass-steps .done .n{background:var(--surface-2);color:var(--leaf)}
+.pass-steps .done .t b{color:var(--muted)}
+.ladder-sec{display:grid;gap:8px}
+.ladder-head{display:flex;align-items:baseline;gap:10px}
+.ladder-head h2{font-size:20px;font-weight:800;margin:0}
+.ladder-head span{font-size:14px;color:var(--muted)}
+/* stegen i sidled: en kort linje ovanför varje låt, ingen ruta */
+.ladder{list-style:none;margin:0 -16px;padding:2px 16px 8px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;scroll-padding-inline:16px}
+.ladder li{flex:none;width:148px;scroll-snap-align:start}
+.ladder-b{display:grid;gap:4px;align-content:start;width:100%;height:100%;padding:10px 2px 6px;text-align:left;color:var(--text);border-top:3px solid var(--line);border-radius:0}
+.ladder-st{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.ladder-st svg{width:12px;height:12px}
+.ladder-b b{font-size:15px;font-weight:700;line-height:1.25}
+.ladder-ch{font-size:13px;color:var(--muted)}
+.ladder-ch em{font-style:normal;font-weight:700;color:var(--ember)}
+.ladder-b.nu{border-top-color:var(--ember)}
+.ladder-b.nu .ladder-st{color:var(--ember)}
+.ladder-b.klar{border-top-color:var(--leaf)}
+.ladder-b.klar b{color:var(--muted)}
+.ladder-sec .ls-link{justify-self:start;padding-left:0}
+/* Låtvyn: huvud på en rad, segmentval, handen som scen */
+.sv{gap:14px;width:100%}
+.sv-head{display:flex;align-items:center;gap:6px;min-height:48px}
+.sv-back,.sv-more{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
+.sv-back{margin-left:-10px}
+.sv-back svg{width:24px;height:24px}
+.sv-more svg{width:20px;height:20px}
+.sv-back:hover,.sv-more:hover{background:var(--surface-2)}
+.sv-title{flex:1;min-width:0;display:grid}
+.sv-title h2{font-size:20px;font-weight:800;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-title span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-easy{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+.sv-easy.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg.sv-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;justify-self:stretch}
+.seg.sv-mode button{text-align:center;min-height:40px;padding-inline:6px}
+.sv-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.sv-left,.sv-right{display:grid;gap:14px;min-width:0;align-content:start}
+.sv .card.hand3d{padding:0;border:0;background:transparent}
+.sv .h3-cap.only-pulse{border-top:0;padding:8px 2px 0}
+@media (max-width:760px){
+  .sv{gap:10px}.sv-grid,.sv-left,.sv-right{gap:10px}
+  .sv-now{grid-template-columns:76px auto auto;gap:14px 22px}.sv-now .dg{width:76px}
+  .sv-cur{font-size:48px}
+}
+.sv-now{display:grid;grid-template-columns:92px auto auto;justify-content:start;align-items:center;gap:16px 28px}
+.sv-now .dg{width:92px;padding:2px;background:transparent;border:0;box-shadow:none}
+.sv-now .dg .hd,.sv-now .dg .ft{display:none}
+.sv-cur{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;color:var(--ember)}
+.sv-next{margin:0;display:grid;padding-left:20px;border-left:1px solid var(--line)}
+.sv-next small{font-size:13px;color:var(--muted)}
+.sv-next b{font-size:30px;font-weight:800;line-height:1.1}
+/* ackordlinjen, takt för takt (dator) */
+.barline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.bl-bar{display:grid;gap:2px;width:100%;min-height:54px;padding:8px 10px;text-align:left;border-left:1px solid color-mix(in oklab,var(--line) 70%,transparent);color:var(--text);border-radius:0;transition:background-color var(--m-hover) var(--m-ease-color)}
+.bl-bar b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-bar small{font-size:12px;color:var(--faint)}
+.bl-bar.cur{background:var(--surface-2);box-shadow:inset 0 -3px 0 var(--ember)}
+.bl-bar.cur b{color:var(--ember)}
+.bl-bar.start{box-shadow:inset 0 -3px 0 var(--line)}
+@media (max-width:760px){.barline{display:none}}
+/* tidslinjen över delarna */
+.partline{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pl-part{display:grid;gap:6px;min-width:44px;padding:6px 0;text-align:left;color:var(--muted);font-size:12px;font-weight:600;border-radius:6px}
+.pl-part i{display:block;height:6px;border-radius:3px;background:var(--surface-3);transition:background-color var(--m-hover) var(--m-ease-color)}
+.pl-part>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:1px}
+.pl-part.now i{background:color-mix(in oklab,var(--ember) 45%,var(--surface-3))}
+.pl-part[aria-pressed="true"]{color:var(--ember);font-weight:800}
+.pl-part[aria-pressed="true"] i{background:var(--ember)}
+.sv-tempo{margin:0;font-size:13px;color:var(--muted)}
+.sv-tempo b{color:var(--text)}
+.sv-tempo .ls-link{font-size:13px;padding:4px}
+.sv .beatcard{border-top:0;padding-top:0}
+/* spelpanelen: fast längst ner även på dator (på mobil ligger den ovanför menyn) */
+@media (min-width:761px){
+  .mbar.song-bar{display:flex;flex-wrap:nowrap;position:sticky;bottom:0;z-index:16;gap:14px;align-items:center;padding:12px 0 16px;background:color-mix(in oklab,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);width:100%;max-width:1240px;margin:0 auto}
+  .mbar.song-bar .play{min-width:240px;justify-content:center;height:52px}
+  .mbar.song-bar .song-prog{flex:1;flex-basis:auto;order:3}
+}
+/* dator och ultrabred: två spalter, handen och greppet till vänster, ackordlinje, komp och delar till höger */
+@media (min-width:1000px){
+  .sv{max-width:1240px;margin:0 auto}
+  .sv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+  .sv-left{position:sticky;top:16px}
+  .seg.sv-mode{max-width:520px;justify-self:start}
+  .sv-right{gap:20px}
+}
+/* låtvyns ⋯-ark: underifrån på mobil, mitt på skärmen på dator */
+.scrim.sheet-scrim{align-items:flex-end;padding:0;z-index:58}
+.sheet{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:18px 18px 0 0;padding:0 18px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:grid;gap:16px;border-top:1px solid var(--line)}
+@media (min-width:761px){.scrim.sheet-scrim{align-items:center;padding:16px}.sheet{border-radius:18px;border:1px solid var(--line);max-height:86vh}}
+.sheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--surface);padding:16px 0 8px;z-index:1}
+.sheet-top h3{font-size:20px;font-weight:800;margin:0}
+.sheet-top h3:focus{outline:none}
+.sheet-top p{margin:2px 0 0;font-size:13px}
+.sheet-sec{display:grid;gap:10px;padding-top:14px;border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.sheet-sec h4{font-size:14px;font-weight:700;color:var(--muted);margin:0}
+.sheet-sec .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet .chart{border:0;padding:0}
+/* på/av som riktiga reglage */
+.sw-row{display:flex;align-items:center;gap:12px;min-height:40px;font-size:14px}
+.sw-row input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--surface-3);position:relative;margin:0;cursor:pointer;transition:background-color var(--m-hover) var(--m-ease-color)}
+.sw-row input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform var(--m-release) var(--m-spring-snap)}
+.sw-row input:checked{background:var(--ember)}
+.sw-row input:checked::after{transform:translateX(18px)}
+@media (prefers-reduced-motion:reduce){.sw-row input::after{transition:none}}
+.tip-line{margin:0;font-size:15px;line-height:1.5}
+.lib-title{margin:0 0 4px}
+.byt-page{max-width:900px}
+
 /* ===== better-design: systemlager (var <style id="bd-system">) ===== */
 /* ===== better-design: systemlager. Värdena står i DESIGN.md, ändra dem där och här samtidigt. ===== */
 :root{
@@ -1613,7 +1750,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 /* Aldrig transition: all */
 .chal .pair span{transition:color .1s var(--m-ease-color),background-color .1s var(--m-ease-color),transform .1s var(--m-ease-out)}
 /* Idag: stegknappen rymmer sin siffra */
-.h2-steps button{min-height:40px}
+
 /* Idag på dator: undre raden följer samma kolumner som hand + dagens mål, så att kanterna linjerar */
 @media (min-width:1000px){
   .h2-main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:40px}

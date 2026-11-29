@@ -79,7 +79,7 @@ function loadProg() { try { return { ...EMPTY, ...JSON.parse(localStorage.getIte
 function saveProg(p) { try { localStorage.setItem('ng-progress', JSON.stringify(p)); } catch (e) {} }
 
 const MISSIONS = [
-  { id: 'tune', title: 'Stäm gitarren', desc: 'Lyssna på alla sex strängarna i Stämning.', xp: 40, auto: (p) => p.tuned.length >= 6, go: { tab: 'stam' } },
+  { id: 'tune', title: 'Stäm gitarren', desc: 'Lyssna på alla sex strängarna i Stämmaren.', xp: 40, auto: (p) => p.tuned.length >= 6, go: { tab: 'stam' } },
   { id: 'em', title: 'Ditt första ackord: Em', desc: 'Två fingrar, alla sex strängar. Låt appen lyssna under Gör jag rätt?, eller klarmarkera själv.', xp: 50, go: { tab: 'ackord', chord: 'Em' } },
   { id: 'am', title: 'Lär dig Am', desc: 'Samma form som Em fast en sträng ner och ett finger till.', xp: 50, go: { tab: 'ackord', chord: 'Am' } },
   { id: 'ch-am-em', title: '1-minutsbyte Am ↔ Em', desc: 'Klara minst 12 byten på en minut.', xp: 80, auto: (p) => bestPair(p, 'Am', 'Em') >= 12, go: { tab: 'spel', game: 'chal', pair: ['Am', 'Em'] } },
