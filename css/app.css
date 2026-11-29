@@ -175,6 +175,45 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-row .del{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--faint);font-size:18px;padding:6px 8px}
 .lib-row:has(.del) .lib-hit{padding-right:34px}
 .lib-empty{padding:16px 4px}
+.lib-view{margin:2px 0 10px}
+/* Min repertoar: samma rader som biblioteket, status som ett ord till höger (färg + text), kurvan under gitarrbandet */
+.rep{display:grid;gap:2px;min-width:0}
+.rep-sum{margin:2px 2px 6px;font-size:15px;color:var(--muted)}.rep-sum b{color:var(--text);font-size:18px;font-weight:800}.rep-sum .rep-dot{margin:0 8px;color:var(--faint)}
+.rep .lib-tx small.rep-meta{white-space:normal;color:var(--faint)}
+.rep-line{display:flex;align-items:center;gap:8px;min-width:0}.rep-line .lib-hit{flex:1;min-width:0}
+.rep-st{flex:none;font:700 12px/1 var(--f-body);padding:7px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.rep-st.st-kan{background:color-mix(in oklab,var(--leaf) 18%,transparent);color:var(--leaf)}
+.rep-st.st-nastan{background:color-mix(in oklab,var(--brass) 16%,transparent);color:var(--brass)}
+.rep-st.st-ovar{background:color-mix(in oklab,var(--ember) 14%,transparent);color:var(--ember)}
+.rep-st.st-add{background:transparent;border-color:var(--line);color:var(--muted)}
+.rep-st[aria-expanded="true"]{border-color:currentColor}
+.rep-pick{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 12px}
+.rep-pick button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 12px;font:600 13px/1 var(--f-body)}
+.rep-pick button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.rep-pick .rep-auto{border-style:dashed}
+.rep-more{justify-self:start;border:0;background:transparent;color:var(--ember);font:700 13px/1 var(--f-body);padding:10px 4px}
+.rep .band-div{margin:22px 0 10px}
+.rep-h{margin:0 2px 4px;font-size:18px}
+.chg{display:grid;gap:10px;min-width:0}
+.chg-trend{margin:0;display:grid;gap:2px}.chg-trend b{font-size:16px;color:var(--text)}.chg-trend span{font-size:13px;color:var(--muted)}
+.chg-chart{width:100%;min-width:0;overflow:hidden}.chg-chart svg{display:block;overflow:visible}
+.chg-grid{stroke:var(--line);stroke-width:1;opacity:.6}
+.chg-ax{font:500 12px var(--f-body);fill:var(--faint)}
+.chg-line{fill:none;stroke:var(--ember);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chg-dot{fill:var(--ember);stroke:var(--bg);stroke-width:2}
+.chg-dot.on{stroke:var(--text);stroke-width:1.5}
+.chg-hit{fill:transparent;cursor:pointer}
+.chg-lab{font:700 12px var(--f-body);fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.stat-card .chg-lab{stroke:var(--surface)}.stat-card .chg-dot{stroke:var(--surface)}
+.chg-empty{margin:0;font-size:14px}
+.chg>.chip{justify-self:start}
+.chg-pairs{list-style:none;margin:0;padding:0;display:grid}
+.chg-pairs li+li{border-top:1px solid color-mix(in oklab,var(--line) 70%,transparent)}
+.chg-pairs button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--text);font:600 14px/1.2 var(--f-body);padding:10px 4px;border-radius:10px;text-align:left}
+.chg-pairs button b{font-variant-numeric:tabular-nums;font-size:15px}
+.chg-pairs button[aria-pressed="true"]{color:var(--ember)}.chg-pairs button[aria-pressed="true"] span::before{content:'● ';font-size:12px}
+.rep-mini{display:grid;gap:6px;justify-items:start}.rep-mini-n{font-size:16px}
+@media (min-width:1000px){.rep,.lib-view{max-width:860px}}
 .lib,.lib-sec,.lib-row,.lib-hit,.lib-resume,.lib-search{box-sizing:border-box;max-width:100%;min-width:0}
 @media (min-width:2400px) and (min-height:1100px){.desk{grid-template-columns:300px minmax(0,1fr)}.mbar.song-bar{margin-left:322px;width:auto;max-width:none}.desk .songs,.desk:not(.picking) .songs{display:grid;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin;margin:0}.desk.picking .stage{display:grid}
   .songs.lib .lib-ch{display:none}.songs.lib{padding-right:8px}

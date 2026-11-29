@@ -505,6 +505,10 @@ function App() {
     return () => clearInterval(iv);
   }, [tab, tLoop, tString]);
 
+  // Låtar: Alla låtar eller Min repertoar (sparas per enhet). Status satt för hand sparas i prog.repSet och följer med i synk och flyttkod.
+  const [libView, setLibViewS] = useState(() => { try { return localStorage.getItem('ng-lib-view') === 'rep' ? 'rep' : 'all'; } catch (e) { return 'all'; } });
+  const setLibView = (v) => { setLibViewS(v); try { localStorage.setItem('ng-lib-view', v); } catch (e) {} };
+  const setRep = (id, st) => award(0, null, (n) => { n.repSet = { ...(n.repSet || {}) }; if (st) n.repSet[id] = { s: st, d: today(), t: Date.now() }; else n.repSet[id] = { s: '', d: today(), t: Date.now() }; }, true);
   const goTab = (t) => { if (playing) stopAll(); setTab(t); if (t === 'spela') setPicking(true); };
   useEffect(() => { const W = weeklyNow(); if (prog.weekDone !== W.key && W.val(prog) >= W.goal) award(40, 'Veckans utmaning klar: ' + W.t, (n) => { n.weekDone = W.key; }); }, [prog]);
   // Synk: när appen öppnas, när den visas igen och strax efter att framstegen ändrats
@@ -727,9 +731,14 @@ function App() {
   const SpelaTab = html`<div className=${'desk' + (picking ? ' picking' : '')}>
     <nav className="songs lib" aria-label="Låtar">
       <h2 className="page lib-title">Låtar</h2>
+      <div className="seg lib-view" role="group" aria-label="Visa">
+        <button type="button" aria-pressed=${libView !== 'rep'} onClick=${() => setLibView('all')}>Alla låtar</button>
+        <button type="button" aria-pressed=${libView === 'rep'} onClick=${() => setLibView('rep')}>Min repertoar</button></div>
+      ${libView === 'rep' ? html`<${Repertoar} prog=${prog} songs=${songs} known=${known} easy=${easy} onOpen=${(s) => { pickSong(s); window.scrollTo({ top: 0 }); }}
+        onSet=${setRep} onByten=${() => { if (playing) stopAll(); setBytStep('tid'); setTab('byten'); window.scrollTo({ top: 0 }); }} />` : html`
       <${SongLibrary} songs=${songs} cur=${song} known=${known} easy=${easy} onPick=${(s) => { pickSong(s); window.scrollTo({ top: 0 }); }} onResume=${() => setPicking(false)}
         onDel=${(s) => { const list = custom.filter((c) => c.id !== s.id); setCustom(list); saveCustom(list); if (s.id === song.id) pickSong(INITIAL_SONGS[0]); }} />
-      <button className="add" onClick=${() => { setPicking(false); setModal(true); }}>+ Lägg till låt (ackordblad eller ljudfil)</button>
+      <button className="add" onClick=${() => { setPicking(false); setModal(true); }}>+ Lägg till låt (ackordblad eller ljudfil)</button>`}
     </nav>
 
     <div className="stage sv">
@@ -941,7 +950,7 @@ function App() {
   // Ackordbyten: ett ställe i stället för fem. Se bytet, öva det i takt, 1 minut på tid och lyssnande träning.
   const BYT_STEPS = [['se', 'Se bytet'], ['takt', 'I takt'], ['tid', '1 minut'], ['lyssna', 'Lyssna']];
   const chalFinish = (cnt, pair) => { const k = pair.join('-'), rec = cnt > (P.current.best[k] || 0) && cnt > 0;
-    award(cnt * 2 + (rec ? 20 : 0), rec ? 'Nytt rekord: ' + cnt + ' byten!' : cnt + ' byten på en minut', (n) => { n.best[k] = Math.max(n.best[k] || 0, cnt); addTag(n, 'chal:' + k + ':' + cnt); }); };
+    award(cnt * 2 + (rec ? 20 : 0), rec ? 'Nytt rekord: ' + cnt + ' byten!' : cnt + ' byten på en minut', (n) => { n.best[k] = Math.max(n.best[k] || 0, cnt); chalTag(n, k, cnt); }); };
   const BytenTab = html`<div className="ds-page byt-page">
     <h2 className="page">Ackordbyten</h2>
     <div className="seg byt-steps" role="group" aria-label="Steg">${BYT_STEPS.map(([id, l], i) => html`<button key=${id} aria-pressed=${bytStep === id} onClick=${() => { if (playing) stopAll(); setBytStep(id); }}>${i + 1} · ${l}</button>`)}</div>
@@ -1108,7 +1117,7 @@ function App() {
         <div><span className="ls-kicker">Värm upp${st.c ? ' · 2 av 2' : ''}</span><h1 className="ls-h1">${CHORD_DB[st.p[0]].name} och ${CHORD_DB[st.p[1]].name}</h1><p className="ls-lead">Ditt svagaste byte. Mål: ${st.n} byten på en minut${bestPair(prog, ...st.p) ? ', ditt rekord är ' + bestPair(prog, ...st.p) : ''}.</p></div>
         <${Challenge} key=${'wx' + st.p.join()} fixed=${true} easy=${easy} pair=${st.p} setPair=${() => {}} best=${prog.best}
           onFinish=${(cnt, pair) => { const kk = pair[0] + '-' + pair[1], rec = cnt > (P.current.best[kk] || 0) && cnt > 0;
-            award(cnt * 2 + (rec ? 20 : 0), cnt + ' byten i uppvärmningen' + (rec ? ', nytt rekord!' : ''), (n) => { n.best[kk] = Math.max(n.best[kk] || 0, cnt); addTag(n, 'chal:' + kk + ':' + cnt); finish(n); }); }} />
+            award(cnt * 2 + (rec ? 20 : 0), cnt + ' byten i uppvärmningen' + (rec ? ', nytt rekord!' : ''), (n) => { n.best[kk] = Math.max(n.best[kk] || 0, cnt); chalTag(n, kk, cnt); finish(n); }); }} />
         <div className="ls-links"><span></span>${skipLink}</div></div>`;
     }
     if (st.k === 'chal') return html`<div className="ls-body">
@@ -1116,7 +1125,7 @@ function App() {
       <${ChangeCoach} key=${'bx' + st.p.join()} from=${st.p[0]} to=${st.p[1]} easy=${easy} compact=${true} />
       <${Challenge} key=${'ch' + st.p.join()} fixed=${true} easy=${easy} pair=${st.p} setPair=${() => {}} best=${prog.best}
         onFinish=${(cnt, pair) => { const kk = pair[0] + '-' + pair[1], rec = cnt > (P.current.best[kk] || 0) && cnt > 0;
-          award(cnt * 2 + (rec ? 20 : 0), cnt >= st.n ? cnt + ' byten. Målet klart!' : cnt + ' byten. Målet är ' + st.n + ', försök igen!', (n) => { n.best[kk] = Math.max(n.best[kk] || 0, cnt); addTag(n, 'chal:' + kk + ':' + cnt); }); }} />
+          award(cnt * 2 + (rec ? 20 : 0), cnt >= st.n ? cnt + ' byten. Målet klart!' : cnt + ' byten. Målet är ' + st.n + ', försök igen!', (n) => { n.best[kk] = Math.max(n.best[kk] || 0, cnt); chalTag(n, kk, cnt); }); }} />
       <div className="ls-links"><span></span>${skipLink}</div></div>`;
     if (st.k === 'tune') return html`<div className="ls-body">
       <div><span className="ls-kicker">Förbered</span><h1 className="ls-h1">Stäm gitarren</h1><p className="ls-lead">Slå an en sträng i taget. Nålen ska stå i mitten.</p></div>
@@ -1300,7 +1309,6 @@ function App() {
     const weeks = Array.from({ length: 8 }, (_, i) => { const w = new Date(ws); w.setDate(w.getDate() - 7 * (7 - i)); const v = Math.round(weekDays(w).reduce((a, d) => a + (mins[d] || 0), 0)); return { l: w.getDate() + '/' + (w.getMonth() + 1), v, hi: i === 7 }; });
     const days = Array.from({ length: 14 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - (13 - i)); const k = dkey(x); return { l: String(x.getDate()), v: (prog.dayXp || {})[k] || 0, hi: i === 13 }; });
     const tempo = Object.entries(prog.tempo || {}).map(([id, a]) => ({ s: songs.find((x) => x.id === id), a })).filter((x) => x.s && x.a.length).sort((x, y) => y.a.length - x.a.length);
-    const pairs = Object.entries(prog.best || {}).filter(([k]) => k.split('-').every((c) => CHORD_DB[c])).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const log = (prog.log || []).slice().reverse().slice(0, 60), byDay = [];
     log.forEach((e) => { const k = dkey(new Date(e.t)); const g = byDay[byDay.length - 1]; if (g && g.k === k) g.e.push(e); else byDay.push({ k, e: [e] }); });
     const W = weeklyNow(), wv = Math.min(W.goal, W.val(prog));
@@ -1317,9 +1325,10 @@ function App() {
       <section className="card stat-card"><span className="label">Tempo per låt</span>
         ${tempo.length ? html`<ul className="stat-list">${tempo.map(({ s: x, a }) => html`<li key=${x.id}><span><b>${x.title}</b><small>${a.length} ${a.length === 1 ? 'gång' : 'gånger'} · senast ${a[a.length - 1].bpm} BPM${a.length > 1 ? ' (först ' + a[0].bpm + ')' : ''}</small></span><${Spark} pts=${a.map((e) => e.bpm)} /></li>`)}</ul>`
           : html`<small className="muted">Spela en låt hela vägen så börjar tempot loggas här.</small>`}</section>
-      <section className="card stat-card"><span className="label">Bästa ackordbyten per minut</span>
-        ${pairs.length ? html`<ul className="stat-list">${pairs.map(([k, v]) => html`<li key=${k}><span><b>${k.split('-').map((c) => CHORD_DB[c].name).join(' ↔ ')}</b></span><b className="mono">${v}</b></li>`)}</ul>`
-          : html`<small className="muted">Gör 1-minutsbytet under Öva, Ackordbyten, så syns dina rekord här.</small>`}</section>
+      <section className="card stat-card"><span className="label">Min repertoar</span>
+        <${RepSummary} prog=${prog} songs=${songs} known=${known} easy=${easy} onOpen=${() => { setLibView('rep'); goTab('spela'); window.scrollTo({ top: 0 }); }} /></section>
+      <section className="card stat-card"><span className="label">Ackordbyten per minut</span>
+        <${ChgCurve} prog=${prog} limit=${6} onGo=${() => { setBytStep('tid'); setTab('byten'); window.scrollTo({ top: 0 }); }} /></section>
       <section className="card stat-card"><span className="label">Övningsdagbok</span>
         ${byDay.length ? byDay.slice(0, 14).map((g) => html`<div key=${g.k} className="stat-day"><b>${new Date(g.k + 'T12:00').toLocaleDateString(NG_LANG === 'en' ? 'en-GB' : 'sv-SE', { weekday: 'long', day: 'numeric', month: 'short' })}${mins[g.k] ? ' · ' + Math.round(mins[g.k]) + ' min' : ''}</b>
           <ul>${g.e.map((e, i) => html`<li key=${i}><span className="mono">${new Date(e.t).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}</span>${e.w}${e.xp ? html`<i>+${e.xp}</i>` : null}</li>`)}</ul></div>`)
