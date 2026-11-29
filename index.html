@@ -41,7 +41,6 @@ input,select,textarea{font-size:16px}
 .js-busy{display:grid;gap:6px;font-size:13px}.js-busy .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}.js-busy .bar i{display:block;height:100%;background:var(--ember)}
 .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .jv-exp{grid-column:1/-1;display:grid;gap:8px;justify-items:start}
-.trec{display:grid;gap:10px}.trec-list{display:flex;flex-wrap:wrap;gap:6px}.trec-card{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--surface-2)}.trec audio{width:100%}
 .skin-tog{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 0 0;color:inherit;font:inherit;text-align:left;cursor:pointer;align-items:center;gap:10px}.skin-tog>div{flex:1}.skin-tog .st-r{display:flex;align-items:center;gap:10px}.skin-tog .sw{display:flex;gap:3px}.skin-tog .sw i{width:14px;height:14px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.skin-tog .chev{font-size:14px;color:var(--muted)}
 .song-check{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;position:relative}
 .sc-lab{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}.sc-lab.orig{background:color-mix(in oklab,var(--leaf) 20%,transparent)}.sc-lab.unk{background:var(--surface-2);color:var(--muted)}.sc-lab.simple{background:color-mix(in oklab,var(--brass) 22%,transparent)}
@@ -52,7 +51,7 @@ input,select,textarea{font-size:16px}
 .sc-capo{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid var(--ember);background:none;color:var(--ember);cursor:pointer}.sc-capo svg{width:14px;height:14px}.sc-capo.on{background:var(--ember);color:#fff}
 </style>
 <title>NylonGitarr Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corinthia:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: sticky stage header over a two-column practice desk (song list | instrument), stacking to one column on phones */
 :root{
@@ -130,13 +129,12 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:
 p{margin:0}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));padding-right:max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px)))}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
 
 /* Header */
 header.top{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));z-index:20;background:color-mix(in oklab,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand h1{font-size:20px;font-weight:800}
 .brand h1 span{color:var(--brass)}
 .brand small{display:block;font-size:12px;color:var(--muted);font-family:var(--f-body)}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -151,8 +149,6 @@ header.top{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top
 .icon{width:16px;height:16px;flex:none}
 
 main{padding-block:22px 64px;display:grid;gap:22px}
-.card{background:color-mix(in oklab,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.card.flat{background:transparent}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .muted{color:var(--muted)}
@@ -162,7 +158,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .songs{display:grid;gap:6px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
 
 /* Låtbiblioteket */
-.songs.lib{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;align-content:start}
+.songs.lib{grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 .lib{display:grid;gap:8px;min-width:0}
 .lib-search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:44px;color:var(--muted)}
 .lib-search svg{width:18px;height:18px;flex:none}
@@ -185,7 +181,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-tx b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib-ch{font-size:12px;color:var(--muted);white-space:nowrap;max-width:38%;overflow:hidden;text-overflow:ellipsis}
-.lib-ok,.lib-new{font:700 11px/1 var(--f-body);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.lib-ok,.lib-new{font:700 12px/1 var(--f-body);padding:5px 8px;border-radius:999px;white-space:nowrap}
 .lib-ok{background:color-mix(in oklab,var(--leaf) 18%,transparent);color:var(--leaf)}
 .lib-new{background:color-mix(in oklab,var(--brass) 16%,transparent);color:var(--brass)}
 .lib-row .del{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--faint);font-size:18px;padding:6px 8px}
@@ -193,23 +189,21 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-empty{padding:16px 4px}
 .lib,.lib-sec,.lib-row,.lib-hit,.lib-resume,.lib-search{box-sizing:border-box;max-width:100%;min-width:0}
 @media (min-width:761px){.songs.lib .lib-ch{display:none}.songs.lib{padding-right:8px}
-  .songs.lib .lib-cv{width:30px;height:30px;font-size:11px;border-radius:8px}
+  .songs.lib .lib-cv{width:30px;height:30px;font-size:12px;border-radius:8px}
   .songs.lib .lib-hit,.songs.lib .lib-resume{padding:6px 4px;gap:10px}
   .songs.lib .lib-resume{padding:8px}
-  .songs.lib .lib-tx b{font-size:14px}.songs.lib .lib-tx small{font-size:11.5px}
-  .songs.lib .lib-ok,.songs.lib .lib-new{font-size:11px;padding:4px 6px}
+  .songs.lib .lib-tx b{font-size:14px}.songs.lib .lib-tx small{font-size:12px}
+  .songs.lib .lib-ok,.songs.lib .lib-new{font-size:12px;padding:4px 6px}
   .songs.lib .lib-ok{font-size:0}.songs.lib .lib-ok::after{content:'✓';font-size:12px}
   .songs.lib .lib-search{height:38px}.songs.lib .lib-search input{font-size:14px}
   .songs.lib .lib-chips button{font-size:12px;padding:5px 10px}
-  .songs.lib .lib-h{margin-top:8px;font-size:11px}}
-.tierhead{grid-column:1 / -1;padding:10px 4px 2px}
-.tierhead:first-child{padding-top:0}
+  .songs.lib .lib-h{margin-top:8px;font-size:12px}}
 .song{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid transparent;position:relative}
 .song:hover{background:var(--surface)}
 .song.sel{background:var(--surface-2);border-color:var(--line)}
 .song b{display:block;font-weight:700;font-size:14px;line-height:1.3;padding-right:20px}
 .song i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-.song .chords{font-family:var(--f-mono);font-size:11px;color:var(--brass);margin-top:3px}
+.song .chords{font-family:var(--f-mono);font-size:12px;color:var(--brass);margin-top:3px}
 .song .del{position:absolute;right:8px;top:9px;color:var(--faint);font-size:16px;line-height:1;padding:2px 5px;border-radius:6px}
 .song .del:hover{color:var(--ember);background:var(--surface-3)}
 .add{border:1px dashed var(--line);color:var(--brass);font-weight:600;font-size:13px;padding:10px;border-radius:12px;text-align:center}
@@ -221,22 +215,20 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .now .meta{color:var(--muted);margin-top:4px;font-size:14px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
-.chordnow{display:flex;align-items:flex-end;gap:14px}
-.chordnow .big{font-family:var(--f-display);font-weight:800;font-size:64px;line-height:.9;background:linear-gradient(135deg,var(--brass),var(--brass-2));-webkit-background-clip:text;background-clip:text;color:transparent;min-width:1.4em;text-align:right}
-.chordnow .next{font-size:12px;color:var(--muted);line-height:1.3;padding-bottom:6px}
-.chordnow .next b{display:block;font-family:var(--f-display);font-size:24px;color:var(--text)}
 
 /* Transport */
 .transport{display:grid;gap:16px}
 .tp-main{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.play{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px 0 18px;border-radius:999px;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));color:var(--leaf-ink);font-weight:700;font-size:15px;box-shadow:0 6px 24px -10px var(--leaf)}
-.play.stop{background:var(--ember);color:var(--ember-ink);box-shadow:0 6px 24px -10px var(--ember)}
+/* .play: huvudknappen, en per vy. Det här är knappens enda grunddefinition. */
+.play{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px 0 18px;border-radius:999px;background:var(--ember);color:var(--ember-ink);font-weight:700;font-size:15px;box-shadow:none}
+.play:hover{filter:brightness(1.06)}
+.play.stop{background:var(--text);color:var(--bg)}
 .play svg{width:20px;height:20px}
 .bpm{display:flex;align-items:center;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px}
 .bpm button{width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:700;color:var(--muted)}
 .bpm button:hover{background:var(--surface-3);color:var(--text)}
 .bpm .val{min-width:74px;text-align:center;font-family:var(--f-mono);font-weight:700;font-size:18px}
-.bpm .val small{font-size:10px;color:var(--muted);display:block;line-height:1;font-family:var(--f-body);font-weight:600;letter-spacing:.08em}
+.bpm .val small{font-size:12px;color:var(--muted);display:block;line-height:1;font-family:var(--f-body);font-weight:600;letter-spacing:.08em}
 .tap{padding:0 14px!important;width:auto!important;border-radius:999px!important;font-size:12px!important;letter-spacing:.06em}
 .seg{display:inline-flex;background:var(--surface-2);padding:3px;border-radius:12px;gap:2px;flex-wrap:wrap}
 .seg button{padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
@@ -259,7 +251,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:20px}
 .beat .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:700}
 .beat .a{height:22px;display:flex;align-items:center;justify-content:center;color:var(--text)}
 .beat .a svg{width:18px;height:18px}
-.beat .t{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+.beat .t{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
 .beat.rest .a{color:var(--faint)}
 .beat.hit{background:color-mix(in oklab,var(--brass) 14%,var(--surface-2));border-color:color-mix(in oklab,var(--brass) 35%,transparent)}
 .beat.edit{cursor:pointer;border:1px dashed var(--brass)}
@@ -278,7 +270,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:20px}
 @keyframes vibx{0%{transform:translateX(0)}25%{transform:translateX(-1.3px)}75%{transform:translateX(1.3px)}100%{transform:translateX(0)}}
 @keyframes vib{0%{transform:translateY(0)}25%{transform:translateY(-1.3px)}75%{transform:translateY(1.3px)}100%{transform:translateY(0)}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.legend .dot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#111;margin-right:6px;vertical-align:middle}
+.legend .dot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#111;margin-right:6px;vertical-align:middle}
 
 /* Chart */
 .chart{display:grid;gap:14px}
@@ -293,7 +285,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:20px}
 .bar b.split{font-size:15px;display:flex;justify-content:center;gap:6px;align-items:baseline}
 .bar b.split i{font-style:normal;padding-left:6px;border-left:1px solid currentColor;opacity:.85}
 .bar b.split.q{font-size:12px;display:grid;grid-template-columns:auto auto;gap:1px 8px;margin-top:8px;line-height:1.15}.bar b.split.q i{border-left:0;padding-left:0}
-.bar small{position:absolute;left:7px;top:4px;font-family:var(--f-mono);font-size:10px;color:var(--faint)}
+.bar small{position:absolute;left:7px;top:4px;font-family:var(--f-mono);font-size:12px;color:var(--faint)}
 .bar.cur{background:linear-gradient(160deg,var(--brass),var(--brass-2));color:var(--brass-ink)}
 .bar.cur small{color:var(--brass-ink)}
 .bar.start{border-color:var(--brass)}
@@ -305,8 +297,8 @@ input[type=range]{width:100%;accent-color:var(--brass);height:20px}
 .dg.sel{border-color:var(--brass);background:color-mix(in oklab,var(--brass) 7%,var(--surface))}
 .dg .hd{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .dg .nm{font-family:var(--f-display);font-weight:800;font-size:20px}
-.dg .badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sky);border:1px solid color-mix(in oklab,var(--sky) 40%,transparent);padding:1px 6px;border-radius:6px}
-.dg .ft{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg .badge{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sky);border:1px solid color-mix(in oklab,var(--sky) 40%,transparent);padding:1px 6px;border-radius:6px}
+.dg .ft{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dg .ft.easy{color:var(--leaf)}
 .dg svg{width:100%;height:auto}
 
@@ -326,23 +318,12 @@ h2.page{font-size:clamp(24px,3vw,30px);font-weight:800}
 .rule{padding:14px;border-radius:12px;background:var(--surface-2)}
 .rule h4{margin:0 0 4px;font-size:14px;font-family:var(--f-display)}
 .rule p{font-size:13px;color:var(--muted)}
-.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .level{text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
 .level b{display:block;font-size:14px}
 .level span{font-size:12px;color:var(--muted)}
 .level[aria-pressed="true"]{border-color:var(--leaf);background:color-mix(in oklab,var(--leaf) 10%,var(--surface))}
 .level[aria-pressed="true"] b{color:var(--leaf)}
 .sk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.skc{border-radius:14px;padding:12px 4px;text-align:center;background:var(--surface-2);border:1px solid transparent;display:grid;gap:4px;justify-items:center}
-.skc .n{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1}
-.skc .w{font-size:11px;font-weight:800;letter-spacing:.06em}
-.skc .s{font-size:10px;color:var(--muted)}
-.skc.boom .w{color:var(--brass)}
-.skc.tjack{background:color-mix(in oklab,var(--leaf) 10%,var(--surface-2));border-color:color-mix(in oklab,var(--leaf) 30%,transparent)}
-.skc.tjack .w{color:var(--leaf)}
-.skc.cur.boom{background:var(--brass);transform:scale(1.05)}
-.skc.cur.tjack{background:var(--leaf);transform:scale(1.05)}
-.skc.cur *{color:#111!important}
 .coach{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px;border-radius:12px;background:var(--surface-2);font-size:14px}
 .coach .big{font-family:var(--f-display);font-weight:800;font-size:34px;color:var(--leaf);line-height:1;min-width:1.6em}
 
@@ -353,10 +334,6 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .swap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .swap button{padding:12px;border-radius:12px;background:var(--surface-2);font-weight:700;border:1px solid transparent}
 .swap button[aria-pressed="true"]{border-color:var(--brass);color:var(--brass);background:color-mix(in oklab,var(--brass) 10%,var(--surface-2))}
-.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.lists ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px}
-.lists li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start}
-.lists li .fd{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#111;margin-top:1px}
 
 /* Tuner */
 .tuner{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -365,7 +342,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .tstr.sel{border-color:var(--brass);background:color-mix(in oklab,var(--brass) 8%,var(--surface))}
 .tstr .nt{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1}
 .tstr .hz{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
-.tstr .kind{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tstr .kind{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tstr .wire{height:6px;border-radius:4px}
 
 /* Modal */
@@ -378,7 +355,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .btn.primary{background:linear-gradient(135deg,var(--brass),var(--brass-2));color:var(--brass-ink)}
 .btn:disabled{opacity:.4;cursor:default}
 
-.kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:5px;color:var(--muted)}
+.kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:5px;color:var(--muted)}
 
 
 
@@ -386,9 +363,8 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .pa{position:relative;height:370px;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,color-mix(in oklab,var(--brass) 18%,var(--surface)),var(--surface) 70%);touch-action:manipulation}
 .pa-msg{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
 .pa-msg b{color:var(--text)}
-.pa-part{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brass)}
+.pa-part{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brass)}
 .pa-ball{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--brass-2) 45%,var(--brass));box-shadow:0 0 22px color-mix(in oklab,var(--brass) 80%,transparent);z-index:3;will-change:transform;pointer-events:none}
-.pa-trail{position:absolute;inset:0;pointer-events:none;z-index:2}
 .pa-track{position:absolute;inset:0;will-change:transform}
 .pa-card{position:absolute;top:104px;width:40%;max-width:200px;transform:translateX(-50%);transform-origin:50% 0;display:grid;justify-items:center;gap:8px;will-change:transform,opacity}
 .pa-card .pill{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.2;padding:4px 18px;border-radius:999px;color:var(--text);transition:background .2s,color .2s}
@@ -404,34 +380,15 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .pa-dots i.on{background:linear-gradient(90deg,var(--brass),var(--brass-2))}
 .pa-dots i.gap{margin-left:6px}
 .pa-count{position:absolute;top:56px;left:0;right:0;text-align:center;font-family:var(--f-display);font-weight:800;font-size:28px;color:var(--brass)}
-.pa-hint{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:12px;color:var(--muted)}
 /* Skank: studsande boll */
-.bounce{position:relative;padding-top:58px}
-.bounce .pa-ball{width:20px;height:20px;margin:-10px 0 0 -10px;background:radial-gradient(circle at 35% 30%,#fff,var(--leaf-2) 45%,var(--leaf));box-shadow:0 0 20px color-mix(in oklab,var(--leaf) 80%,transparent)}
-.bounce .count-row span{position:relative}
-.bounce .count-row span.tj{border-bottom:3px solid color-mix(in oklab,var(--leaf) 45%,transparent)}
-.bounce .count-row span.on.tj{animation:tjack .25s ease-out}
 @keyframes tjack{0%{transform:scale(1.2)}100%{transform:scale(1)}}
 @media (max-width:760px){.pa{height:372px}.pa-card{top:96px}}
 
 /* Skank-animation */
-.anim{display:grid;gap:14px}
-.anim-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.anim-word{display:flex;align-items:baseline;gap:12px;min-width:0}
-.anim-word b{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,7vw,52px);line-height:1;letter-spacing:-.02em}
-.anim-word b.tj{background:linear-gradient(135deg,var(--leaf),var(--leaf-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.anim-word b.du{background:linear-gradient(135deg,var(--brass),var(--brass-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.anim-word span{font-size:14px;color:var(--muted);max-width:40ch}
-.anim-panels{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
 .panel{background:var(--surface-2);border-radius:14px;padding:10px;display:grid;gap:6px;min-width:0}
 .panel svg{width:100%;height:auto;display:block}
-.anim-panels .panel:last-child svg{max-width:230px;margin:0 auto}
 .panel .cap{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
 .panel .cap .state{font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.06em}
-.count-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.count-row span{text-align:center;padding:6px 0;border-radius:9px;font-family:var(--f-display);font-weight:800;font-size:16px;color:var(--faint);background:var(--surface-2);transition:background .08s,color .08s}
-.count-row span.on.du{background:linear-gradient(160deg,var(--brass),var(--brass-2));color:var(--brass-ink)}
-.count-row span.on.tj{background:linear-gradient(160deg,var(--leaf),var(--leaf-2));color:var(--leaf-ink)}
 .emo{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 .chop{animation:chop .42s cubic-bezier(.3,.9,.3,1)}
 @keyframes chop{0%{transform:translateY(0)}22%{transform:translateY(56px)}100%{transform:translateY(0)}}
@@ -451,70 +408,22 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .vidlink a{color:var(--brass);font-weight:700;text-decoration:none}
 .vidlink a:hover{text-decoration:underline}
 @media (max-width:760px){
-  .anim-panels{grid-template-columns:minmax(0,1fr)}
   .strip{grid-template-columns:minmax(0,1fr)}
   .strip .panel{grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px}
 }
 
 /* Skank-skolan, förenklad */
 .sk-intro .lead{max-width:56ch}
-.sk-main{position:relative;display:grid;gap:14px;overflow:hidden}
-.sk-flash{position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--leaf),inset 0 0 60px color-mix(in oklab,var(--leaf) 35%,transparent);animation:skflash .35s ease-out forwards}
-@keyframes skflash{0%{opacity:1}100%{opacity:0}}
-.sk-cue{display:grid;justify-items:center;text-align:center;min-height:96px;align-content:center;gap:2px}
-.sk-cue b{font-family:var(--f-display);font-weight:800;font-size:64px;line-height:1;letter-spacing:-.02em}
-.sk-cue span{font-size:14px;color:var(--muted);font-weight:600}
-.sk-cue.idle b{font-size:40px;color:var(--text)}
-.sk-cue.count b{color:var(--brass);animation:tjack .3s ease-out}
-.sk-cue.du b{color:color-mix(in oklab,var(--brass) 70%,var(--muted))}
-.sk-cue.tj b{background:linear-gradient(135deg,var(--leaf),var(--leaf-2));-webkit-background-clip:text;background-clip:text;color:transparent;animation:tjack .25s ease-out}
-.sk-cue.tj span{color:var(--leaf)}
-.sk-lane{padding-top:66px}
-.sk-lane .pa-ball{width:24px;height:24px;margin:-12px 0 0 -12px}
-.sk-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.sk-row span{display:grid;justify-items:center;gap:2px;padding:10px 0 8px;border-radius:12px;background:var(--surface-2);color:var(--faint);transition:background .08s,color .08s}
-.sk-row span b{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1}
-.sk-row span small{font-size:10px;font-weight:800;letter-spacing:.04em}
-.sk-row span.tj{background:color-mix(in oklab,var(--leaf) 12%,var(--surface-2));color:color-mix(in oklab,var(--leaf) 75%,var(--text))}
-.sk-row span.on.du{background:linear-gradient(160deg,var(--brass),var(--brass-2));color:var(--brass-ink)}
-.sk-row span.on.tj{background:linear-gradient(160deg,var(--leaf),var(--leaf-2));color:var(--leaf-ink);animation:tjack .25s ease-out}
-.sk-hands{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
-.sk-hands .panel p{margin:0;font-size:13px;line-height:1.35;color:var(--text)}
-.sk-hands .panel:last-child svg{max-width:200px;margin:0 auto}
-.sk-mute{font-size:78px;text-align:center;line-height:1.6}
 .sk-ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .sk-opt{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
 .sk-lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sk-grip{flex-wrap:wrap}
 .sk-tip{margin:0;font-size:13px}
 .sk-more>summary{font-size:15px;color:var(--text)}
-@media (max-width:760px){
-  .sk-cue{min-height:84px}
-  .sk-cue b{font-size:56px}
-  .sk-row span b{font-size:18px}
-  .sk-row span small{font-size:9px}
-  .sk-hands{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
-  .sk-hands .panel{padding:8px}
-  .sk-hands .panel p{font-size:12px}
-  .sk-hands .panel .cap{font-size:11px}
-  .sk-mute{font-size:58px}
-}
 
 /* Tjack-skolan */
 .sk-mode{justify-self:start}
 .sk-mode button{padding:9px 16px;font-size:14px}
-.tj-scene svg{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.sk-cue.tjk.hit b{background:linear-gradient(135deg,var(--leaf),var(--leaf-2));-webkit-background-clip:text;background-clip:text;color:transparent;animation:tjack .25s ease-out}
-.sk-cue.tjk.x b{color:#ff9a4a;animation:tjack .25s ease-out}
-.sk-cue.tjk.x span{color:#ff9a4a}
-.sk-cue.tjk.air b{color:var(--faint);font-size:40px}
-.tj-flash{box-shadow:inset 0 0 0 3px #ff9a4a,inset 0 0 60px rgba(255,154,74,.35)}
-.tj-row span.x{background:rgba(255,154,74,.14);color:#ffb37a}
-.tj-row span.air{opacity:.55}
-.tj-row span.on.x{background:linear-gradient(160deg,#ff9a4a,#ffb35c);color:#2a1205;animation:tjack .25s ease-out}
-.tj-row span.on.du{background:linear-gradient(160deg,var(--leaf),var(--leaf-2));color:var(--leaf-ink)}
-.tj-row span.on.air{background:var(--surface-3);color:var(--text);opacity:1}
-.tj-left{margin:0;font-size:13px;color:var(--muted);text-align:center}
 .tj-how{display:grid;gap:10px;margin-top:12px}
 .tj-how p{margin:0;font-size:14px;line-height:1.45}
 
@@ -527,7 +436,6 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .tjl.done small{color:var(--leaf)}
 .tjl.rec small{color:#ffb37a}
 .tjl[aria-pressed="true"]{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf);background:color-mix(in oklab,var(--leaf) 8%,var(--surface))}
-.pat-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sk-ctl>.inline-play{justify-self:start;min-width:220px}
 
 /* Stora skärmar: lite större och bredare, så att appen inte blir en smal remsa */
@@ -550,17 +458,9 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 }
 /* Dagens lektion och ny startsida */
 .home{display:grid;gap:22px;max-width:640px;margin:0 auto;width:100%}
-.home-day{display:grid;gap:8px;margin-top:12px}
 .home-h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,44px);line-height:1.08;margin:0}
 .ls-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
 .ls-lead{margin:0;font-size:17px;line-height:1.45;color:var(--muted)}
-.home-steps{list-style:none;margin:0;padding:18px;display:grid;gap:12px;background:var(--surface);border-radius:20px;border:1px solid var(--line)}
-.home-steps li{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--muted)}
-.home-steps li>span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:inset 0 0 0 2px var(--line)}
-.home-steps li.done>span{background:var(--leaf);color:var(--leaf-ink);box-shadow:none}
-.home-steps li.done>span svg{width:16px;height:16px}
-.home-steps li.cur{color:var(--text);font-weight:700}
-.home-steps li.cur>span{background:var(--brass);color:var(--brass-ink);box-shadow:none}
 .ls-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:60px;padding:0 24px;border-radius:30px;background:linear-gradient(135deg,var(--brass),var(--brass-2));color:var(--brass-ink);font-weight:800;font-size:18px;border:0}
 .ls-btn svg{width:18px;height:18px}
 .ls-btn.big{height:66px;font-size:19px;width:100%}
@@ -588,8 +488,6 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .ls-actions.col{flex-direction:column}
 .ls-links{display:flex;justify-content:space-between;margin-top:auto}
 .ls-tip{margin:0;padding:14px 16px;border-radius:16px;background:var(--surface);font-size:16px;line-height:1.4}
-.ls-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
-.ls-pair>span{font-size:24px;color:var(--muted)}
 .ls-done{align-items:center;text-align:center}
 .ls-stars{width:220px;fill:#ffd23f;margin-top:24px}
 .ls-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
@@ -608,7 +506,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .ls-easy{display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .ls-easy .ls-link{justify-self:start}
 /* logotypen: gitarren med "Nylon gitarr", ljus och mörk version */
-.brand h1.brand-logo{margin:0;line-height:0;font-size:0!important}
+.brand h1.brand-logo{margin:0;line-height:0;font-size:0}
 .brand-logo img{height:58px;width:auto;display:block}
 .brand-logo .logo-d{display:none}
 :root:is([data-skin="valnot"],[data-skin="sol"]) .brand-logo .logo-l{display:none}
@@ -630,7 +528,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 @media (max-width:760px){.ls-back{bottom:calc(150px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}}
 .gd-six{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gd-deg{display:grid;gap:4px;text-align:center}.gd-deg small{color:var(--muted);font-size:12px;font-weight:600}
-.gd-chip{display:grid;place-items:center;align-content:center;gap:4px;min-height:120px;border:1px dashed var(--line);border-radius:12px;font-family:var(--f-display);font-size:26px;font-weight:700}.gd-chip small{font-family:var(--f-body);font-size:11px;font-weight:500;color:var(--muted)}
+.gd-chip{display:grid;place-items:center;align-content:center;gap:4px;min-height:120px;border:1px dashed var(--line);border-radius:12px;font-family:var(--f-display);font-size:26px;font-weight:700}.gd-chip small{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--muted)}
 .gd-prog{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .gd-next{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gd-next>b{min-width:40px;font-family:var(--f-display);font-size:22px}
 .gd-beats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gd-beats div{display:grid;justify-items:center;padding:10px 0;border:2px solid var(--leaf);border-radius:10px;font-size:13px;font-weight:600}.gd-beats div b{font-family:var(--f-display);font-size:26px}.gd-beats div.on{background:var(--leaf);color:var(--leaf-ink)}
@@ -664,21 +562,11 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .song.can{border-color:color-mix(in oklab,var(--leaf) 40%,transparent)}
 /* Kväll: lugnare och mer exklusivt. Platta ytor, inga neonglöd, serif i rubrikerna */
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) body{background:var(--bg)}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h1,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h2,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h3,
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .home-h1,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-h1{font-weight:700;letter-spacing:-.01em}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .card{background:var(--surface);border-color:var(--line)}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .fab,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-btn,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-back,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .gh-launch{box-shadow:none}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play{border-radius:999px;font-weight:600}
+:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h1,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h2,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h3,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .home-h1,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-h1{font-weight:700;letter-spacing:-.01em}
+:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .fab,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-btn,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-back{box-shadow:none}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-btn:not(.ghost){background:var(--cv-btn);color:var(--cv-btn-text)}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .free-cover{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;background:var(--cv-bg);color:var(--cv-text);border-radius:14px;padding:24px 28px}
 .vinyl-deck{display:none}
-.home-day{display:block;margin-top:8px;border-radius:14px;overflow:hidden;background:var(--cv-bg)}
-.scene{position:relative;aspect-ratio:1/.8;overflow:hidden;background:#2a2014}
-.scene-inner{position:absolute;left:0;right:0;top:0;aspect-ratio:600/1166;transform:translateY(-23.5%)}
-.scene-inner img{display:block;width:100%;height:100%}
-.scene-motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.scene-vol{position:absolute;left:36.5%;top:61.2%;font-family:var(--f-body);font-size:clamp(7px,2vw,10px);font-weight:600;color:#f3e4c0;opacity:.85}
-.home-day{position:relative}
 :root.ls-rise .ls{animation:ls-rise .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes ls-rise{from{transform:translateY(100%)}to{transform:none}}
 .alt-seg{margin-bottom:12px}
@@ -726,23 +614,19 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .bx-fingers li.bx-now{background:var(--surface-2)}
 .bx-fingers .fd{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#111;margin-top:1px}
 .bx-fingers p{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
-.bx-verb{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--surface-3);color:var(--muted)}
+.bx-verb{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--surface-3);color:var(--muted)}
 .t-stay .bx-verb{background:color-mix(in oklab,var(--brass) 22%,var(--surface-3));color:var(--text)}
 .t-slide .bx-verb{background:color-mix(in oklab,var(--leaf) 22%,var(--surface-3));color:var(--text)}
 .bx-tips{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .bx-tips div{display:grid;gap:3px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.45}
-.bx-tips b{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--brass)}
+.bx-tips b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--brass)}
 .bx-compact{padding:14px}
 .bx-compact .bx-pair{font-size:20px}
 .knep{display:grid;gap:10px;margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.5}
 .knep b{color:var(--text)}
 /* Kort övergång in i dagens lektion (ersätter startvideon) */
-.scene-inner img{transition:transform .55s cubic-bezier(.5,0,.2,1),filter .55s}
-.scene.zoom .scene-inner img{transform:scale(1.35);transform-origin:78% 52%;filter:brightness(1.15)}
 .sleeve{position:relative;display:grid;gap:12px;padding:14px 20px 18px;background:var(--surface);border-top:1px solid color-mix(in oklab,var(--surface) 70%,#fff);box-shadow:0 -8px 16px rgba(0,0,0,.35)}
 .sleeve .home-h1{font-size:clamp(38px,10vw,48px);line-height:1}
-.sleeve .home-steps{padding:0;background:transparent;border:0;gap:6px}
-.sleeve .home-steps li{font-size:15px}
 .sleeve .ls-btn.big{margin-top:2px}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .vinyl-deck{display:block;position:absolute;z-index:-1;right:0;top:0;width:380px;height:auto;font-family:var(--f-body)}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .vd-spin{transform-origin:129px 129px;animation:vinyl-spin 20s linear infinite}
@@ -764,84 +648,10 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .skin small{font-size:12px;opacity:.75}
 
 
-/* Guitar Hero-läge */
-.gh{--bg:#0c0a1a;--surface:#15122a;--surface-2:#1e1a3a;--surface-3:#29234c;--line:#3a3366;--text:#f4f1ff;--muted:#aba4d4;--faint:#8a84b8;--f1:#5ab8ff;--f2:#2ee6b8;--f3:#ffd23f;--f4:#ff5ca8;color-scheme:dark;position:fixed;inset:0;z-index:58;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:radial-gradient(120% 70% at 50% 0%,#2a1650,#0b0818 70%);color:#f4f1ff;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
-.gh-top{display:flex;align-items:center;gap:12px;padding:10px max(14px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 6px max(14px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
-.gh-x{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);font-size:24px;line-height:1;color:#fff;flex:none}
-.gh-title{min-width:0;flex:1;display:grid}
-.gh-title b{font-family:var(--f-display);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gh-title span{font-size:12px;color:#aba4d4}
-.gh-score{display:flex;align-items:center;gap:8px}
-.gh-score b{font-size:22px;font-weight:700}
-.gh-mult{font-family:var(--f-display);font-weight:800;font-size:15px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12)}
-.gh-mult.m2{background:#4aa8ff;color:#06142a}.gh-mult.m3{background:#ffd23f;color:#2a1f00}.gh-mult.m4{background:linear-gradient(135deg,#ff5ca8,#c07bff);color:#fff;box-shadow:0 0 16px #ff5ca8}
-.gh-meter{height:6px;margin:0 max(14px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 0 max(14px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
-.gh-meter i{display:block;height:100%;background:linear-gradient(90deg,#ff4b5c,#ffd23f 50%,#2ee66b);transition:width .2s}
-.gh-view{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:13px;flex:none}
-.gh-panel .seg{background:rgba(255,255,255,.08)}
-.gh-panel .seg button{color:#aba4d4}
-.gh-panel .seg button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
-.gh-combo{position:absolute;right:max(14px,var(--safe-area-inset-right,env(safe-area-inset-right,0px)));top:42%;display:grid;justify-items:center;font-family:var(--f-display)}
-.gh-combo b{font-size:34px;line-height:1;background:linear-gradient(135deg,#ffd23f,#ff5ca8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.gh-combo span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#aba4d4}
-.gh-count{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:var(--f-display);font-weight:800;font-size:96px;line-height:1;color:#fff;text-shadow:0 0 30px #ff5ca8;animation:ghc .5s ease-out}
-@keyframes ghc{from{transform:scale(1.6);opacity:0}}
-.gh-bottom .btn{background:rgba(255,255,255,.12);color:#fff}
-.gh-bottom{display:flex;gap:10px;align-items:center;padding:8px max(14px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 12px max(14px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));min-height:20px}
-.gh-tap{flex:1;height:96px;border-radius:24px;font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:.08em;color:#140f2a;background:linear-gradient(135deg,#ffd23f,#ff9a3c 50%,#ff5ca8);box-shadow:0 10px 30px -10px #ff5ca8;touch-action:none;user-select:none;-webkit-user-select:none}
-.gh-tap:active{transform:scale(.97);filter:brightness(1.15)}
-.gh-mic{flex:1;display:grid;gap:6px;font-size:13px;color:#aba4d4}
+/* Mikrofonens nivåmätare */
 .gh-lvl{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
 .gh-lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ee66b,#ffd23f);transition:width .05s}
-.gh-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));max-height:calc(100% - 20px);overflow:auto;display:grid;gap:14px;padding:20px;border-radius:22px;background:rgba(16,12,34,.92);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px -20px #000}
-.gh-panel h2{font-size:26px}
-.gh-panel .muted{color:#aba4d4}
-.gh-panel .label{color:#aba4d4}
-.gh-panel .bpm{background:rgba(255,255,255,.08)}
-.gh-panel .stat{background:rgba(255,255,255,.07)}
-.gh-panel .stat span{color:#aba4d4}
-.gh-panel .btn{background:rgba(255,255,255,.1);color:#fff}
-.gh-panel .more>summary{color:#aba4d4}
-.gh-modes{display:grid;gap:8px}
-.gh-mode{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);display:grid;gap:2px;color:#fff}
-.gh-mode b{font-size:15px}.gh-mode span{font-size:12.5px;color:#aba4d4}
-.gh-mode[aria-pressed="true"]{border-color:#ff5ca8;background:rgba(255,92,168,.12)}
 .gh-err{font-size:13px;color:#ffb3a8;background:rgba(255,107,90,.12);padding:10px 12px;border-radius:12px}
-.gh-res{justify-items:center;text-align:center}
-.gh-stars{display:flex;gap:6px;font-size:40px;line-height:1}
-.gh-stars span{color:rgba(255,255,255,.15)}
-.gh-stars span.on{color:#ffd23f;text-shadow:0 0 18px rgba(255,210,63,.7)}
-.gh-big{font-size:44px;font-weight:700;line-height:1}
-.gh-rec{font-family:var(--f-display);font-weight:800;color:#ffd23f}
-.gh-res .stats{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
-.gh-launch{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#7b3cff,#ff5ca8 60%,#ff9a3c);box-shadow:0 8px 24px -10px #ff5ca8}
-.gh-launch svg{width:18px;height:18px}
-.now .gh-launch{margin-top:10px;margin-right:6px}
-.toasts.gh-toasts{top:calc(64px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));bottom:auto}
-@media (min-width:761px){.gh-tap{height:80px}}
-.gh-stage{position:relative;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.gh-canvas{position:relative;min-height:0;overflow:hidden}
-.gh-canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.gh-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px max(14px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 4px max(14px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));max-width:720px;width:100%;margin:0 auto}
-.gh-bar.name{grid-template-columns:1fr auto}
-.gh-now{display:grid;justify-items:start;gap:4px}
-.gh-now small{font-size:12px;color:#aba4d4}
-.gh-tag{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ff9a5c}
-.gh-pill{font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1.05;padding:2px 18px;border-radius:999px;background:#fff;color:#140f2a}
-.gh-bar.name .gh-pill{font-size:64px;padding:2px 28px}
-.gh-bar.compact .gh-pill{font-size:44px;padding:2px 22px}
-.gh-bar.compact .gh-next b{font-size:30px}
-.gh-dg{width:100%;max-width:200px;justify-self:center}
-.gh-dg .dg{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);padding:6px 8px 4px}
-.gh-dg .dg .hd,.gh-dg .dg .ft{display:none}
-.gh-dg.small{max-width:84px}
-.gh-dg.small .dg{padding:3px 4px 2px;background:transparent;border:0}
-.gh-next{display:grid;justify-items:center;gap:2px;padding:8px 10px;border-radius:14px;background:rgba(10,8,22,.65);border:1px solid rgba(255,255,255,.12);opacity:.85}
-.gh-next span{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#aba4d4}
-.gh-next b{font-family:var(--f-display);font-size:24px;line-height:1.1}
-.gh-bar.name .gh-next b{font-size:40px}
-.gh-next small{font-size:11px;color:#aba4d4}
-@media (max-width:420px){.gh-pill{font-size:32px;padding:2px 14px}.gh-dg{max-width:170px}.gh-bar{gap:8px}}
 
 
 /* Kolla grepp */
@@ -859,7 +669,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .cc-strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .cc-s{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:10px;background:var(--surface-3)}
 .cc-s b{font-family:var(--f-mono);font-size:13px}
-.cc-s i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
+.cc-s i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
 .cc-s.ok{background:color-mix(in oklab,var(--leaf) 22%,var(--surface-3))}.cc-s.ok i{color:var(--leaf)}
 .cc-s.weak{background:color-mix(in oklab,var(--brass) 22%,var(--surface-3))}.cc-s.weak i{color:var(--brass)}
 .cc-s.extra{background:color-mix(in oklab,var(--ember) 25%,var(--surface-3))}.cc-s.extra i{color:var(--ember)}
@@ -923,7 +733,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
 .medal{width:96px;height:96px;border-radius:50%;background:conic-gradient(from 200deg,var(--brass),var(--brass-2),var(--brass));display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--brass-ink);box-shadow:0 10px 30px -12px var(--brass)}
 .medal b{font-family:var(--f-display);font-size:38px;line-height:1}
-.medal small{font-size:10px;font-weight:800;letter-spacing:.1em}
+.medal small{font-size:12px;font-weight:800;letter-spacing:.1em}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .stat{padding:12px;border-radius:12px;background:var(--surface-2)}
 .stat b{display:block;font-family:var(--f-display);font-size:26px;line-height:1.1}
@@ -946,7 +756,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .badge-c .ring{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:20px;border:2px dashed var(--line);color:var(--faint)}
 .badge-c.got .ring{border:0;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));color:var(--leaf-ink)}
 .badge-c b{font-size:13px}
-.badge-c span{font-size:11px;color:var(--muted);line-height:1.35}
+.badge-c span{font-size:12px;color:var(--muted);line-height:1.35}
 .badge-c:not(.got){opacity:.6}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:60;display:grid;gap:8px;width:min(380px,calc(100% - 32px))}
 .toast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surface-3);border:1px solid var(--line);box-shadow:0 14px 40px -12px rgba(0,0,0,.7);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
@@ -993,7 +803,6 @@ html.jam-stage .bottomnav{transform:translateY(24px)}
 html.jam-stage .jam-wrap .card.jam{background:transparent;border-color:transparent;box-shadow:none}
 html.jam-stage .jam-wrap .section-head{display:none}
 html.jam-stage .jam-ring{box-shadow:none}
-html.jam-stage .play.stop{background:var(--text);color:var(--bg)}
 .jam-dock{justify-self:center;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 12px 2px var(--a),inset 0 0 12px 2px color-mix(in oklab,var(--b) 70%,transparent)}
 .jam-wrap .jam-top .jam-dock{transition:none}
 .jam-dock>svg{width:58%;height:auto;filter:drop-shadow(0 0 5px var(--a))}
@@ -1066,7 +875,7 @@ html.jam-stage .jam-mode{display:none}
 .bs-grp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .bs-nc{display:grid;gap:3px;justify-items:center;min-width:0}
 .bs-nc .bs-step{width:100%}
-.bs-nc span{font-size:11px;color:var(--muted)}
+.bs-nc span{font-size:12px;color:var(--muted)}
 .bs-nc span.bs-b{font-weight:800;color:var(--text);font-size:12.5px}
 .bs-live summary{list-style:none;cursor:pointer}
 .bs-live summary::after{content:"›";margin-left:auto;transition:transform .2s}
@@ -1077,14 +886,13 @@ html.jam-stage .jam-mode{display:none}
 .bs-transport{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bs-top{display:grid;gap:10px}
 .bs-tempo{flex:1;min-width:200px}
-.bs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bs-swing{flex:1;min-width:180px}
 .bs-presets{display:flex;gap:6px;flex-wrap:wrap}
 .bs-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .bs-pad{position:relative;overflow:hidden;aspect-ratio:1;min-width:0;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;padding:8px;text-align:left;
   background:color-mix(in oklab,var(--pc) 16%,var(--surface));border:1.5px solid color-mix(in oklab,var(--pc) 45%,transparent);color:var(--text);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .06s ease}
 .bs-pad b{font-size:12.5px;line-height:1.15;font-weight:700;max-width:100%;overflow-wrap:anywhere;hyphens:manual}
-.bs-pad small{font-size:11.5px;color:var(--muted)}
+.bs-pad small{font-size:12px;color:var(--muted)}
 .bs-pad:active{transform:scale(.96)}
 .bs-pad.bs-sel{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in oklab,var(--pc) 40%,transparent)}
 .bs-pad.bs-hit{background:color-mix(in oklab,var(--pc) 34%,var(--surface))}
@@ -1094,9 +902,6 @@ html.jam-stage .jam-mode{display:none}
 .bs-tone b{font-size:22px;font-family:var(--f-display)}
 .bs-pad.bs-inch{border-color:var(--pc);border-width:2.5px;background:color-mix(in oklab,var(--pc) 30%,var(--surface))}
 .bs-pad.bs-inch::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--pc)}
-.bs-edit{display:grid;gap:12px}
-.bs-tabs{display:flex;gap:6px}
-.bs-steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .bs-step{min-width:0;padding:0;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-weight:800;font-size:14px;touch-action:manipulation}
 .bs-step.bs-beat{border-color:color-mix(in oklab,var(--text) 35%,transparent)}
 .bs-step.bs-on{background:var(--pc);border-color:var(--pc);color:#111}
@@ -1180,7 +985,7 @@ html.jam-stage .jam-mode{display:none}
 @media (max-width:760px){
   .tabs{display:none}
   .bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in oklab,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(4px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
-  .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:52px;border-radius:12px;font-size:11px;font-weight:700;color:var(--muted)}
+  .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:52px;border-radius:12px;font-size:12px;font-weight:700;color:var(--muted)}
   .bottomnav svg{width:22px;height:22px}
   .bottomnav button[aria-current="page"]{color:var(--brass);background:color-mix(in oklab,var(--brass) 12%,transparent)}
   main{padding-bottom:110px}
@@ -1192,7 +997,6 @@ html.jam-stage .jam-mode{display:none}
   .seg{max-width:100%}
   .seg button{padding:10px 12px}
   .chip{padding:9px 13px}
-  .card{padding:14px}
   .tapbtn{height:130px}
 }
 
@@ -1203,13 +1007,10 @@ html.jam-stage .jam-mode{display:none}
   .song.sel{border-color:var(--brass);background:color-mix(in oklab,var(--brass) 8%,var(--surface))}
   .add{display:flex;align-items:center;justify-content:center;min-height:64px}
   .now{grid-template-columns:1fr}
-  .chordnow{justify-content:flex-start}
-  .chordnow .big{text-align:left}
 }
 @media (max-width:560px){
   .sk{grid-template-columns:repeat(4,minmax(0,1fr))}
   .brand small{display:none}
-  .chordnow .big{font-size:52px}
   .quiz{grid-template-columns:1fr;justify-items:center}
   .quiz>*{width:100%}
   .hero{grid-template-columns:1fr;justify-items:start}
@@ -1248,7 +1049,7 @@ html.jam-stage .jam-mode{display:none}
 /* Vyväljare och taktmarkör i handrutan */
 .viewbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .vb-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.vb-lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.vb-lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
 .vb-chip{padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:transparent}
 .vb-chip.on{color:var(--text);background:color-mix(in oklab,var(--leaf) 16%,var(--surface));border-color:color-mix(in oklab,var(--leaf) 45%,transparent)}
 .hp-meter{position:absolute;right:14px;top:12%;bottom:14%;width:14px;border-radius:8px;background:color-mix(in oklab,var(--text) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--text) 10%,transparent);overflow:hidden}
@@ -1276,7 +1077,8 @@ html.jam-stage .jam-mode{display:none}
 /* Kompet ännu ljusare */
 .beatcard{background:color-mix(in oklab,var(--surface) 70%,transparent);border-color:color-mix(in oklab,var(--line) 60%,transparent)}
 .beatcard .beat,.beatcard .beat.hit{background:color-mix(in oklab,var(--text) 2.5%,var(--surface));border-color:transparent}
-.beatcard .beat .n,.beatcard .beat .t{color:color-mix(in oklab,var(--text) 38%,transparent)}
+.beatcard .beat .n{color:color-mix(in oklab,var(--text) 38%,transparent)}
+.beatcard .beat .t{color:var(--muted)}
 .beatcard .beat .a{color:color-mix(in oklab,var(--text) 45%,transparent)}
 .beatcard .beat.cur{background:color-mix(in oklab,var(--brass) 12%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--brass) 35%,transparent)}
 .beatcard .beat.cur *{color:color-mix(in oklab,var(--text) 80%,transparent)!important}
@@ -1288,6 +1090,8 @@ html.jam-stage .jam-mode{display:none}
 .h3-gauge .hp-fill{transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,color-mix(in oklab,var(--leaf) 55%,transparent),var(--leaf))}
 .h3-gauge .hp-fill.hot{background:linear-gradient(90deg,var(--leaf),#5be08a)}
 .h3-arrow.sm{width:22px;height:12px}
+.h3-cap.only-pulse{display:block;padding:8px 16px 12px}
+.h3-cap.only-pulse .h3-gauge{padding-top:0}
 /* Pilen sveper åt det håll du slår */
 @keyframes swDown{0%{transform:translateY(-7px);opacity:.35}55%{transform:translateY(5px);opacity:1}100%{transform:translateY(3px)}}
 @keyframes swUp{0%{transform:translateY(7px);opacity:.35}55%{transform:translateY(-5px);opacity:1}100%{transform:translateY(-3px)}}
@@ -1334,7 +1138,7 @@ details.tp-grid>.mixer{margin-top:14px}
   .toasts{bottom:calc(140px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
   .beats{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
   .beat{padding:6px 0 5px;border-radius:9px}
-  .beat .t{font-size:8.5px;letter-spacing:.02em}
+  .beat .t{letter-spacing:.02em}
   .beat .a svg{width:16px;height:16px}
   .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .seg button{flex:none}
@@ -1347,7 +1151,7 @@ details.tp-grid>.mixer{margin-top:14px}
   .diagrams{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
   .dg{padding:8px 8px 6px}
   .dg .nm{font-size:17px}
-  .dg .ft{font-size:10px}
+  .dg .ft{font-size:12px}
 }
 @media (max-width:480px){.brand h1{display:none}.top-in{flex-wrap:nowrap}.quick{gap:5px}}
 @media (prefers-reduced-motion:reduce){
@@ -1395,51 +1199,25 @@ details.tp-grid>.mixer{margin-top:14px}
 /* Handen: mörk varm ram i stället för kolsvart */
 .hand3d .h3-stage{background:#1d1410;border-radius:16px 16px 0 0}
 
-/* Greppen i låten i tomrummet under kompet (bara när handen står bredvid) */
-.pr-chords{display:none}
-@container (min-width:900px){
-  .practice.split .pr-chords{display:grid;gap:10px;padding:14px 16px}
-  .practice.split ~ .song-chords{display:none}
-}
-.pr-chords-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.pr-chords-head .muted{font-size:12px}
-.pr-chords-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.pr-chords .dg{padding:8px 6px 6px}
-.pr-chords .dg .nm{font-size:18px}
-.pr-chords .dg .ft{display:none}
-.pr-chords .dg.sel,.pr-chords .dg[aria-pressed="true"]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
 
 /* Idag: pepp först, lektionen som väg mot dagens låt */
 .home2{max-width:1120px;gap:24px}
 .h2-greet{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-top:8px}
 .h2-greet .home-h1{font-size:clamp(30px,4.4vw,46px);margin-top:4px}
-.h2-stats{display:flex;gap:10px;flex-wrap:wrap}
 .h2-line{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;color:var(--muted);font-size:15px}
 .h2-line span{display:inline-flex;align-items:center;gap:4px}.h2-line svg{width:15px;height:15px}.h2-line .hot{color:var(--ember);font-weight:700}
 .h2-line span+span::before{content:"·";margin-right:10px;color:var(--faint)}
 @media (max-width:760px){.h2-line{gap:2px 16px}.h2-line span+span::before{content:none}}
 .h2-steps.one li:not(.h2-now){display:none}
-.h2-mission .h2-steps.one{grid-template-columns:minmax(0,1fr)!important}
-.h2-mission .h2-more{justify-self:stretch!important}
+.h2-mission .h2-steps.one{grid-template-columns:minmax(0,1fr)}
+.h2-mission .h2-more{justify-self:stretch}
 
 @media (max-width:760px){.song-tools{gap:6px}.song-tools .rec-btn,.song-tools .focus-btn{padding:0 10px;gap:6px}}
 .h2-more{justify-self:stretch;text-align:left;border:0;background:none;padding:2px 8px 0 46px;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){.desk-only-i{display:none!important}header.top .lvl .mini,header.top .lvl .flame{display:none}}
-.h2-stat{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:8px;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
-.h2-stat svg{width:20px;height:20px;color:var(--faint)}
-.h2-stat b{font-family:var(--f-display);font-size:24px;font-weight:800;line-height:1}
-.h2-stat span{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted)}
-.h2-stat.hot svg,.h2-stat.hot b{color:var(--ember)}
-.h2-stat.lvl{grid-template-columns:auto;min-width:130px}
-.h2-stat.lvl span{grid-column:auto}
-.h2-stat.lvl i{display:block;height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:6px}
-.h2-stat.lvl em{display:block;height:100%;background:var(--ember);border-radius:3px}
-.h2-hero{display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(60,30,10,.45)}
-.h2-hero .scene{aspect-ratio:1/.58}
-.h2-mission{display:grid;gap:14px;align-content:start;padding:22px 22px 20px}
 .h2-kick{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ember)}
 .h2-mission h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:-6px 0 0}
-.h2-mission h2 em{font-style:normal;color:var(--ember)}
+.h2-mission h2 em{font-style:normal;color:inherit}
 .h2-sub{margin:0;color:var(--muted);font-size:16px}
 .h2-prog{display:flex;gap:5px}
 .h2-prog i{flex:1;height:8px;border-radius:4px;background:var(--surface-3)}
@@ -1455,10 +1233,9 @@ details.tp-grid>.mixer{margin-top:14px}
 .h2-steps .done .n{background:var(--leaf);color:var(--leaf-ink);box-shadow:none}
 .h2-steps .cur{color:var(--text);font-weight:700;background:color-mix(in oklab,var(--ember) 9%,transparent)}
 .h2-steps .cur .n{background:var(--ember);color:var(--ember-ink);box-shadow:none}
-.h2-steps .star{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ember);padding:3px 8px;border-radius:999px;background:color-mix(in oklab,var(--ember) 12%,transparent)}
-.h2-go{background:var(--ember)!important;color:var(--ember-ink)!important;box-shadow:0 12px 26px -12px color-mix(in oklab,var(--ember) 80%,transparent)!important}
+.h2-steps .star{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ember);padding:3px 8px;border-radius:999px;background:color-mix(in oklab,var(--ember) 12%,transparent)}
+.h2-go{background:var(--ember)!important;color:var(--ember-ink)!important;border-radius:14px;box-shadow:none}
 .h2-go:hover{filter:brightness(1.06)}
-.h2-skip{justify-self:center;padding:2px 6px}
 .h2-jam{display:grid;gap:12px}
 .h2-jam-head{display:flex;align-items:baseline;justify-content:space-between}
 .h2-jam-head h3{font-size:22px;margin:0}
@@ -1472,29 +1249,12 @@ details.tp-grid>.mixer{margin-top:14px}
 .h2-song b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2-song i{font-style:normal;font-size:13px;color:var(--muted)}
 .h2-song .ch{font-size:12px;font-weight:700;color:var(--ember);margin-top:2px}
-@media (min-width:900px){
-  .h2-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
-  .h2-hero .scene{aspect-ratio:auto;height:100%;min-height:440px}
-  .h2-mission{padding:30px 32px 26px}
-}
 @media (max-width:760px){
   .h2-greet{gap:12px}
-  .h2-stats{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .h2-stat{padding:8px 10px}
-  .h2-stat.lvl{min-width:0}
-  .h2-stat b{font-size:20px}
-  .h2-mission{padding:18px 16px 16px;gap:12px}
   .h2-jam-grid{grid-template-columns:minmax(0,1fr)}
 }
-
-.h2-stat{display:flex;flex-direction:column;gap:3px;justify-content:center}
-.h2-stat b{display:flex;align-items:center;gap:6px}
-.h2-stat b svg{width:18px;height:18px;flex:none}
-.h2-stat b small{font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--muted)}
-.h2-stat span{white-space:nowrap}
 @media (max-width:760px){
   .h2-greet .home-h1{font-size:30px}
-  .h2-hero .scene{aspect-ratio:1/.38}
   .h2-steps button{padding:5px 8px;font-size:14px}
   .h2-mission h2{font-size:26px}
 }
@@ -1509,16 +1269,12 @@ details.tp-grid>.mixer{margin-top:14px}
    Former: kort 20px, kontroller 14px, piller 999px. Avstånd 8/12/18/24.
    ===================================================================== */
 :root{--ds-r:20px;--ds-r-ctl:14px;--ds-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 28px -20px rgba(60,30,10,.45)}
-.card{border-radius:var(--ds-r);box-shadow:var(--ds-shadow)}
 .ds-page{display:grid;gap:24px}
 .ds-eyebrow{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 h2.page{font-family:var(--f-display);font-size:clamp(28px,3.4vw,38px);font-weight:800;line-height:1.08;letter-spacing:-.01em}
 h2.page + .lead,.page + .lead{margin-top:6px}
 .lead{font-size:16px;line-height:1.45}
 /* Huvudknapp */
-.play,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play{background:var(--ember);color:var(--ember-ink);font-weight:700;box-shadow:0 10px 24px -14px var(--ember)}
-.play:hover{filter:brightness(1.06)}
-.play.stop,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play.stop{background:var(--text);color:var(--bg);box-shadow:none}
 .fab{background:var(--text);color:var(--bg)}
 .btn{border-radius:var(--ds-r-ctl)}
 .btn.primary,.ls-btn{background:var(--ember);color:var(--ember-ink)}
@@ -1528,7 +1284,6 @@ h2.page + .lead,.page + .lead{margin-top:6px}
 .seg button{border-radius:10px;padding:8px 14px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px var(--line)}
 .chip.on{color:var(--bg);background:var(--text);border-color:var(--text)}
-.mbar .play:not(.stop){background:var(--ember);color:var(--ember-ink)}
 /* Spelkort och val-kort */
 .game{border-radius:var(--ds-r);padding:18px;transition:border-color .12s,transform .12s}
 .game:hover{transform:translateY(-1px);border-color:color-mix(in oklab,var(--ember) 40%,transparent)}
@@ -1549,11 +1304,11 @@ h2.page + .lead,.page + .lead{margin-top:6px}
 .bib-c .bib-go{width:20px;height:20px;color:var(--faint);flex:none}
 .bib-c:hover .bib-go{color:var(--c)}
 /* Följder och riff: rimligt stora diagram */
-.gd-six{grid-template-columns:repeat(auto-fill,minmax(120px,170px))!important;justify-content:start}
+.gd-six{grid-template-columns:repeat(auto-fill,minmax(120px,170px));justify-content:start}
 .gd-prog .diagrams{grid-template-columns:repeat(auto-fill,minmax(110px,150px))!important;justify-content:start}
 @media (max-width:760px){
   .bib{grid-template-columns:minmax(0,1fr)}
-  .gd-six{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .gd-six{grid-template-columns:repeat(3,minmax(0,1fr))}
   .gd-prog .diagrams{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   h2.page{font-size:28px}
 }
@@ -1564,7 +1319,9 @@ h2.page + .lead,.page + .lead{margin-top:6px}
    Rutor finns bara där de bär något: bollrutan, handvideon, Idag-kortet,
    dialoger och knappar.
    ===================================================================== */
+/* .card: en sektion med luft och en tunn linje överst. Det här är kortets enda grunddefinition. */
 .card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:24px 0 0;border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+@media (max-width:760px){.card{padding:20px 0 0}}
 .card.hand3d{border-top:0;padding:0;border-radius:18px;overflow:hidden;background:var(--surface)}
 .modal .card,.ls .card{border-top:0;padding-top:0}
 details.card.more{padding:18px 0 0}
@@ -1573,7 +1330,6 @@ details.card.more{padding:18px 0 0}
 .dg:hover{border:0;background:color-mix(in oklab,var(--text) 4%,transparent)}
 .dg.sel{border:0;background:color-mix(in oklab,var(--ember) 9%,transparent)}
 .dg.sel .nm{color:var(--ember)}
-.pr-chords .dg.sel{box-shadow:none}
 /* Slagen: bara pilarna, tonad ruta endast på slaget som spelas */
 .beat,.beat.hit,.beatcard .beat,.beatcard .beat.hit{background:transparent;border-color:transparent}
 .beat.cur,.beatcard .beat.cur{background:color-mix(in oklab,var(--ember) 13%,transparent);box-shadow:none}
@@ -1592,11 +1348,9 @@ details.card.more{padding:18px 0 0}
 .pa{border:0}
 .song.sel{border-color:transparent}
 .song.can{border-color:transparent}
-.h2-hero{border:0}
 
-.card,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .card,.beatcard,.practice .beatcard{background:transparent;border-color:transparent;border-top-color:color-mix(in oklab,var(--line) 65%,transparent);box-shadow:none}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .card.hand3d{background:var(--surface);border-color:transparent}
-.practice .beatcard,.practice .pr-chords{padding-left:0;padding-right:0}
+.beatcard,.practice .beatcard{background:transparent;border-color:transparent;border-top-color:color-mix(in oklab,var(--line) 65%,transparent);box-shadow:none}
+.practice .beatcard{padding-left:0;padding-right:0}
 .seg{justify-self:start;width:max-content;max-width:100%}
 .seg.sk-grip{flex-wrap:wrap;overflow-x:visible}
 .seg.ng-days{flex-wrap:wrap;overflow-x:visible}.seg.ng-days button{flex:none;min-width:44px}
@@ -1605,14 +1359,11 @@ details.card.more{padding:18px 0 0}
 .bx-steps li,.bx-steps li.on{background:transparent;border-color:transparent}
 .bx-steps li.on{background:color-mix(in oklab,var(--leaf) 9%,transparent)}
 .bx-tips div{background:transparent;padding:0}
-@media (max-width:760px){.card{padding:20px 0 0}}
 
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
 
 /* Idag utan bild: målet och låtarna sida vid sida på bred skärm */
 .h2-main{display:grid;gap:24px;align-items:start}
-.h2-hero{grid-template-columns:minmax(0,1fr)!important}
-.h2-mission{padding:26px 28px 24px}
 @media (min-width:1000px){
   .h2-main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
   .h2-jam-grid{grid-template-columns:minmax(0,1fr)}
@@ -1636,7 +1387,7 @@ details.card.more{padding:18px 0 0}
 .rs-n.on circle{fill:var(--ember);stroke:var(--ember);r:12}.rs-n.on text{fill:#fff}
 .rs-next{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center;text-align:center}.rs-next div{display:grid;gap:2px}
 .rs-neck{width:100%;max-width:340px}.rs-nut{fill:var(--text)}.rs-fret{stroke:var(--muted);stroke-width:2;opacity:.5}.rs-str{stroke:var(--text);opacity:.6}.rs-dot{fill:var(--muted);opacity:.25}
-.rs-target{fill:var(--ember)}.rs-target.open{fill:none;stroke:var(--ember);stroke-width:3}.rs-tt{font:700 11px system-ui;text-anchor:middle;fill:#fff}
+.rs-target{fill:var(--ember)}.rs-target.open{fill:none;stroke:var(--ember);stroke-width:3}.rs-tt{font:700 12px system-ui;text-anchor:middle;fill:#fff}
 .rs-msg{margin:0;text-align:center;font-weight:600}
 .rs-score{display:grid;gap:2px;justify-items:center;padding:12px;border-radius:14px;background:var(--surface-2)}.rs-score b{font-size:30px}.rs-score.ok b{color:var(--leaf)}.rs-score small{color:var(--muted)}
 .rs-tempo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rs-tempo b{min-width:74px;text-align:center}
@@ -1743,7 +1494,6 @@ details.card.more{padding:18px 0 0}
 .focusbar .play{height:44px;padding:0 18px 0 14px}
 .focusbar .bpm .val{min-width:48px}
 .app.focus .practice{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}
-.app.focus .pr-chords{display:none!important}
 .app.focus .card{border-top:0;padding-top:0}
 /* stående telefon: allt under varandra */
 @media (orientation:portrait){
@@ -1765,11 +1515,9 @@ details.card.more{padding:18px 0 0}
   .app.focus .pa{height:calc(100vh - 160px);min-height:200px}
   .app.focus .pa-card .dg svg{max-width:84px}
   .app.focus .pa-card .pill{font-size:20px;padding:2px 14px}
-  .app.focus .pa-hint{display:none}
   .app.focus .h3-cap{display:none}
   .app.focus .hand3d .h3-stage{max-height:calc(100vh - 70px);aspect-ratio:auto;height:calc(100vh - 70px)}
   .app.focus .beat{padding:4px 0 3px}
-  .app.focus .beat .t{font-size:8px}
 }
 @media (orientation:landscape) and (min-height:561px){
   .app.focus .pa{height:min(420px,calc(100vh - 230px))}
@@ -1806,23 +1554,20 @@ details.card.more{padding:18px 0 0}
 /* Rubriker i Plus Jakarta Sans, samma som brödtexten men kraftigare */
 h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-serif)!important;font-weight:800!important;letter-spacing:-.02em}
 /* Små rubriker i vanlig skrift, inte VERSALER */
-.label,.beat .t,.dg .badge,.tip .mark,.tstr .kind,.pa-part,.sk-lab,.ls-kicker,.ls-next small,.rc-chord small,.bx-verb,.bx-tips b,.gh-combo span,.gh-tag,.gh-next span,.bs-tip-k,.vb-lab,.h2-kick,.h2-steps .star,.ds-eyebrow,.h2-week-k{text-transform:none!important;letter-spacing:0!important;font-weight:700}
-/* Ingen text i gradient */
-.chordnow .big,.anim-word b.du{background:none;color:var(--brass)}
-.anim-word b.tj,.sk-cue.tj b,.sk-cue.tjk.hit b{background:none;color:var(--leaf)}
-.gh-combo b{background:none;color:var(--ember)}
+.label,.beat .t,.dg .badge,.tip .mark,.tstr .kind,.pa-part,.sk-lab,.ls-kicker,.ls-next small,.rc-chord small,.bx-verb,.bx-tips b,.bs-tip-k,.vb-lab,.h2-kick,.h2-steps .star,.ds-eyebrow,.h2-week-k{text-transform:none!important;letter-spacing:0!important;font-weight:700}
 /* Fyllda markeringar: en färg, ingen gradient */
-.beat.cur,.bar.cur,.pa-dots i.on,.count-row span.on.du,.sk-row span.on.du,.plan-dots i.cur,.xpbar i{background:var(--brass)}
-.count-row span.on.tj,.sk-row span.on.tj,.tj-row span.on.du,.plan-dots i.done,.xpbar.goal i,.h3-gauge .hp-fill,.h3-gauge .hp-fill.hot{background:var(--leaf)}
-.tj-row span.on.x,.beat.tj.cur{background:#ff9a4a}
+.beat.cur,.bar.cur,.pa-dots i.on,.plan-dots i.cur,.xpbar i{background:var(--brass)}
+.plan-dots i.done,.xpbar.goal i,.h3-gauge .hp-fill,.h3-gauge .hp-fill.hot{background:var(--leaf)}
+.beat.tj.cur{background:#ff9a4a}
 /* Inga glödande fläckar, glödskuggor eller pulser som aldrig slutar */
 :root[data-skin][data-skin][data-skin] body{background:var(--bg)}
-.play,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play,.h2-go{box-shadow:none!important}
 .plan-dots i.cur,.step.cur .node,.bx-pulse{animation:none}
 
 /* ---------- Idag ---------- */
 .h2-greet .ls-kicker{color:var(--muted);font-size:14px;font-weight:600}
-.h2-hero{display:grid;gap:22px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+/* Idag: .h2-hero och .h2-mission definieras bara här (bred skärm: se @media min-width:1000px nedan) */
+.h2-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.h2-mission{display:grid;gap:14px;align-content:start;padding:0}
 .h2-hand{position:relative;margin:0;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:720/456}
 .h2-hand video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#000;opacity:0}
 .h2-hand video.on{opacity:1}
@@ -1830,16 +1575,13 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .h2-hand figcaption b{font-family:var(--f-serif);font-weight:800;font-size:22px;line-height:1.1}
 .h2-hand figcaption span{font-size:13px;color:rgba(255,255,255,.7)}
 .h2-hand figcaption b span{font-family:var(--f-body);font-weight:400;font-size:.8em;color:rgba(255,255,255,.6);margin:0 2px}
-.brand h1{font-family:"Corinthia","Snell Roundhand",cursive!important;font-weight:700!important;font-size:35px!important;line-height:1.05;letter-spacing:0;white-space:nowrap;color:var(--text);margin:0}
+.brand h1{font-size:35px;line-height:1.05;letter-spacing:0;white-space:nowrap;color:var(--text);margin:0}
 .brand>div{display:grid;gap:2px}
 .brand>:first-child{flex:none}
-@media (max-width:480px){.brand h1{display:block!important;font-size:30px!important}.brand{flex:0 1 auto;gap:6px}}
-@media (max-width:380px){.brand h1{font-size:27px!important}}
-.h2-mission{padding:0!important;gap:14px}
-.h2-mission h2 em{color:inherit}
+@media (max-width:480px){.brand h1{display:block;font-size:30px}.brand{flex:0 1 auto;gap:6px}}
+@media (max-width:380px){.brand h1{font-size:27px}}
 .h2-steps .cur{background:transparent}
 .h2-steps .star{background:none;padding:0}
-.h2-go{border-radius:14px!important}
 .h2-extra{gap:0}
 .h2-week{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
 .h2-week:last-child{border-bottom:1px solid var(--line)}
@@ -1847,7 +1589,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .h2-week-bar{height:4px;background:var(--surface-3)}
 @media (min-width:1000px){
   .h2-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px}
-  .h2-hero{grid-column:1/-1;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:40px;align-items:center}
+  .h2-hero{grid-column:1/-1;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
   .h2-jam{grid-column:1;grid-row:2}
   .h2-extra{grid-column:2;grid-row:2;align-self:start;margin-top:44px}
 }
@@ -1864,11 +1606,8 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .ls-band{width:176px;justify-self:center;margin:2px auto 4px}
 .band-div{height:18px;margin:8px 0;background:var(--band) repeat-x left center/49.5px 18px;border-radius:2px;opacity:.95}
 
-/* Loggan: bandet hänger genom sidhuvudet, från överkanten */
 /* Loggan: en kort bit av bandet bredvid namnet. Fast höjd, så att sidhuvudet inte växer */
-.brand>svg.brand-band{flex:none;width:16px;height:44px;margin:0 6px 0 4px;border-radius:3px}
-@media (max-width:760px){.brand>svg.brand-band{width:14px;height:38px;margin:0 4px 0 2px}.top-in{padding-block:6px}}
-@media (min-width:1400px){.brand>svg.brand-band{width:18px;height:48px}}
+@media (max-width:760px){.top-in{padding-block:6px}}
 </style>
 <style id="bd-system">
 /* ===== better-design: systemlager. Värdena står i DESIGN.md, ändra dem där och här samtidigt. ===== */
@@ -1887,7 +1626,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .tp-grid.more>summary{font-size:16px;font-weight:700;color:var(--text);padding:16px 4px;border-bottom:1px solid var(--line)}
 .tp-grid.more>summary::after{font-size:22px;font-weight:500;color:var(--ember)}
 /* ...och ingen dubbel linje ovanför: kortets kant försvinner när rubrikraden redan har en */
-@media (max-width:760px){:root[data-skin] .card.transport{border-top-color:transparent;padding-top:0}}
+@media (max-width:760px){.card.transport{border-top-color:transparent;padding-top:0}}
 /* Aldrig transition: all */
 .chal .pair span{transition:color .1s var(--m-ease-color),background-color .1s var(--m-ease-color),transform .1s var(--m-ease-out)}
 /* Idag: stegknappen rymmer sin siffra */
@@ -2229,8 +1968,6 @@ const CHORD_DB = {
     standard: { frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], barre: { fret: 3, from: 1, to: 5, finger: 1 } },
     easy: { frets: [-1, -1, 5, 5, 4, 3], fingers: [0, 0, 3, 4, 2, 1], note: 'Utan barré' } },
 };
-// Grundton för elbasen (E1–D#2)
-const ROOT_SEMI = { E: 0, F: 1, G: 3, A: 5, B: 7, C: 8, D: 10 };
 // Rockgrepp: ring- och lillfinger ligger som ankare på band 3 (2:a och 1:a strängen)
 Object.assign(CHORD_DB, {
   Em7: { name: 'Em7', fullName: 'Em7 (Wonderwall-grepp)', description: 'Em med ring- och lillfingret på band 3. De två fingrarna är ankaret i alla rockgreppen.',
@@ -3882,9 +3619,6 @@ const I = {
   mute: html`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>`,
   spark: html`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>`,
 };
-// Loggan: en bit av pappas gitarrband, guldmynt och ljusblå rutor på mörkbrunt tyg
-const Rosette = html`<svg className="brand-band" viewBox="0 0 40 260" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(20 130.0)"><clipPath id="ng-band"><rect x="-20.0" y="-130.0" width="40" height="260" rx="0"/></clipPath><rect x="-20.0" y="-130.0" width="40" height="260" rx="0" fill="#3b2418"/><g clipPath="url(#ng-band)"><circle cx="0" cy="-243.0" r="14.399999999999999" fill="#d9c48c"/><circle cx="0" cy="-243.0" r="11.81" fill="none" stroke="#c9a96a" strokeWidth="0.86" opacity=".7"/><rect x="-2.30" y="-245.30" width="4.61" height="4.61" transform="rotate(45 0 -243.0)" fill="#6b3b22"/><path d="M0 -221.0L12.0 -209.0L0 -197.0L-12.0 -209.0Z" fill="#8fb5c0"/><rect x="-1.80" y="-210.80" width="3.60" height="3.60" fill="#6b3b22"/><circle cx="0" cy="-175.0" r="14.399999999999999" fill="#d9c48c"/><circle cx="0" cy="-175.0" r="11.81" fill="none" stroke="#c9a96a" strokeWidth="0.86" opacity=".7"/><rect x="-2.30" y="-177.30" width="4.61" height="4.61" transform="rotate(45 0 -175.0)" fill="#6b3b22"/><path d="M0 -153.0L12.0 -141.0L0 -129.0L-12.0 -141.0Z" fill="#8fb5c0"/><rect x="-1.80" y="-142.80" width="3.60" height="3.60" fill="#6b3b22"/><circle cx="0" cy="-107.0" r="14.399999999999999" fill="#d9c48c"/><circle cx="0" cy="-107.0" r="11.81" fill="none" stroke="#c9a96a" strokeWidth="0.86" opacity=".7"/><rect x="-2.30" y="-109.30" width="4.61" height="4.61" transform="rotate(45 0 -107.0)" fill="#6b3b22"/><path d="M0 -85.0L12.0 -73.0L0 -61.0L-12.0 -73.0Z" fill="#8fb5c0"/><rect x="-1.80" y="-74.80" width="3.60" height="3.60" fill="#6b3b22"/><circle cx="0" cy="-39.0" r="14.399999999999999" fill="#d9c48c"/><circle cx="0" cy="-39.0" r="11.81" fill="none" stroke="#c9a96a" strokeWidth="0.86" opacity=".7"/><rect x="-2.30" y="-41.30" width="4.61" height="4.61" transform="rotate(45 0 -39.0)" fill="#6b3b22"/><path d="M0 -17.0L12.0 -5.0L0 7.0L-12.0 -5.0Z" fill="#8fb5c0"/><rect x="-1.80" y="-6.80" width="3.60" height="3.60" fill="#6b3b22"/><circle cx="0" cy="29.0" r="14.399999999999999" fill="#d9c48c"/><circle cx="0" cy="29.0" r="11.81" fill="none" stroke="#c9a96a" strokeWidth="0.86" opacity=".7"/><rect x="-2.30" y="26.70" width="4.61" height="4.61" transform="rotate(45 0 29.0)" fill="#6b3b22"/><path d="M0 51.0L12.0 63.0L0 75.0L-12.0 63.0Z" fill="#8fb5c0"/><rect x="-1.80" y="61.20" width="3.60" height="3.60" fill="#6b3b22"/><circle cx="0" cy="97.0" r="14.399999999999999" fill="#d9c48c"/><circle cx="0" cy="97.0" r="11.81" fill="none" stroke="#c9a96a" strokeWidth="0.86" opacity=".7"/><rect x="-2.30" y="94.70" width="4.61" height="4.61" transform="rotate(45 0 97.0)" fill="#6b3b22"/><path d="M0 119.0L12.0 131.0L0 143.0L-12.0 131.0Z" fill="#8fb5c0"/><rect x="-1.80" y="129.20" width="3.60" height="3.60" fill="#6b3b22"/><path d="M-16.8 -130.0V130.0M16.8 -130.0V130.0" stroke="#c9a96a" strokeWidth="1.40" strokeDasharray="2.40 1.60"/></g></g></svg>`;
-
 /* ---------------------------------------------------------------- components */
 function Diagram({ k, easy, selected, onClick, hide = false }) {
   const ch = CHORD_DB[k], d = voicing(k, easy), X = (i) => 16 + i * 17.6, Y = (f) => 26 + f * 19;
@@ -3896,14 +3630,14 @@ function Diagram({ k, easy, selected, onClick, hide = false }) {
       ${[1, 2, 3, 4, 5].map((f) => html`<line key=${f} x1=${X(0)} y1=${Y(f)} x2=${X(5)} y2=${Y(f)} stroke="var(--faint)" strokeWidth="1.2" />`)}
       ${[0, 1, 2, 3, 4, 5].map((i) => html`<g key=${i}>
         <line x1=${X(i)} y1="26" x2=${X(i)} y2=${Y(5)} stroke=${i < 3 ? 'var(--muted)' : 'var(--text)'} strokeWidth=${i < 3 ? 1.9 - i * 0.2 : 1} opacity=${d.frets[i] < 0 ? 0.35 : 0.85} />
-        ${d.frets[i] === -1 ? html`<text x=${X(i)} y="17" textAnchor="middle" fill="var(--ember)" fontSize="11" fontWeight="800">×</text>` : null}
+        ${d.frets[i] === -1 ? html`<text x=${X(i)} y="17" textAnchor="middle" fill="var(--ember)" fontSize="13" fontWeight="800">×</text>` : null}
         ${d.frets[i] === 0 ? html`<circle cx=${X(i)} cy="13" r="4" fill="none" stroke="var(--leaf)" strokeWidth="1.7" />` : null}
-        <text x=${X(i)} y="140" textAnchor="middle" fill=${d.fingers[i] ? 'var(--text)' : 'var(--faint)'} fontSize="10" fontWeight="700" fontFamily="var(--f-mono)">${d.fingers[i] || '–'}</text>
+        <text x=${X(i)} y="140" textAnchor="middle" fill=${d.fingers[i] ? 'var(--text)' : 'var(--faint)'} fontSize="13" fontWeight="700" fontFamily="var(--f-mono)">${d.fingers[i] || '–'}</text>
       </g>`)}
       ${d.barre ? html`<rect x=${X(d.barre.from) - 7} y=${Y(d.barre.fret) - 15.5} width=${X(d.barre.to) - X(d.barre.from) + 14} height="13" rx="6.5" fill=${FINGERS[d.barre.finger].c} />` : null}
       ${[0, 1, 2, 3, 4, 5].map((i) => d.frets[i] > 0 ? html`<g key=${'d' + i}>
         <circle cx=${X(i)} cy=${Y(d.frets[i]) - 9.5} r="7" fill=${FINGERS[d.fingers[i]] ? FINGERS[d.fingers[i]].c : 'var(--text)'} />
-        <text x=${X(i)} y=${Y(d.frets[i]) - 6} textAnchor="middle" fill="#111" fontSize="9.5" fontWeight="800">${d.fingers[i] || ''}</text></g>` : null)}
+        <text x=${X(i)} y=${Y(d.frets[i]) - 6} textAnchor="middle" fill="#111" fontSize="11" fontWeight="800">${d.fingers[i] || ''}</text></g>` : null)}
     </svg>
     <span className=${'ft' + (easy && ch.easy.note && !hide ? ' easy' : '')}>${hide ? 'Klicka för att lyssna' : easy && ch.easy.note ? ch.easy.note : ch.fullName}</span>
   </button>`;
@@ -4023,7 +3757,6 @@ function Fretboard({ k, ghost = null, easy, title, extra }) {
 }
 
 const vib = (pat) => { try { if (localStorage.getItem('ng-vibe') !== '0' && navigator.vibrate) navigator.vibrate(pat); } catch (e) {} };
-const DIR_NEXT = { '-': 'D', D: 'U', U: '-' };
 const beatLabels = (n) => (n === 16 ? BEATS16 : n === 12 ? BEATS16.slice(0, 12) : n === 6 ? BEATS.slice(0, 6) : BEATS);
 function BeatStrip({ pattern, accents = [], cur, half = 0, count, onEdit }) {
   const n = pattern.length, s16 = n >= 12, per = s16 ? 4 : 2, curI = s16 && cur >= 0 ? cur * 2 + half : cur, beats = n / per;
@@ -4347,32 +4080,6 @@ const VinylDeck = ({ vol, tracks = null }) => html`<svg className="vinyl-deck" v
   <path d="M196 122 L207 131" stroke="var(--vd-head)" strokeWidth="9" strokeLinecap="round" />
   <circle cx="132" cy="34" r="5" fill="var(--vd-label)" />
 </svg>`;
-// Levande dammkorn i lampans sken: tätast nära lampan, glesare längre bort
-function SceneMotes() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const c = ref.current, x = c.getContext('2d'); let raf = 0;
-    let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    const fit = () => { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); c.width = r.width * d; c.height = r.height * d; };
-    fit(); addEventListener('resize', fit);
-    const P = Array.from({ length: 22 }, () => ({ x: .68 + Math.random() * .3, y: .2 + Math.random() * .34, s: .5 + Math.random() * 1.1, v: 2e-5 + Math.random() * 5e-5, p: Math.random() * 7 }));
-    const loop = (t) => {
-      x.clearRect(0, 0, c.width, c.height);
-      P.forEach((m) => {
-        const y = ((m.y - t * m.v * .3 - .15) % .55 + .55) % .55 + .15, X = m.x + Math.sin(t * .0003 + m.p) * .012;
-        const dist = Math.hypot(X - .93, y - .24), a = Math.pow(Math.max(0, 1 - dist / .4), 2) * (.5 + .5 * Math.sin(t * .001 + m.p));
-        x.fillStyle = `rgba(255,232,190,${a * .6})`; x.beginPath(); x.arc(X * c.width, y * c.height, m.s * (c.width / 520), 0, 7); x.fill();
-      });
-      if (!calm) raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', fit); };
-  }, []);
-  return html`<canvas ref=${ref} className="scene-motes" aria-hidden="true"></canvas>`;
-}
-const SceneView = ({ vol }) => html`<div className="scene" role="img" aria-label=${'Ett varmt rum med skivhylla, tavla och en gitarr i hörnet. Du är på nivå ' + vol}>
-  <div className="scene-inner"><img src="video/scene.jpg" alt="" /><${SceneMotes} /><span className="scene-vol">vol. ${vol}</span></div>
-</div>`;
 const levelOf = (xp) => { let l = 1; while (xp >= 30 * l * (l + 1)) l++; return l; };
 const lvlFloor = (l) => 30 * (l - 1) * l;
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -4404,7 +4111,6 @@ function stepDone(n, st) {
   if (st.k === 'skank') return tags.includes('skank');
   if (st.k === 'song') return tags.includes('song:' + st.s);
   if (st.k === 'solo') return tags.includes('solo');
-  if (st.k === 'stars') return tags.some((t) => { const m = /^stars:(.+):(\d)$/.exec(t); return m && (st.s === 'any' || m[1] === st.s) && +m[2] >= st.n; });
   return false;
 }
 const streakOf = (days) => {
@@ -5272,110 +4978,6 @@ function ReportSettings() {
     <div className="row" style=${{ gap: 8, flexWrap: 'wrap' }}><button className="btn primary" onClick=${share}>Skicka till Claude</button>
       <button className="btn" onClick=${() => { repSave([]); setL([]); }}>Rensa listan</button></div>
     ${msg ? html`<small className="muted">${msg}</small>` : null}</div>`;
-}
-// ---------------------------------------------------------------- testljud åt utvecklingen
-// Spelar in ackord för ackord med klick och facit (vilket ackord, när varje slag ska komma och åt vilket håll),
-// packar allt i en zip-fil som går att skicka vidare. Används för att finslipa igenkänningen på riktiga gitarrer.
-const crc32 = (() => { const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } return (u) => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
-async function zipBlob(files) {
-  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
-  for (const f of files) {
-    const data = f.data instanceof Blob ? new Uint8Array(await f.data.arrayBuffer()) : enc.encode(f.data), name = enc.encode(f.name), crc = crc32(data);
-    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
-    parts.push(h.buffer, name, data);
-    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
-    cen.push(c.buffer, name); off += 30 + name.length + data.length;
-  }
-  const csz = cen.reduce((a, b) => a + b.byteLength, 0), e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
-  return new Blob([...parts, ...cen, e.buffer], { type: 'application/zip' });
-}
-const TR_BPM = 70, TR_COUNT = 4;
-const TR_TAKES = [
-  ...['G', 'C', 'D', 'Em', 'Am', 'E', 'A', 'Dm'].map((k) => ({ id: k, title: k, chords: [k], bars: [[k, 'D-D-D-D-'], [k, 'D-D-D-D-'], [k, 'DUDUDUDU'], [k, 'DUDUDUDU']], how: 'Två takter bara nedslag på klicken, sedan två takter ner på klicken och upp mitt emellan.' })),
-  { id: 'byten', title: 'G → Em → C → D', chords: ['G', 'Em', 'C', 'D'], bars: [['G', 'D-DU-UDU'], ['Em', 'D-DU-UDU'], ['C', 'D-DU-UDU'], ['D', 'D-DU-UDU'], ['G', 'D-DU-UDU'], ['Em', 'D-DU-UDU'], ['C', 'D-DU-UDU'], ['D', 'D-DU-UDU']], how: 'Ett ackord per takt med kompet ner, ner-upp, upp-ner-upp. Följ pilarna.' },
-];
-function TestRec({ easy, onClose }) {
-  const [idx, setIdx] = useState(0), [ph, setPh] = useState('ready'), [live, setLive] = useState({ i: -99 }), [done, setDone] = useState({}), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  const R = useRef(null), take = TR_TAKES[idx], B = 60 / TR_BPM, nE = take.bars.length * 8;
-  const stop = () => { const r = R.current; if (!r) return null; R.current = null; cancelAnimationFrame(r.raf); try { r.cap.stop(); } catch (e) {} try { r.m.stop(); } catch (e) {} window.__ngMicOn = false; return r; };
-  useEffect(() => () => { stop(); }, []);
-  const go = async () => {
-    setErr(''); const m = new Mic();
-    try { await m.start({ aec: false }); } catch (e) { setErr('Mikrofonen gick inte att starta. Tillåt mikrofonen för appen och prova igen.'); return; }
-    window.__ngMicOn = true;
-    const c = engine.ctx, t0 = c.currentTime + 0.5, lat = engine.lat(), beats = TR_COUNT + take.bars.length * 4;
-    for (let k = 0; k <= beats; k++) engine.click(t0 + k * B, k % 4 === 0);
-    const r = { m, raf: 0, cap: micCapture(m.src), t0, lat, peak: 0 }; R.current = r; setPh('run');
-    const endT = t0 + beats * B + 0.6;
-    const loop = () => {
-      if (!R.current) return; r.raf = requestAnimationFrame(loop);
-      const now = c.currentTime; m.read(); r.peak = Math.max(r.peak, m.rms());
-      const i = Math.floor((now - lat - t0) / (B / 2) + 0.5) - TR_COUNT * 2;
-      if (i !== r.li) { r.li = i; setLive({ i }); }
-      if (now > endT) {
-        const rr = stop(), sr = c.sampleRate, ch = rr.cap.chunks;
-        if (!ch.length) { setErr('Inget ljud kom in. Prova igen.'); setPh('ready'); return; }
-        const tA = ch[0].t, strums = [];
-        take.bars.forEach(([k, pat], b) => [...pat].forEach((d, j) => { if (d === '-') return; const e = b * 8 + j; strums.push({ i: e, d, chord: k, t: Math.round((t0 + (TR_COUNT * 2 + e) * (B / 2) - tA) * 10000) / 10000 }); }));
-        const wav = wavBlob(ch, sr);
-        const lab = { take: take.id, title: take.title, bpm: TR_BPM, sampleRate: sr, countInBeats: TR_COUNT, firstClick: Math.round((t0 - tA) * 10000) / 10000, outputLatency: Math.round(lat * 10000) / 10000,
-          note: 't = tid i wav-filen då klicket för slaget hördes ur högtalaren (utan latens). Lägg till outputLatency + reaktion för var anslaget väntas.', bars: take.bars, strums };
-        setDone((d) => ({ ...d, [take.id]: { wav, lab, url: URL.createObjectURL(wav), quiet: rr.peak < 0.02 } })); setPh('ready');
-      }
-    };
-    r.raf = requestAnimationFrame(loop);
-  };
-  const cancel = () => { stop(); setPh('ready'); };
-  const nDone = Object.keys(done).length;
-  const pack = async () => {
-    setBusy(true);
-    try {
-      const files = [], cal = (() => { try { return JSON.parse(localStorage.getItem(STRUM_KEY) || 'null'); } catch (e) { return null; } })();
-      TR_TAKES.forEach((t, n) => { const d = done[t.id]; if (!d) return; const base = String(n + 1).padStart(2, '0') + '-' + t.id; files.push({ name: base + '.wav', data: d.wav }, { name: base + '.json', data: JSON.stringify(d.lab, null, 1) }); });
-      files.push({ name: 'info.json', data: JSON.stringify({ made: new Date().toISOString(), app: 'NylonGitarr', native: !!NATIVE, ua: navigator.userAgent, easy: !!easy, strumModel: cal }, null, 1) });
-      const z = await zipBlob(files), nm = 'gitarr-testljud-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.zip';
-      if (NATIVE) await saveFile(z, nm, 'Testljud'); else { const u = URL.createObjectURL(z), a = document.createElement('a'); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
-      setErr('');
-    } catch (e) { setErr('Det gick inte att spara paketet.'); }
-    setBusy(false);
-  };
-  const cur = live.i, e = Math.max(0, cur), bar = take.bars[Math.min(take.bars.length - 1, Math.floor(e / 8))], dir = cur >= 0 && cur < nE ? bar[1][cur % 8] : null;
-  const d = done[take.id];
-  return html`<div className="set-sec trec">
-    <div className="row between"><b>Spela in testljud</b><button className="btn" onClick=${() => { cancel(); onClose(); }}>Stäng</button></div>
-    <small>Appen klickar i lugnt tempo (${TR_BPM} BPM) och visar vad du ska slå. Spela som vanligt, med telefonen där den brukar ligga när du jammar. När du är klar sparar du allt som en fil och skickar den till Claude i chatten.</small>
-    <div className="trec-list">${TR_TAKES.map((t, n) => html`<button key=${t.id} className=${'chip' + (n === idx ? ' on' : '')} disabled=${ph === 'run'} onClick=${() => setIdx(n)}>${done[t.id] ? '✓ ' : ''}${t.id === 'byten' ? 'Byten' : CHORD_DB[t.id] ? CHORD_DB[t.id].name : t.id}</button>`)}</div>
-    <div className="trec-card">
-      <span className="ls-kicker">Inspelning ${idx + 1} av ${TR_TAKES.length}</span>
-      <h3 style=${{ margin: 0 }}>${take.chords.length > 1 ? take.title : 'Ackord ' + CHORD_DB[take.chords[0]].name}</h3>
-      <div className="diagrams" style=${{ gridTemplateColumns: 'repeat(' + Math.min(4, take.chords.length) + ', minmax(0, 1fr))', maxWidth: take.chords.length === 1 ? 150 : 'none' }}>${take.chords.map((k) => html`<${Diagram} key=${k} k=${k} easy=${easy} onClick=${() => engine.playChord(voicing(k, easy).frets)} />`)}</div>
-      <small className="muted">${take.how}</small>
-      ${ph === 'run' ? html`<div className=${'scal-now' + (dir === 'U' ? ' up' : '')}>
-          ${cur < 0 ? html`<b>${Math.max(1, Math.ceil(-cur / 2))}</b><span>Lyssna på klicken …</span>`
-          : cur < nE ? html`<b>${dir === 'D' ? I.down : dir === 'U' ? I.up : '·'}</b><span>${(dir === 'D' ? 'Ner' : dir === 'U' ? 'Upp' : 'Vänta') + ' · ' + CHORD_DB[bar[0]].name + ' · takt ' + (Math.floor(cur / 8) + 1) + ' av ' + take.bars.length}</span>`
-          : html`<b>✓</b><span>Klart …</span>`}
-        </div>
-        <div className="row"><button className="btn" onClick=${cancel}>Avbryt</button></div>`
-      : html`${d ? html`<audio controls src=${d.url}></audio>${d.quiet ? html`<small className="muted">Det lät väldigt tyst. Lägg telefonen närmare och gör gärna om.</small>` : null}` : null}
-        <div className="row" style=${{ flexWrap: 'wrap' }}>
-          <button className=${'btn' + (d ? '' : ' primary')} onClick=${go}>${d ? 'Gör om' : 'Spela in'}</button>
-          ${d && idx < TR_TAKES.length - 1 ? html`<button className="btn primary" onClick=${() => setIdx(idx + 1)}>Nästa</button>` : null}
-        </div>`}
-    </div>
-    ${err ? html`<small className="muted">${err}</small>` : null}
-    <div className="row between" style=${{ alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-      <small>${nDone} av ${TR_TAKES.length} inspelade</small>
-      <button className=${'btn' + (nDone === TR_TAKES.length ? ' primary' : '')} disabled=${!nDone || busy || ph === 'run'} onClick=${pack}>${busy ? 'Packar …' : 'Spara som fil'}</button>
-    </div>
-  </div>`;
-}
-function TestRecSettings({ easy }) {
-  const [open, setOpen] = useState(false);
-  if (open) return html`<${TestRec} easy=${easy} onClose=${() => setOpen(false)} />`;
-  return html`<div className="set-sec"><b>Spela in testljud åt Claude</b>
-    <small>Spela ackord för ackord efter klick, så sparas ljudet tillsammans med facit. Skicka filen till Claude så kan igenkänningen av ackord och upp/ner finslipas för just din gitarr. Tar ungefär fem minuter.</small>
-    <div className="row"><button className="btn primary" onClick=${() => setOpen(true)}>Börja</button></div></div>`;
 }
 // Lär appen dina slag: klick i lugnt tempo, ner på klicken och upp mellan dem. Appen sparar hur dina nedslag och uppslag låter.
 const SC_BPM = 66, SC_COUNT = 4, SC_BARS = 8;
@@ -6991,7 +6593,7 @@ function HandPulse({ bars, startBar, playing, mode }) {
     ? html`<div className="hp-ball-lane" aria-hidden="true"><div className="hp-floor"></div><div className="hp-ball-wrap" ref=${el}><div className="hp-ball"></div></div></div>`
     : html`<div className="hp-meter" aria-hidden="true"><div className="hp-fill" ref=${el}></div></div>`;
 }
-function Hand3D({ cur, next, upcoming, playing, stepSec, chords, pulse, easy }) {
+function Hand3D({ cur, next, upcoming, playing, stepSec, chords, pulse, easy, minis = true }) {
   const pairs = useMemo(() => {
     const out = [];
     for (let i = 0; i < chords.length; i++) for (let j = 0; j < chords.length; j++) if (i !== j && HAND_SET.has(chords[i] + '>' + chords[j])) out.push([chords[i], chords[j]]);
@@ -7021,700 +6623,13 @@ function Hand3D({ cur, next, upcoming, playing, stepSec, chords, pulse, easy }) 
         muted playsInline preload="auto" disablePictureInPicture className=${active === id ? 'on' : ''}
         onLoadedData=${() => { if (!active && cur && restPair(cur, next) && restPair(cur, next).join('>') === id) show(restPair(cur, next), false); }} />`; })}
     </div>
-    <div className="h3-cap">
+    ${!minis ? (pulse ? html`<div className="h3-cap only-pulse"><div className="h3-gauge">${pulse}</div></div>` : null) : html`<div className="h3-cap">
       ${cur && CHORD_DB[cur] ? html`<div className="h3-mini cur"><b>${CHORD_DB[cur].name}</b><${Diagram} k=${cur} easy=${easy} onClick=${() => engine.playChord(voicing(cur, easy).frets)} /></div>` : null}
       ${upcoming && upcoming !== cur && CHORD_DB[upcoming] ? html`${pulse ? html`<div className="h3-gauge">${pulse}</div>` : html`<svg className="h3-arrow" viewBox="0 0 40 20" aria-label="sedan"><path d="M2 10h32M26 3l8 7-8 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>`}
         <div className="h3-mini nxt"><b>${CHORD_DB[upcoming].name}</b><${Diagram} k=${upcoming} easy=${easy} onClick=${() => engine.playChord(voicing(upcoming, easy).frets)} /></div>` : null}
-    </div>
+    </div>`}
   </section>`;
 }
-/* ---------------------------------------------------------------- Guitar Hero-läge */
-const GH_LANE = ['#2ee66b', '#ff4b5c', '#ffd23f', '#4aa8ff', '#ff9a3c', '#c07bff']; // sträng 6 (E) … sträng 1 (e)
-const GH_LOOK = 16;
-const GH_WIN = { stor: { p: 100, g: 210 }, normal: { p: 70, g: 150 }, liten: { p: 45, g: 100 } };
-function ghLoad(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-function ghSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-function ghEvents(song, bars, easy) {
-  const evs = [], marks = [];
-  bars.forEach((b, bi) => {
-    const prev = bi > 0 ? chordAt(bars[bi - 1], 7) : null;
-    if (bi === 0 || prev !== b.chord || bars[bi - 1].part !== b.part)
-      marks.push({ pos: bi * 8, chord: b.chord, part: bi === 0 || bars[bi - 1].part !== b.part ? b.part : null });
-    if (b.q) { for (let j = 1; j < 4; j++) if (b.q[j] !== b.q[j - 1]) marks.push({ pos: bi * 8 + j * 2, chord: b.q[j], part: null }); }
-    else if (b.chord2 && b.chord2 !== b.chord) marks.push({ pos: bi * 8 + 4, chord: b.chord2, part: null });
-    const pl = (b.pat || song.pattern).length;
-    (b.pat || song.pattern).forEach((dir, s) => {
-      if (dir === '-') return;
-      const ch = chordAt(b, Math.floor(s * 8 / pl)), fr = voicing(ch, easy).frets;
-      let lanes = [0, 1, 2, 3, 4, 5].filter((i) => fr[i] >= 0);
-      if (song.feel === 'reggae') lanes = lanes.filter((i) => i >= 3);
-      else if (dir === 'U') lanes = lanes.filter((i) => i >= 2);
-      evs.push({ pos: bi * 8 + s * 8 / (b.pat || song.pattern).length, dir, chord: ch, lanes, frets: fr, res: null });
-    });
-  });
-  return { evs, marks };
-}
-function ghPosAt(time) {
-  // låtposition i åttondelar vid en given ljudtid, utifrån motorns schemaläggningslogg
-  const L = engine.log; if (!L.length) return null;
-  let cur = null; for (const e of L) if (e.t <= time) cur = e;
-  if (!cur) { const f = L[0]; return f.bar * 8 + f.step - (f.t - time) / f.sd; }
-  return cur.bar * 8 + cur.step + (time - cur.t) / cur.sd;
-}
-function ghEventTime(pos) { for (const e of engine.log) if (e.bar * 8 + e.step === pos) return e.t; return null; }
-const ghStars = (acc) => (acc >= 0.95 ? 5 : acc >= 0.85 ? 4 : acc >= 0.7 ? 3 : acc >= 0.5 ? 2 : 1);
-
-function GuitarHero({ song, bars, easy, bpm, setBpm, playing, onStart, onStop, autoGuitar, setAutoGuitar, onClose, onResult, best, ladderPct = 60 }) {
-  const [ladder, setLadderS] = useState(() => ghLoad('ng-gh-ladder', true));
-  const setLadder = (v) => { setLadderS(v); ghSave('ng-gh-ladder', v); if (v) setBpm(Math.round((song.bpm * ladderPct) / 100)); else setBpm(song.bpm); };
-  const [phase, setPhase] = useState('setup'); // setup | play | done
-  const [mode, setModeS] = useState(() => ghLoad('ng-gh-mode', 'tap'));
-  const [view, setViewS] = useState(() => ghLoad('ng-gh-view', 'grip'));
-  const [orient, setOrientS] = useState(() => ghLoad('ng-gh-orient2', 'f'));
-  const [margin, setMarginS] = useState(() => ghLoad('ng-gh-margin', 'stor'));
-  const setMargin = (v) => { setMarginS(v); ghSave('ng-gh-margin', v); };
-  const setOrient = (v) => { setOrientS(v); ghSave('ng-gh-orient2', v); };
-  const setView = (v) => { setViewS(v); ghSave('ng-gh-view', v); };
-  const [calib, setCalibS] = useState(() => ghLoad('ng-gh-calib', { tap: 0, mic: 60 }));
-  const [hud, setHud] = useState({ score: 0, combo: 0, mult: 1, cur: bars[0].chord, next: null, inBeats: 0, count: null, meter: 0.5 });
-  const [result, setResult] = useState(null);
-  const [err, setErr] = useState('');
-  const cv = useRef(null), wrap = useRef(null), lvl = useRef(null);
-  const G = useRef(null), P = useRef({}), micR = useRef(null), prevAuto = useRef(autoGuitar), wake = useRef(null);
-  P.current = { song, bars, easy, mode, calib, playing, onStop, onResult, best, orient, win: GH_WIN[margin] || GH_WIN.stor, ladder, ladderPct };
-  const setMode = (m) => { setModeS(m); ghSave('ng-gh-mode', m); };
-  const setCalib = (v) => { const n = { ...calib, [mode === 'mic' ? 'mic' : 'tap']: v }; setCalibS(n); ghSave('ng-gh-calib', n); };
-
-  const fresh = () => {
-    const { evs, marks } = ghEvents(song, bars, easy);
-    const maxF = Math.max(4, Math.min(7, ...evs.flatMap((e) => voicing(e.chord, easy).frets)));
-    G.current = { evs, marks, maxF, score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, meter: 0.5, parts: [], pops: [], flash: [0, 0, 0, 0, 0, 0], ended: false, lastHud: '' };
-  };
-  if (!G.current) fresh();
-  useEffect(() => { if (phase === 'setup') fresh(); }, [song, bars, easy, phase]);
-  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; }; }, []);
-
-  const mult = (c) => Math.min(4, 1 + Math.floor(c / 8));
-  const judge = (ev, ms) => {
-    const g = G.current, a = Math.abs(ms), now = performance.now();
-    if (a <= P.current.win.p) { ev.res = 'p'; g.perfect++; } else { ev.res = 'g'; g.good++; }
-    vib(g.combo > 0 && (g.combo + 1) % 8 === 0 ? [30, 40, 30] : ev.res === 'p' ? 25 : 12);
-    g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo);
-    g.score += (ev.res === 'p' ? 100 : 50) * mult(g.combo);
-    g.meter = Math.min(1, g.meter + (ev.res === 'p' ? 0.04 : 0.02));
-    g.lastStrum = { t: now, dir: ev.dir, lanes: ev.lanes };
-    ev.lanes.forEach((l) => { g.flash[l] = now; for (let k = 0; k < 5; k++) g.parts.push({ l, x: 0, y: 0, vx: (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 4, life: 1 }); });
-    g.pops.push({ t: now, txt: ev.res === 'p' ? 'PERFEKT!' : ms < 0 ? 'BRA · tidigt' : 'BRA · sent', c: ev.res === 'p' ? '#ffd23f' : '#8af7d9' });
-  };
-  const hit = (srcTime) => {
-    const p = P.current, g = G.current; if (phase !== 'play' || p.mode === 'watch' || !engine.ctx) return;
-    const t = srcTime - (p.calib[p.mode === 'mic' ? 'mic' : 'tap'] || 0) / 1000;
-    const pos = ghPosAt(t); if (pos == null) return;
-    const sd = engine.log.length ? engine.log[engine.log.length - 1].sd : 0.4;
-    let best = null, bestMs = 1e9;
-    for (const ev of g.evs) {
-      if (ev.res) continue;
-      if (ev.pos - pos > 3) break;
-      const et = ghEventTime(ev.pos), ms = et != null ? (t - et) * 1000 : (pos - ev.pos) * sd * 1000;
-      if (Math.abs(ms) < Math.abs(bestMs)) { best = ev; bestMs = ms; }
-    }
-    if (best && Math.abs(bestMs) <= p.win.g) judge(best, bestMs);
-  };
-  const tapNow = (e) => {
-    if (!engine.ctx) return;
-    // använd tidsstämpeln från själva trycket, så att en upptagen skärm inte gör trycket sent
-    const lag = e && e.timeStamp ? Math.min(0.25, Math.max(0, (performance.now() - e.timeStamp) / 1000)) : 0;
-    hit(engine.ctx.currentTime - engine.lat() - lag);
-  };
-  useEffect(() => {
-    const h = (e) => {
-      if (!['Space', 'Enter', 'KeyJ', 'ArrowDown'].includes(e.code)) return;
-      e.preventDefault(); e.stopPropagation(); if (!e.repeat) tapNow(e);
-    };
-    window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true);
-  });
-
-  const releaseMic = () => { const m = micR.current; if (m) { try { m.stream.getTracks().forEach((t) => t.stop()); m.src.disconnect(); } catch (e) {} } micR.current = null; };
-  const finish = (aborted) => {
-    const g = G.current; if (g.ended) return; g.ended = true;
-    P.current.onStop(); releaseMic(); setAutoGuitar(prevAuto.current);
-    try { wake.current && wake.current.release(); } catch (e) {}
-    if (aborted) return;
-    const total = g.evs.length, acc = total ? (g.perfect + g.good * 0.5) / total : 0;
-    const res = { score: g.score, acc, stars: ghStars(acc), perfect: g.perfect, good: g.good, miss: g.miss, maxCombo: g.maxCombo, total, watch: P.current.mode === 'watch', prevBest: P.current.best || 0, ladder: P.current.ladder, pct: P.current.ladderPct };
-    setResult(res); setPhase('done');
-    P.current.onResult(res);
-  };
-  const start = async () => {
-    setErr(''); fresh(); engine.init();
-    prevAuto.current = autoGuitar;
-    if (mode === 'mic') {
-      try {
-        // ekosläckning på: telefonen tar bort appens egna trummor och klick ur mikrofonljudet
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
-        const c = engine.ctx, src = c.createMediaStreamSource(stream), hp = c.createBiquadFilter(), an = c.createAnalyser(), an2 = c.createAnalyser();
-        hp.type = 'highpass'; hp.frequency.value = 1100; an.fftSize = 512; src.connect(hp); hp.connect(an);
-        an2.fftSize = 4096; an2.smoothingTimeConstant = 0; src.connect(an2);
-        micR.current = { stream, src, an, an2, fbuf: new Float32Array(an2.frequencyBinCount), tbuf: new Float32Array(an2.fftSize), buf: new Float32Array(512), avg: 0.01, prev: 0, last: 0, floor: 0, pend: [], cal: micCal() };
-        setAutoGuitar(false);
-      } catch (e) { setErr('Mikrofonen gick inte att starta här. Inne i Claude är mikrofonen blockerad. Välj Tryck på skärmen eller Bara titta, eller öppna appen som egen webbsida i Chrome.'); return; }
-    }
-    try { if (navigator.wakeLock) wake.current = await navigator.wakeLock.request('screen'); } catch (e) {}
-    if (ladder) setBpm(Math.round((song.bpm * ladderPct) / 100));
-    setPhase('play'); onStart();
-  };
-  const close = () => { if (phase === 'play') finish(true); else { releaseMic(); } onClose(); };
-  useEffect(() => () => { if (G.current && !G.current.ended && P.current.playing) { P.current.onStop(); setAutoGuitar(prevAuto.current); } releaseMic(); }, []);
-
-  // ritloop
-  useEffect(() => {
-    let raf, last = performance.now();
-    const css = getComputedStyle(document.documentElement), tok = (n) => css.getPropertyValue(n).trim();
-    const accent = tok('--brass') || '#ff5ca8', accent2 = tok('--brass-2') || '#ff9a5c';
-    const font = '"Plus Jakarta Sans",system-ui,sans-serif';
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      const c = cv.current, box = wrap.current; if (!c || !box) return;
-      const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-      const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // vänsterhänt: spegla banan men håll texten läsbar
-      x.__left = document.documentElement.classList.contains('lefty');
-      if (!x.__ft) { const o = x.fillText.bind(x); x.__ft = o; x.fillText = function (t, X, Y, mw) { if (!this.__left) return o(t, X, Y, mw); this.save(); this.translate(X, Y); this.scale(-1, 1); const al = this.textAlign; this.textAlign = al === 'left' ? 'right' : al === 'right' ? 'left' : al; o(t, 0, 0, mw); this.textAlign = al; this.restore(); }; }
-      if (x.__left) { x.translate(W, 0); x.scale(-1, 1); }
-      const tNow = performance.now(), dt = Math.min(50, tNow - last) / 16.7; last = tNow;
-      const p = P.current, g = G.current;
-      // låtposition
-      let now = -9;
-      if (phase === 'play' && engine.ctx && engine.log.length) {
-        const k = ghPosAt(engine.ctx.currentTime - engine.lat()); if (k != null) now = k;
-      } else if (phase === 'done') now = p.bars.length * 8 + 6;
-      const sd = engine.log.length ? engine.log[engine.log.length - 1].sd : 30 / bpm;
-      // missar och automatiska träffar i titta-läget
-      if (phase === 'play') {
-        for (const ev of g.evs) {
-          if (ev.res) continue;
-          const late = (now - ev.pos) * sd * 1000;
-          if (p.mode === 'watch') { if (late >= 0) { ev.res = 'w'; g.lastStrum = { t: tNow, dir: ev.dir, lanes: ev.lanes }; ev.lanes.forEach((l) => { g.flash[l] = tNow; g.parts.push({ l, x: 0, y: 0, vx: (Math.random() - 0.5) * 2, vy: -2 - Math.random() * 3, life: 1 }); }); } }
-          else if (late > p.win.g) { ev.res = 'm'; g.miss++; g.combo = 0; g.meter = Math.max(0, g.meter - 0.07); g.pops.push({ t: tNow, txt: 'MISS', c: '#ff6b5a' }); }
-          if (ev.pos > now + 1) break;
-        }
-        if (now > p.bars.length * 8 + 3 && !g.ended) finish(false);
-        // mikrofon: anslagsdetektering
-        const m = micR.current;
-        if (m) {
-          m.an.getFloatTimeDomainData(m.buf); let r = 0; for (let i = 0; i < m.buf.length; i++) r += m.buf[i] * m.buf[i]; r = Math.sqrt(r / m.buf.length);
-          if (lvl.current) lvl.current.style.width = Math.min(100, r * 900) + '%';
-          // under inräkningen mäter vi hur högt det är i rummet utan att du spelar
-          // rummets nivå = de tystaste ögonblicken under inräkningen (fungerar även om du slår an i förväg)
-          if (now < 0) { (m.fr = m.fr || []).push(r); if (m.fr.length % 10 === 0) { const so = [...m.fr].sort((a, b) => a - b); m.floor = so[Math.floor(so.length * 0.2)]; } }
-          if (now >= -0.5 && r > Math.max(m.cal.onset * 0.8, m.floor * 2.2) && r > m.avg * 1.8 && r > m.prev * 1.2 && tNow - m.last > 110) {
-            m.last = tNow; m.pend.push({ t0: engine.ctx.currentTime - m.buf.length / engine.ctx.sampleRate / 2, at: tNow + 90 });
-          }
-          m.avg = m.avg * 0.94 + r * 0.06; m.prev = r;
-          // räkna bara anslag som låter som rätt ackord (inte trumslag, prat eller knackningar)
-          while (m.pend.length && m.pend[0].at <= tNow) {
-            const pd = m.pend.shift(), ppos = ghPosAt(pd.t0 - (p.calib.mic || 0) / 1000); if (ppos == null) continue;
-            let near = null, bd = 1e9; for (const ev of g.evs) { if (ev.res) continue; const d = Math.abs(ev.pos - ppos); if (d < bd) { bd = d; near = ev; } if (ev.pos > ppos + 3) break; }
-            if (!near) continue;
-            // ett ackord klingar kvar, en knackning gör det inte
-            m.an2.getFloatTimeDomainData(m.tbuf); let e2 = 0; for (let i = m.tbuf.length - 2048; i < m.tbuf.length; i++) e2 += m.tbuf[i] * m.tbuf[i];
-            if (Math.sqrt(e2 / 2048) < Math.max(m.cal.onset * 0.35, m.floor * 1.5)) continue;
-            const { ch, tot } = chromaFrom(m.an2, m.fbuf); if (tot <= 0) continue;
-            const want = new Set([...chordPcs(near.chord, p.easy)].map((pc) => (pc + (engine.transpose || 0)) % 12)); let inC = 0; ch.forEach((v, pc) => { if (want.has(pc)) inC += v; });
-            const match = inC / tot, need = 0.25 + want.size * 0.075; // rätt toner ska dominera
-            const tonal = Math.max(...ch) / (tot / 12); // brus och knackningar har ingen tydlig ton
-            if (match >= need && tonal > 2.2) hit(pd.t0);
-            else if (bd * sd * 1000 < p.win.g && Math.max(...ch) / (tot / 12) > 2.5) g.pops.push({ t: tNow, txt: 'Fel ackord?', c: '#ff9a5c' }); // bara om det lät som toner, inte knackningar
-          }
-        }
-      }
-      // HUD (bara när något ändrats)
-      let ci = 0; for (let i = 0; i < g.marks.length; i++) if (g.marks[i].pos <= Math.max(0, now)) ci = i;
-      const nm = g.marks[ci + 1], hudK = [g.score, g.combo, ci, now < 0 ? Math.floor(now / 2) : 'x', nm ? Math.ceil((nm.pos - now) / 2) : 0, Math.round(g.meter * 20)].join('|');
-      if (hudK !== g.lastHud) {
-        g.lastHud = hudK;
-        setHud({ score: g.score, combo: g.combo, mult: mult(g.combo), cur: g.marks[ci].chord, next: nm ? nm.chord : null, inBeats: nm ? Math.max(0, Math.ceil((nm.pos - now) / 2)) : 0,
-          count: phase === 'play' && now < 0 ? Math.min(4, Math.max(1, Math.ceil(-now / 2))) : null, meter: g.meter });
-      }
-      // ---- greppbräda som du håller den: greppen faller ner och landar på halsen
-      if (p.orient === 'f') {
-        x.clearRect(0, 0, W, H);
-        const rr = (X0, Y0, w0, h0, r0) => { x.beginPath(); if (x.roundRect) x.roundRect(X0, Y0, w0, h0, r0); else x.rect(X0, Y0, w0, h0); };
-        const FHEX = { 1: '#5ab8ff', 2: '#2ee6b8', 3: '#ffd23f', 4: '#ff5ca8' };
-        const maxF = g.maxF, zoneW = Math.max(92, Math.min(130, W * 0.24)), left = 46;
-        const boardW = W - left - zoneW - 16, boardH = Math.min(H * 0.44, 260), rowGap = boardH / 5;
-        const bTop = H - boardH - rowGap * 0.5 - 18, Y = (i) => bTop + i * rowGap;
-        const colW = boardW / maxF, NX = left, FX = (f) => NX + (f - 0.5) * colW;
-        const zx0 = NX + boardW + 10, zx1 = W - 6, zc = (zx0 + zx1) / 2, midY = bTop + boardH / 2;
-        const LOOKF = 8, pps = (midY - 30) / LOOKF, dyOf = (pos) => (pos - now) * pps;
-        const r = Math.min(18, colW * 0.27, rowGap * 0.44);
-        const win = p.win, msPx = (ms) => (ms / 1000 / sd) * pps;
-        // halsen
-        const wood = x.createLinearGradient(0, bTop - rowGap * 0.6, 0, bTop + boardH + rowGap * 0.6);
-        wood.addColorStop(0, '#3a2418'); wood.addColorStop(0.5, '#26160d'); wood.addColorStop(1, '#3a2418');
-        x.fillStyle = wood; rr(NX, bTop - rowGap * 0.6, boardW, boardH + rowGap * 1.2, 6); x.fill();
-        x.fillStyle = '#f3ead6'; x.fillRect(NX - 6, bTop - rowGap * 0.6, 7, boardH + rowGap * 1.2);
-        for (let f = 1; f <= maxF; f++) { x.fillStyle = '#cfc6b6'; x.fillRect(NX + f * colW - 2, bTop - rowGap * 0.6, 4, boardH + rowGap * 1.2); }
-        [3, 5, 7].forEach((f) => { if (f <= maxF) { x.fillStyle = 'rgba(243,234,214,0.28)'; x.beginPath(); x.arc(FX(f), midY, 6, 0, Math.PI * 2); x.fill(); } });
-        x.font = `700 11px ${font}`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillStyle = '#8a84b8';
-        for (let f = 1; f <= maxF; f++) x.fillText(String(f), FX(f), bTop + boardH + rowGap * 0.6 + 4);
-        // ljudhål där du slår an
-        const hr = Math.min((zx1 - zx0) / 2 + 6, boardH * 0.6);
-        x.fillStyle = '#d9a866'; rr(zx0 - 4, bTop - rowGap * 0.6, zx1 - zx0 + 4, boardH + rowGap * 1.2, 10); x.fill();
-        x.save(); x.beginPath(); x.rect(zx0 - 4, bTop - rowGap * 0.6, zx1 - zx0 + 4, boardH + rowGap * 1.2); x.clip();
-        x.fillStyle = '#140c06'; x.beginPath(); x.arc(zc + 6, midY, hr, 0, Math.PI * 2); x.fill();
-        x.strokeStyle = accent; x.globalAlpha = 0.6; x.lineWidth = 4; x.setLineDash([3, 3]); x.beginPath(); x.arc(zc + 6, midY, hr + 6, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
-        x.restore();
-        // strängar (blinkar till när du träffar)
-        for (let i = 0; i < 6; i++) {
-          const f = Math.max(0, 1 - (tNow - g.flash[i]) / 260), wound = i < 3;
-          x.strokeStyle = f > 0 ? GH_LANE[i] : wound ? '#cfc2a8' : '#eef7fb'; x.lineWidth = (wound ? 3.2 - i * 0.4 : 1.8 - (i - 3) * 0.25) + f * 2;
-          x.shadowBlur = f > 0 ? 14 * f : 0; x.shadowColor = GH_LANE[i];
-          x.beginPath(); x.moveTo(NX - 6, Y(i)); x.lineTo(zx1, Y(i)); x.stroke(); x.shadowBlur = 0;
-        }
-        x.font = `800 12px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#aba4d4';
-        ['E', 'A', 'D', 'G', 'B', 'e'].forEach((n, i) => x.fillText(n, 10, Y(i)));
-        // ett grepp: prickar på rätt band och sträng, med fingernummer
-        const shape = (k, dy, ghost, alpha) => {
-          const v = voicing(k, p.easy);
-          x.globalAlpha = alpha;
-          if (v.barre) {
-            const b = v.barre; x.fillStyle = FHEX[b.finger]; x.globalAlpha = alpha * (ghost ? 0.35 : 0.55);
-            rr(FX(b.fret) - r, Y(b.from) - r - dy, r * 2, Y(b.to) - Y(b.from) + r * 2, r); x.fill(); x.globalAlpha = alpha;
-          }
-          for (let i = 0; i < 6; i++) {
-            const f = v.frets[i], y = Y(i) - dy;
-            if (f < 0) { x.font = `800 16px ${font}`; x.fillStyle = '#ff6b5a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('×', NX - 18, y); continue; }
-            if (f === 0) { x.beginPath(); x.arc(NX - 18, y, 7, 0, Math.PI * 2); x.lineWidth = 2.5; x.strokeStyle = '#2ee6b8'; x.stroke(); continue; }
-            const fc = FHEX[v.fingers[i]] || accent;
-            x.beginPath(); x.arc(FX(f), y, r, 0, Math.PI * 2);
-            if (ghost) { x.fillStyle = 'rgba(10,8,22,0.75)'; x.fill(); x.lineWidth = 3; x.strokeStyle = fc; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]); }
-            else { x.fillStyle = fc; x.shadowBlur = 12; x.shadowColor = fc; x.fill(); x.shadowBlur = 0; }
-            x.font = `800 ${Math.round(r * 1.05)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-            x.fillStyle = ghost ? '#ffffff' : '#140f2a'; x.fillText(String(v.fingers[i] || ''), FX(f), y + 1);
-          }
-          x.globalAlpha = 1;
-        };
-        // greppet du håller nu, och hur bytet till nästa går till
-        const cm = g.marks[ci], nm = g.marks[ci + 1];
-        const fingersOf = (k) => { const v = voicing(k, p.easy), m = {}; v.frets.forEach((f, i) => { const fi = v.fingers[i]; if (f > 0 && fi > 0) (m[fi] = m[fi] || []).push({ i, f }); }); return m; };
-        const same = (A, B) => A && B && A.length === B.length && A.every((a, j) => a.i === B[j].i && a.f === B[j].f);
-        const ease = (u) => u * u * (3 - 2 * u);
-        const dot = (fx, fy, fi, ghost, al) => {
-          const fc = FHEX[fi] || accent; x.globalAlpha = al;
-          x.beginPath(); x.arc(fx, fy, r, 0, Math.PI * 2);
-          if (ghost) { x.fillStyle = 'rgba(10,8,22,0.75)'; x.fill(); x.lineWidth = 3; x.strokeStyle = fc; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]); }
-          else { x.fillStyle = fc; x.shadowBlur = 12; x.shadowColor = fc; x.fill(); x.shadowBlur = 0; }
-          x.font = `800 ${Math.round(r * 1.05)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.fillStyle = ghost ? '#ffffff' : '#140f2a'; x.fillText(String(fi), fx, fy + 1); x.globalAlpha = 1;
-        };
-        const tLeft = nm ? nm.pos - now : 99, lead = nm && cm ? Math.min(6, nm.pos - cm.pos) : 0;
-        if (cm && nm && now >= 0 && tLeft > 0 && tLeft <= lead && cm.chord !== nm.chord) {
-          const A = fingersOf(cm.chord), B = fingersOf(nm.chord), slide = tLeft < 1.6 ? ease(1 - tLeft / 1.6) : 0;
-          const vA = voicing(cm.chord, p.easy), vB = voicing(nm.chord, p.easy);
-          // öppna/dämpade strängar: visa nästa ackords markeringar när bytet närmar sig
-          const showB = tLeft < 1.6;
-          (showB ? vB : vA).frets.forEach((f, i) => {
-            if (f < 0) { x.font = `800 16px ${font}`; x.fillStyle = '#ff6b5a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('×', NX - 18, Y(i)); }
-            else if (f === 0) { x.beginPath(); x.arc(NX - 18, Y(i), 7, 0, Math.PI * 2); x.lineWidth = 2.5; x.strokeStyle = '#2ee6b8'; x.stroke(); }
-          });
-          const stay = [], move = [], lift = [], put = [];
-          for (let fi = 1; fi <= 4; fi++) {
-            const a = A[fi], b2 = B[fi];
-            if (!a && !b2) continue;
-            if (same(a, b2)) { stay.push(fi); a.forEach((q) => { dot(FX(q.f), Y(q.i), fi, false, 1); const pr = 0.5 + 0.5 * Math.sin(tNow / 140); x.globalAlpha = 0.5 + 0.5 * pr; x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.arc(FX(q.f), Y(q.i), r + 5 + pr * 2, 0, Math.PI * 2); x.stroke(); x.globalAlpha = 1; }); }
-            else if (a && b2) {
-              move.push(fi);
-              const fa = a[0], fb = b2[0], ax0 = FX(fa.f), ay0 = Y(fa.i), bx0 = FX(fb.f), by0 = Y(fb.i);
-              b2.forEach((q) => dot(FX(q.f), Y(q.i), fi, true, 0.9));
-              // pil från nuvarande till nytt läge
-              const mx = (ax0 + bx0) / 2, my = (ay0 + by0) / 2 - Math.max(18, Math.hypot(bx0 - ax0, by0 - ay0) * 0.35);
-              x.strokeStyle = FHEX[fi]; x.lineWidth = 3; x.setLineDash([6, 5]); x.beginPath(); x.moveTo(ax0, ay0); x.quadraticCurveTo(mx, my, bx0, by0); x.stroke(); x.setLineDash([]);
-              const ang = Math.atan2(by0 - my, bx0 - mx), hx = bx0 - Math.cos(ang) * (r + 2), hy = by0 - Math.sin(ang) * (r + 2);
-              x.fillStyle = FHEX[fi]; x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx - Math.cos(ang - 0.5) * 11, hy - Math.sin(ang - 0.5) * 11); x.lineTo(hx - Math.cos(ang + 0.5) * 11, hy - Math.sin(ang + 0.5) * 11); x.closePath(); x.fill();
-              // fingret glider längs pilen precis före bytet
-              const u = slide, qx = (1 - u) * (1 - u) * ax0 + 2 * (1 - u) * u * mx + u * u * bx0, qy = (1 - u) * (1 - u) * ay0 + 2 * (1 - u) * u * my + u * u * by0;
-              dot(qx, qy, fi, false, 1);
-            } else if (a) { lift.push(fi); a.forEach((q) => dot(FX(q.f), Y(q.i), fi, false, 1 - slide * 0.9)); }
-            else { put.push(fi); b2.forEach((q) => dot(FX(q.f), Y(q.i), fi, slide < 0.5, 0.6 + slide * 0.4)); }
-          }
-          if (vB.barre && !vA.barre) { const bb = vB.barre; x.globalAlpha = 0.3; x.fillStyle = FHEX[bb.finger]; rr(FX(bb.fret) - r, Y(bb.from) - r, r * 2, Y(bb.to) - Y(bb.from) + r * 2, r); x.fill(); x.globalAlpha = 1; }
-          // förklaring i klartext
-          const nmz = (arr) => arr.map((n) => n + ':an').join(arr.length > 2 ? ', ' : ' och ');
-          const parts = [];
-          if (move.length) parts.push(nmz(move) + ' flyttar');
-          if (stay.length) parts.push(nmz(stay) + ' stannar');
-          if (put.length) parts.push('sätt ner ' + nmz(put));
-          if (lift.length) parts.push('lyft ' + nmz(lift));
-          const txt = CHORD_DB[cm.chord].name + ' → ' + CHORD_DB[nm.chord].name + ':  ' + (parts.join(' · ') || 'samma grepp');
-          x.font = `700 ${W < 420 ? 13 : 15}px ${font}`; x.textAlign = 'left'; x.textBaseline = 'middle';
-          const tw = Math.min(x.measureText(txt).width, boardW + left - 36) + 24, ty = bTop - rowGap * 0.6 - 30;
-          x.fillStyle = 'rgba(10,8,22,0.85)'; rr(12, ty - 16, tw, 32, 16); x.fill(); x.strokeStyle = accent; x.lineWidth = 1.5; x.stroke();
-          x.fillStyle = '#ffffff'; x.fillText(txt, 24, ty + 1, boardW + left - 36);
-        } else if (cm && now >= -8) shape(cm.chord, 0, false, now < 0 ? 0.35 : 1);
-        // slagzon med felmarginal: bred zon = Bra, smal mitt = Perfekt
-        const gH = msPx(win.g), pH = msPx(win.p);
-        x.fillStyle = 'rgba(46,230,184,0.16)'; rr(zx0, midY - gH, zx1 - zx0, gH * 2, 8); x.fill();
-        x.fillStyle = 'rgba(255,210,63,0.28)'; rr(zx0, midY - pH, zx1 - zx0, pH * 2, 6); x.fill();
-        x.strokeStyle = accent; x.lineWidth = 3; x.shadowBlur = 12; x.shadowColor = accent;
-        x.beginPath(); x.moveTo(zx0, midY); x.lineTo(zx1, midY); x.stroke(); x.shadowBlur = 0;
-        // taktslag i slagzonen
-        for (let b = Math.ceil(now / 2) * 2; b < now + LOOKF + 1; b += 2) {
-          const ty = midY - dyOf(b); if (ty < 4) continue;
-          x.strokeStyle = b % 8 === 0 ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.12)'; x.lineWidth = b % 8 === 0 ? 2 : 1;
-          x.beginPath(); x.moveTo(zx0 + 4, ty); x.lineTo(zx1 - 4, ty); x.stroke();
-        }
-        // slagen faller ner i slagzonen: tydliga pilar för NER och UPP
-        const tw2 = zx1 - zx0 - 8, th = Math.max(24, Math.min(40, pps * 0.86)), reg = p.song.feel === 'reggae';
-        const arrow = (cx0, cy0, sz, up, col) => {
-          x.fillStyle = col; x.beginPath();
-          if (up) { x.moveTo(cx0, cy0 - sz); x.lineTo(cx0 + sz * 0.9, cy0 + sz * 0.15); x.lineTo(cx0 + sz * 0.32, cy0 + sz * 0.15); x.lineTo(cx0 + sz * 0.32, cy0 + sz); x.lineTo(cx0 - sz * 0.32, cy0 + sz); x.lineTo(cx0 - sz * 0.32, cy0 + sz * 0.15); x.lineTo(cx0 - sz * 0.9, cy0 + sz * 0.15); }
-          else { x.moveTo(cx0, cy0 + sz); x.lineTo(cx0 + sz * 0.9, cy0 - sz * 0.15); x.lineTo(cx0 + sz * 0.32, cy0 - sz * 0.15); x.lineTo(cx0 + sz * 0.32, cy0 - sz); x.lineTo(cx0 - sz * 0.32, cy0 - sz); x.lineTo(cx0 - sz * 0.32, cy0 - sz * 0.15); x.lineTo(cx0 - sz * 0.9, cy0 - sz * 0.15); }
-          x.closePath(); x.fill();
-        };
-        for (let n = g.evs.length - 1; n >= 0; n--) {
-          const ev = g.evs[n], ty = midY - dyOf(ev.pos);
-          if (ty < -th || ty > midY + th * 1.5 || ev.res === 'p' || ev.res === 'g' || ev.res === 'w') continue;
-          const miss = ev.res === 'm', up = ev.dir === 'U', near = Math.abs(ty - midY) < th;
-          x.globalAlpha = miss ? 0.25 : ty > midY ? Math.max(0, 1 - (ty - midY) / (th * 1.5)) : 1;
-          rr(zc - tw2 / 2, ty - th / 2, tw2, th, 12);
-          if (up) { x.fillStyle = 'rgba(10,8,22,0.92)'; x.fill(); x.lineWidth = near ? 4 : 2.5; x.strokeStyle = miss ? '#666' : '#8af7d9'; x.stroke(); }
-          else { const tg = x.createLinearGradient(0, ty - th / 2, 0, ty + th / 2); tg.addColorStop(0, miss ? '#555' : accent); tg.addColorStop(1, miss ? '#444' : accent2); x.fillStyle = tg; x.fill(); if (near) { x.lineWidth = 3; x.strokeStyle = '#ffffff'; x.stroke(); } }
-          const col = miss ? '#999' : up ? '#8af7d9' : '#140f2a';
-          arrow(zc - tw2 / 2 + th * 0.55, ty, th * 0.36, up, col);
-          x.font = `800 ${Math.round(th * 0.4)}px ${font}`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = col;
-          x.fillText(up ? 'UPP' : reg ? 'TJACK' : 'NER', zc - tw2 / 2 + th * 1.05, ty + 1, tw2 - th * 1.15);
-          x.globalAlpha = 1;
-        }
-        // svep över strängarna när du slår an
-        if (g.lastStrum && tNow - g.lastStrum.t < 320) {
-          const a = 1 - (tNow - g.lastStrum.t) / 320, up = g.lastStrum.dir === 'U', l0 = Math.min(...g.lastStrum.lanes), l1 = Math.max(...g.lastStrum.lanes);
-          const y0 = Y(up ? l1 : l0) + (up ? 10 : -10), y1 = Y(up ? l0 : l1) + (up ? -10 : 10), sx = zx0 - 10;
-          const sg = x.createLinearGradient(0, y0, 0, y1); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(1, up ? '#8af7d9' : accent);
-          x.globalAlpha = a; x.strokeStyle = sg; x.lineWidth = 10; x.lineCap = 'round';
-          x.beginPath(); x.moveTo(sx, y0); x.lineTo(sx, y1); x.stroke(); x.lineCap = 'butt';
-          arrow(sx, y1 + (up ? -6 : 6), 13, up, up ? '#8af7d9' : accent); x.globalAlpha = 1;
-        }
-        // gnistor och träfftexter
-        g.parts = g.parts.filter((pt) => pt.life > 0);
-        for (const pt of g.parts) {
-          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 0.25 * dt; pt.life -= 0.035 * dt;
-          x.globalAlpha = Math.max(0, pt.life); x.fillStyle = GH_LANE[pt.l];
-          x.beginPath(); x.arc(zc + pt.x * 4, Y(pt.l) + pt.y * 2, 3 + 2 * pt.life, 0, Math.PI * 2); x.fill();
-        }
-        x.globalAlpha = 1;
-        g.pops = g.pops.filter((pp) => tNow - pp.t < 700);
-        const pp = g.pops[g.pops.length - 1];
-        if (pp) { const a = (tNow - pp.t) / 700; x.globalAlpha = 1 - a; x.font = `800 ${Math.round(Math.min(30, W * 0.075))}px ${font}`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = pp.c; x.shadowBlur = 16; x.shadowColor = pp.c; x.fillText(pp.txt, zx1, bTop - rowGap - 30 - a * 24); x.shadowBlur = 0; x.globalAlpha = 1; }
-        return;
-      }
-      // ---- vågrät bana med studsande boll
-      if (p.orient === 'h') {
-        x.clearRect(0, 0, W, H);
-        const hitX = Math.max(58, W * 0.2), LOOKH = Math.max(7, Math.min(12, Math.floor((W - hitX - 8) / 36))), pps = (W - hitX - 8) / LOOKH;
-        const laneH = Math.min(H * 0.46, 270), top = Math.max(150, (H - laneH) / 2 + 60), bot = top + laneH;
-        const LY = (i) => top + i * (laneH / 5), XP = (pos) => hitX + (pos - now) * pps;
-        const rr = (X0, Y0, w0, h0, r0) => { x.beginPath(); if (x.roundRect) x.roundRect(X0, Y0, w0, h0, r0); else x.rect(X0, Y0, w0, h0); };
-        // underlag
-        const grd = x.createLinearGradient(0, top - 30, 0, bot + 30);
-        grd.addColorStop(0, 'rgba(30,24,60,0.55)'); grd.addColorStop(1, 'rgba(14,10,30,0.95)');
-        x.fillStyle = grd; rr(6, top - 30, W - 12, laneH + 60, 18); x.fill();
-        x.strokeStyle = 'rgba(255,255,255,0.08)'; x.lineWidth = 1; x.stroke();
-        // slag och taktstreck
-        for (let b = Math.floor((now - hitX / pps) / 2) * 2; b < now + LOOKH + 2; b += 2) {
-          const bx = XP(b); if (bx < 8 || bx > W - 8) continue; const bar = b % 8 === 0;
-          x.strokeStyle = bar ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.08)'; x.lineWidth = bar ? 2 : 1;
-          x.beginPath(); x.moveTo(bx, top - 26); x.lineTo(bx, bot + 26); x.stroke();
-        }
-        // strängar
-        for (let i = 0; i < 6; i++) { x.strokeStyle = GH_LANE[i]; x.globalAlpha = 0.4; x.lineWidth = 1 + (5 - i) * 0.4; x.beginPath(); x.moveTo(8, LY(i)); x.lineTo(W - 8, LY(i)); x.stroke(); }
-        x.globalAlpha = 1;
-        x.font = `700 11px ${font}`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#aba4d4';
-        ['E', 'A', 'D', 'G', 'B', 'e'].forEach((n, i) => x.fillText(n, 14, LY(i)));
-        // ackordbyten
-        for (const mk of g.marks) {
-          const mx = XP(mk.pos), a = (mx - hitX) / pps; if (a < -1 || mx > W + 80) continue;
-          const fade = Math.max(0, Math.min(1, (a - 0.3) / 1.5)); if (fade <= 0) continue;
-          x.globalAlpha = fade; x.strokeStyle = accent; x.lineWidth = 3; x.shadowBlur = 12; x.shadowColor = accent;
-          x.beginPath(); x.moveTo(mx, top - 26); x.lineTo(mx, bot + 26); x.stroke(); x.shadowBlur = 0;
-          const label = CHORD_DB[mk.chord].name; x.font = `800 22px ${font}`;
-          const tw = x.measureText(label).width, pw = tw + 20, ph = 30, py = bot + 34;
-          x.fillStyle = '#ffffff'; rr(mx - pw / 2, py, pw, ph, ph / 2); x.fill();
-          x.fillStyle = '#140f2a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(label, mx, py + ph / 2 + 1);
-          if (mk.part) { x.font = `700 11px ${font}`; x.fillStyle = accent; x.fillText(mk.part.toUpperCase(), mx, py + ph + 14); }
-          x.globalAlpha = 1;
-        }
-        // träfflinje och ringar
-        x.strokeStyle = accent; x.lineWidth = 3; x.shadowBlur = 16; x.shadowColor = accent;
-        x.beginPath(); x.moveTo(hitX, top - 28); x.lineTo(hitX, bot + 28); x.stroke(); x.shadowBlur = 0;
-        const r = Math.min(15, (laneH / 5) * 0.4, pps * 0.42);
-        for (let i = 0; i < 6; i++) {
-          const f = Math.max(0, 1 - (tNow - g.flash[i]) / 220);
-          x.beginPath(); x.arc(hitX, LY(i), r + 3, 0, Math.PI * 2);
-          x.fillStyle = f > 0 ? GH_LANE[i] : 'rgba(10,8,22,0.9)'; x.globalAlpha = f > 0 ? 0.35 + 0.65 * f : 1; x.fill(); x.globalAlpha = 1;
-          x.lineWidth = 2.5; x.strokeStyle = GH_LANE[i]; x.shadowBlur = f > 0 ? 20 * f : 4; x.shadowColor = GH_LANE[i]; x.stroke(); x.shadowBlur = 0;
-        }
-        // noter
-        for (let n = g.evs.length - 1; n >= 0; n--) {
-          const ev = g.evs[n], ex = XP(ev.pos);
-          if (ex < hitX - 50 || ex > W + 30 || ev.res === 'p' || ev.res === 'g' || ev.res === 'w') continue;
-          const miss = ev.res === 'm', l0 = Math.min(...ev.lanes), l1 = Math.max(...ev.lanes), up = ev.dir === 'U';
-          x.globalAlpha = miss ? 0.25 : 1;
-          if (ev.lanes.length > 1) { x.fillStyle = 'rgba(255,255,255,0.16)'; rr(ex - r * 0.35, LY(l0), r * 0.7, LY(l1) - LY(l0), r * 0.35); x.fill(); }
-          for (const l of ev.lanes) {
-            x.beginPath(); x.arc(ex, LY(l), r, 0, Math.PI * 2);
-            if (up) { x.fillStyle = 'rgba(10,8,22,0.92)'; x.fill(); x.lineWidth = Math.max(2, r * 0.28); x.strokeStyle = miss ? '#666' : GH_LANE[l]; x.stroke(); }
-            else { x.fillStyle = miss ? '#555' : GH_LANE[l]; x.fill(); x.beginPath(); x.ellipse(ex, LY(l) - r * 0.45, r * 0.5, r * 0.18, 0, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,0.45)'; x.fill(); }
-            x.font = `800 ${Math.round(r * 0.95)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-            x.fillStyle = up ? '#ffffff' : '#140f2a'; x.fillText(String(ev.frets[l]), ex, LY(l) + r * 0.06);
-          }
-          // riktningspil under noten
-          const ay = LY(l1) + r + 9, as = 6; x.fillStyle = '#ffffff'; x.beginPath();
-          if (up) { x.moveTo(ex, ay - as); x.lineTo(ex - as, ay + as * 0.6); x.lineTo(ex + as, ay + as * 0.6); }
-          else { x.moveTo(ex, ay + as); x.lineTo(ex - as, ay - as * 0.6); x.lineTo(ex + as, ay - as * 0.6); }
-          x.closePath(); x.fill(); x.globalAlpha = 1;
-        }
-        // bågar och boll: bollen hoppar från slag till slag och landar när du ska slå
-        const landY = top - 30;
-        let pi = -1; for (let i = 0; i < g.evs.length; i++) { if (g.evs[i].pos <= now) pi = i; else break; }
-        const start = { pos: -8, chord: null };
-        const hop = (a, b) => Math.min(landY - 14, (34 + (b.pos - a.pos) * 12) * (a.chord && a.chord !== b.chord ? 1.45 : 1));
-        for (let k = pi; k < pi + 4 && k + 1 < g.evs.length; k++) {
-          const a = k >= 0 ? g.evs[k] : start, b = g.evs[k + 1], h = hop(a, b), chg = !a.chord || a.chord !== b.chord;
-          x.globalAlpha = k === pi ? 0.9 : 0.5 - (k - pi) * 0.1; x.setLineDash([3, 6]); x.lineWidth = 2.5;
-          x.strokeStyle = chg ? accent : 'rgba(255,255,255,0.55)'; x.beginPath();
-          for (let t = 0; t <= 1.0001; t += 0.05) { const px = XP(a.pos + (b.pos - a.pos) * t), py = landY - h * 4 * t * (1 - t); if (t === 0) x.moveTo(px, py); else x.lineTo(px, py); }
-          x.stroke(); x.setLineDash([]);
-          // landningsplatta på nästa slag
-          x.globalAlpha = Math.max(0.15, x.globalAlpha); x.fillStyle = chg ? accent : 'rgba(255,255,255,0.6)';
-          x.beginPath(); x.ellipse(XP(b.pos), landY + 6, 9, 3, 0, 0, Math.PI * 2); x.fill();
-        }
-        x.globalAlpha = 1;
-        const nb = g.evs[pi + 1];
-        if (nb) {
-          const a = pi >= 0 ? g.evs[pi] : start, q = Math.max(0, Math.min(1, (now - a.pos) / (nb.pos - a.pos))), h = hop(a, nb), by = landY - h * 4 * q * (1 - q);
-          const squash = q < 0.06 ? 1 - q / 0.06 : 0;
-          const bg = x.createRadialGradient(hitX - 4, by - 4, 1, hitX, by, 13);
-          bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.45, accent2); bg.addColorStop(1, accent);
-          x.shadowBlur = 22; x.shadowColor = accent; x.fillStyle = bg;
-          x.beginPath(); x.ellipse(hitX, by, 12 * (1 + 0.25 * squash), 12 * (1 - 0.25 * squash), 0, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0;
-        }
-        // gnistor och träfftexter
-        g.parts = g.parts.filter((pt) => pt.life > 0);
-        for (const pt of g.parts) {
-          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 0.25 * dt; pt.life -= 0.035 * dt;
-          x.globalAlpha = Math.max(0, pt.life); x.fillStyle = GH_LANE[pt.l];
-          x.beginPath(); x.arc(hitX + Math.abs(pt.x) * 3 + pt.y * -0.5, LY(pt.l) + pt.x * 2, 3 + 2 * pt.life, 0, Math.PI * 2); x.fill();
-        }
-        x.globalAlpha = 1;
-        g.pops = g.pops.filter((pp) => tNow - pp.t < 700);
-        const pp = g.pops[g.pops.length - 1];
-        if (pp) { const a = (tNow - pp.t) / 700; x.globalAlpha = 1 - a; x.font = `800 ${Math.round(Math.min(30, W * 0.075))}px ${font}`; x.textAlign = 'left'; x.fillStyle = pp.c; x.shadowBlur = 16; x.shadowColor = pp.c; x.fillText(pp.txt, hitX + 24, top - 70 - a * 24); x.shadowBlur = 0; x.globalAlpha = 1; }
-        return;
-      }
-      // ---- rita banan
-      x.clearRect(0, 0, W, H);
-      const top = H * 0.05, hitY = H * 0.84, cx = W / 2, wB = Math.min(W * 0.96, 560), wT = wB * 0.26, sFar = 0.25;
-      const K = (a) => { const d = a / GH_LOOK, s = 1 / (1 + 3 * Math.max(d, -0.24)); return (s - sFar) / (1 - sFar); };
-      const yOf = (k) => top + (hitY - top) * k, wOf = (k) => wT + (wB - wT) * k;
-      const laneX = (i, k) => cx + ((i - 2.5) / 6) * wOf(k);
-      const kBot = K(-3.4);
-      // golv
-      const grd = x.createLinearGradient(0, top, 0, H);
-      grd.addColorStop(0, 'rgba(20,16,40,0.2)'); grd.addColorStop(1, 'rgba(20,16,40,0.95)');
-      x.beginPath(); x.moveTo(cx - wT / 2, top); x.lineTo(cx + wT / 2, top); x.lineTo(cx + wOf(kBot) / 2, yOf(kBot)); x.lineTo(cx - wOf(kBot) / 2, yOf(kBot)); x.closePath();
-      x.fillStyle = grd; x.fill();
-      // kanter
-      x.lineWidth = 3; x.shadowBlur = 14; x.shadowColor = accent;
-      for (const sgn of [-1, 1]) { x.strokeStyle = sgn < 0 ? accent : accent2; x.beginPath(); x.moveTo(cx + sgn * wT / 2, top); x.lineTo(cx + sgn * wOf(kBot) / 2, yOf(kBot)); x.stroke(); }
-      x.shadowBlur = 0;
-      // strängar som körfält
-      for (let i = 0; i < 6; i++) {
-        x.strokeStyle = GH_LANE[i]; x.globalAlpha = 0.22; x.lineWidth = 1 + (5 - i) * 0.25;
-        x.beginPath(); x.moveTo(laneX(i, 0), top); x.lineTo(laneX(i, kBot), yOf(kBot)); x.stroke();
-      }
-      x.globalAlpha = 1;
-      // taktslag och taktstreck
-      for (let b = Math.ceil(now / 2) * 2; b < now + GH_LOOK; b += 2) {
-        if (b < now - 3) continue;
-        const k = K(b - now), w = wOf(k), y = yOf(k), bar = b % 8 === 0;
-        x.strokeStyle = bar ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.1)'; x.lineWidth = bar ? 2.2 * k + 0.6 : 1;
-        x.beginPath(); x.moveTo(cx - w / 2, y); x.lineTo(cx + w / 2, y); x.stroke();
-      }
-      // ackordbyten
-      for (const mk of g.marks) {
-        const a = mk.pos - now; if (a < -2 || a > GH_LOOK) continue;
-        const k = K(a), w = wOf(k), y = yOf(k), sc = 0.45 + 0.55 * k, fade = Math.max(0, Math.min(1, (a - 2) / 3));
-        if (fade <= 0) continue;
-        x.globalAlpha = fade; x.strokeStyle = accent; x.lineWidth = 3 * sc; x.shadowBlur = 12; x.shadowColor = accent;
-        x.beginPath(); x.moveTo(cx - w / 2, y); x.lineTo(cx + w / 2, y); x.stroke(); x.shadowBlur = 0;
-        const label = CHORD_DB[mk.chord].name, fs = Math.round(24 * sc);
-        x.font = `800 ${fs}px ${font}`; const tw = x.measureText(label).width, ph = fs * 1.2, pw = tw + fs * 0.8;
-        const px = Math.max(4, cx - w / 2 - 8 - pw), py = y - ph / 2;
-        x.globalAlpha = Math.min(1, 0.45 + k) * fade; x.fillStyle = '#ffffff';
-        x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, ph / 2) : x.rect(px, py, pw, ph); x.fill();
-        x.fillStyle = '#140f2a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(label, px + pw / 2, py + ph / 2 + 1);
-        if (mk.part) { x.font = `700 ${Math.round(10 * sc + 2)}px ${font}`; x.fillStyle = accent; x.textAlign = 'right'; x.fillText(mk.part.toUpperCase(), px + pw, py - 8 * sc); }
-        x.globalAlpha = 1;
-      }
-      // träfflinje
-      for (let i = 0; i < 6; i++) {
-        const lx = laneX(i, 1), r = (wB / 6) * 0.34, f = Math.max(0, 1 - (tNow - g.flash[i]) / 220);
-        x.beginPath(); x.ellipse(lx, hitY, r, r * 0.62, 0, 0, Math.PI * 2);
-        x.fillStyle = f > 0 ? GH_LANE[i] : 'rgba(10,8,22,0.85)'; x.globalAlpha = f > 0 ? 0.35 + 0.65 * f : 1; x.fill(); x.globalAlpha = 1;
-        x.lineWidth = 3; x.strokeStyle = GH_LANE[i]; x.shadowBlur = f > 0 ? 24 * f : 6; x.shadowColor = GH_LANE[i]; x.stroke(); x.shadowBlur = 0;
-      }
-      // noter (bakifrån och fram)
-      const vis = g.evs.filter((ev) => ev.pos - now <= GH_LOOK && ev.pos - now >= -3 && ev.res !== 'p' && ev.res !== 'g' && ev.res !== 'w');
-      for (let n = vis.length - 1; n >= 0; n--) {
-        const ev = vis[n], k = K(ev.pos - now), y = yOf(k), w = wOf(k), r = (w / 6) * 0.33, miss = ev.res === 'm';
-        const l0 = Math.min(...ev.lanes), l1 = Math.max(...ev.lanes);
-        x.globalAlpha = miss ? 0.25 : Math.min(1, 0.35 + k * 1.2);
-        if (ev.lanes.length > 1) {
-          x.fillStyle = 'rgba(255,255,255,0.18)'; x.beginPath();
-          const bx = laneX(l0, k), bw = laneX(l1, k) - bx; x.roundRect ? x.roundRect(bx, y - r * 0.28, bw, r * 0.56, r * 0.28) : x.rect(bx, y - r * 0.28, bw, r * 0.56); x.fill();
-        }
-        for (const l of ev.lanes) {
-          const lx = laneX(l, k);
-          x.beginPath(); x.ellipse(lx, y, r, r * 0.62, 0, 0, Math.PI * 2);
-          const up = ev.dir === 'U';
-          if (up) { x.fillStyle = 'rgba(10,8,22,0.9)'; x.fill(); x.lineWidth = Math.max(2, r * 0.3); x.strokeStyle = miss ? '#666' : GH_LANE[l]; x.stroke(); }
-          else {
-            x.fillStyle = miss ? '#555' : GH_LANE[l]; x.fill();
-            x.beginPath(); x.ellipse(lx, y - r * 0.32, r * 0.5, r * 0.16, 0, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,0.5)'; x.fill();
-          }
-          // bandnummer: vilket band du trycker på den här strängen (0 = öppen)
-          if (r > 7 && ev.frets) {
-            x.font = `800 ${Math.round(r * 0.95)}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-            x.fillStyle = up ? '#ffffff' : '#140f2a'; x.fillText(String(ev.frets[l]), lx, y + r * 0.06);
-          }
-        }
-        // riktningspil
-        const ax = laneX((l0 + l1) / 2, k), as = r * 0.5;
-        x.fillStyle = '#ffffff'; x.beginPath();
-        if (ev.dir === 'U') { x.moveTo(ax, y - as - r * 0.7); x.lineTo(ax - as, y - r * 0.7); x.lineTo(ax + as, y - r * 0.7); }
-        else { x.moveTo(ax, y - r * 0.7 + as * 0.2); x.lineTo(ax - as, y - r * 0.7 - as); x.lineTo(ax + as, y - r * 0.7 - as); }
-        x.closePath(); x.fill();
-        x.globalAlpha = 1;
-      }
-      // gnistor
-      g.parts = g.parts.filter((pt) => pt.life > 0);
-      for (const pt of g.parts) {
-        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 0.25 * dt; pt.life -= 0.035 * dt;
-        x.globalAlpha = Math.max(0, pt.life); x.fillStyle = GH_LANE[pt.l];
-        x.beginPath(); x.arc(laneX(pt.l, 1) + pt.x * 3, hitY + pt.y * 3, 3 + 2 * pt.life, 0, Math.PI * 2); x.fill();
-      }
-      x.globalAlpha = 1;
-      // träfftexter
-      g.pops = g.pops.filter((pp) => tNow - pp.t < 700);
-      const pp = g.pops[g.pops.length - 1];
-      if (pp) { const a = (tNow - pp.t) / 700; x.globalAlpha = 1 - a; x.font = `800 ${Math.round(Math.min(34, W * 0.08))}px ${font}`; x.textAlign = 'center'; x.fillStyle = pp.c; x.shadowBlur = 16; x.shadowColor = pp.c; x.fillText(pp.txt, cx, hitY - 70 - a * 30); x.shadowBlur = 0; x.globalAlpha = 1; }
-    };
-    loop();
-    return () => cancelAnimationFrame(raf);
-  }, [phase, bpm]);
-
-  const curD = CHORD_DB[hud.cur];
-  return html`<div className="gh" role="dialog" aria-label="Guitar Hero-läge">
-    <div className="gh-top">
-      <button className="gh-x" onClick=${close} aria-label="Stäng">×</button>
-      <div className="gh-title"><b>${song.title}</b><span>${song.artist}</span></div>
-      <button className="gh-view" onClick=${() => setOrient(orient === 'f' ? 'v' : orient === 'v' ? 'h' : 'f')} aria-label="Byt bana" title="Byt bana">${orient === 'f' ? 'Hals' : orient === 'v' ? '↕' : '↔'}</button>
-      ${orient !== 'f' ? html`<button className="gh-view" onClick=${() => setView(view === 'grip' ? 'name' : 'grip')} aria-label="Växla mellan grepp och bara ackordnamn">${view === 'grip' ? 'Grepp' : 'Namn'}</button>` : null}
-      <div className="gh-score"><b className="mono">${hud.score.toLocaleString('sv-SE')}</b>
-        <span className=${'gh-mult m' + hud.mult}>x${hud.mult}</span></div>
-    </div>
-    <div className="gh-meter"><i style=${{ width: hud.meter * 100 + '%' }}></i></div>
-    <div className="gh-stage">
-      ${phase !== 'setup' ? html`<div className=${'gh-bar ' + (orient === 'f' ? 'name compact' : view)}>
-        <div className="gh-now">
-          <span className="gh-tag">Spela nu</span>
-          <span className="gh-pill">${curD.name}</span>
-          ${view === 'grip' && orient !== 'f' ? html`<small>${curD.fullName}</small>` : null}
-        </div>
-        ${view === 'grip' && orient !== 'f' ? html`<div className="gh-dg"><${Diagram} k=${hud.cur} easy=${easy} onClick=${() => engine.playChord(voicing(hud.cur, easy).frets)} /></div>` : null}
-        ${hud.next ? html`<div className="gh-next"><span>Nästa</span><b>${CHORD_DB[hud.next].name}</b>
-          ${view === 'grip' && orient !== 'f' ? html`<div className="gh-dg small"><${Diagram} k=${hud.next} easy=${easy} onClick=${() => engine.playChord(voicing(hud.next, easy).frets)} /></div>` : null}
-          <small>om ${hud.inBeats} slag</small></div>` : null}
-      </div>` : null}
-      <div className="gh-canvas" ref=${wrap}>
-        <canvas ref=${cv}></canvas>
-        ${phase !== 'setup' && hud.combo >= 4 ? html`<div className="gh-combo"><b>${hud.combo}</b><span>i rad</span></div>` : null}
-        ${hud.count ? html`<div className="gh-count" key=${hud.count}>${hud.count}</div>` : null}
-      </div>
-
-      ${phase === 'setup' ? html`<div className="gh-panel">
-        <h2>Guitar Hero-läge</h2>
-        <p className="muted">Ackordslagen rullar ner längs strängarna. Slå när de når de lysande ringarna längst ner. Fyllda noter är nedslag, ihåliga är uppslag.</p>
-        <div className="gh-modes">
-          ${[['tap', 'Tryck på skärmen', 'Tryck på den stora knappen eller mellanslag i takt.'], ['mic', 'Mikrofon', 'Appen hör när du slår an och kollar att det är rätt ackord. Var tyst under inräkningen.'], ['watch', 'Bara titta', 'Spela med på gitarren utan poäng.']].map(([id, t, d]) =>
-            html`<button key=${id} className="gh-mode" aria-pressed=${mode === id} onClick=${() => setMode(id)}><b>${t}</b><span>${d}</span></button>`)}
-        </div>
-        <div className="row between"><span className="label">Bana</span>
-          <div className="seg" role="group" aria-label="Bana">
-            <button aria-pressed=${orient === 'f'} onClick=${() => setOrient('f')}>Greppbräda</button>
-            <button aria-pressed=${orient === 'v'} onClick=${() => setOrient('v')}>Lodrät</button>
-            <button aria-pressed=${orient === 'h'} onClick=${() => setOrient('h')}>Vågrät</button>
-          </div></div>
-        ${orient === 'f' ? html`<p className="muted" style=${{ fontSize: 13, marginTop: -6 }}>Halsen ligger som när du håller gitarren. Nästa grepp faller ner och landar på rätt band när ackordet byts. Slå an när slagen når linjen i ljudhålet.</p>` : null}
-        <div className="row between"><span className="label">Felmarginal</span>
-          <div className="seg" role="group" aria-label="Felmarginal">
-            <button aria-pressed=${margin === 'stor'} onClick=${() => setMargin('stor')}>Stor</button>
-            <button aria-pressed=${margin === 'normal'} onClick=${() => setMargin('normal')}>Normal</button>
-            <button aria-pressed=${margin === 'liten'} onClick=${() => setMargin('liten')}>Liten</button>
-          </div></div>
-        ${orient !== 'f' ? html`<div className="row between"><span className="label">Visning</span>
-          <div className="seg" role="group" aria-label="Visning">
-            <button aria-pressed=${view === 'grip'} onClick=${() => setView('grip')}>Grepp och namn</button>
-            <button aria-pressed=${view === 'name'} onClick=${() => setView('name')}>Bara namn</button>
-          </div></div>` : null}
-        <div className="row between"><span className="label">Tempotrappa</span>
-          <div className="seg" role="group" aria-label="Tempotrappa">
-            <button aria-pressed=${ladder} onClick=${() => setLadder(true)}>På · ${ladderPct} %</button>
-            <button aria-pressed=${!ladder} onClick=${() => setLadder(false)}>Av</button>
-          </div></div>
-        ${ladder ? html`<p className="muted" style=${{ fontSize: 13, marginTop: -6 }}>Startar på ${ladderPct} % av originaltempot. Får du minst 80 % träffsäkerhet höjs tempot 5 % till nästa gång, ända upp till 100 %.</p>` : null}
-        <div className="row between"><span className="label">Tempo</span><${Bpm} value=${bpm} set=${setBpm} /></div>
-        ${mode !== 'watch' ? html`<details className="more"><summary>Fördröjning (${calib[mode === 'mic' ? 'mic' : 'tap']} ms)</summary>
-          <p className="muted" style=${{ fontSize: 13 }}>Säger appen ofta "sent" fast du slår i takt? Öka värdet. Säger den "tidigt"? Minska det.</p>
-          <label className="slider"><span>ms</span><input type="range" id="ghcal" min="-150" max="200" step="5" value=${calib[mode === 'mic' ? 'mic' : 'tap']} onInput=${(e) => setCalib(+e.target.value)} onChange=${() => {}} /><span>${calib[mode === 'mic' ? 'mic' : 'tap']}</span></label>
-        </details>` : null}
-        ${err ? html`<p className="gh-err">${err}</p>` : null}
-        <div className="row between">
-          <span className="muted mono" style=${{ fontSize: 12 }}>${best ? 'Rekord: ' + best.toLocaleString('sv-SE') : 'Inget rekord än'}</span>
-          <button className="play" onClick=${start}>${I.play}Starta</button>
-        </div>
-      </div>` : null}
-
-      ${phase === 'done' && result ? html`<div className="gh-panel gh-res">
-        <div className="gh-stars">${[1, 2, 3, 4, 5].map((n) => html`<span key=${n} className=${n <= result.stars ? 'on' : ''}>★</span>`)}</div>
-        <h2>${result.watch ? 'Låten är slut' : result.stars >= 4 ? 'Grymt spelat!' : result.stars >= 3 ? 'Snyggt!' : 'Bra kämpat!'}</h2>
-        ${result.watch ? html`<p className="muted">Bara titta-läget ger inga poäng. Välj Tryck eller Mikrofon nästa gång för att samla stjärnor.</p>` : html`
-        <div className="gh-big mono">${result.score.toLocaleString('sv-SE')}</div>
-        ${result.ladder ? html`<p className="gh-rec" style=${{ color: result.acc >= 0.8 ? '#2ee6b8' : '#aba4d4', fontSize: 14 }}>${result.acc >= 0.8 ? (result.pct < 100 ? 'Tempotrappa: ' + Math.min(100, result.pct + 5) + ' % nästa gång' : 'Du spelar i originaltempo!') : 'Nå 80 % träffsäkerhet så höjs tempot'}</p>` : null}
-        ${result.score > result.prevBest ? html`<p className="gh-rec">Nytt rekord!</p>` : html`<p className="muted">Rekord: ${result.prevBest.toLocaleString('sv-SE')}</p>`}
-        <div className="stats">
-          <div className="stat"><b>${Math.round(result.acc * 100)}%</b><span>träffsäkerhet</span></div>
-          <div className="stat"><b>${result.maxCombo}</b><span>längsta combo</span></div>
-          <div className="stat"><b style=${{ color: '#ffd23f' }}>${result.perfect}</b><span>perfekt</span></div>
-          <div className="stat"><b style=${{ color: '#ff6b5a' }}>${result.miss}</b><span>missar</span></div>
-        </div>`}
-        <div className="row" style=${{ justifyContent: 'flex-end' }}>
-          <button className="btn" onClick=${() => { setPhase('setup'); setResult(null); }}>Ändra inställningar</button>
-          <button className="play" onClick=${() => { setResult(null); start(); }}>${I.play}Spela igen</button>
-        </div>
-      </div>` : null}
-    </div>
-    <div className="gh-bottom">
-      ${phase === 'play' && mode === 'tap' ? html`<button className="gh-tap" onPointerDown=${(e) => { e.preventDefault(); tapNow(e); }}>SLÅ</button>` : null}
-      ${phase === 'play' && mode === 'mic' ? html`<div className="gh-mic"><span>Lyssnar på din gitarr</span><div className="gh-lvl"><i ref=${lvl}></i></div></div>` : null}
-      ${phase === 'play' && mode === 'watch' ? html`<div className="gh-mic"><span>Spela med på gitarren när noterna når ringarna</span></div>` : null}
-      ${phase === 'play' ? html`<button className="btn" onClick=${() => finish(true) || setPhase('setup')}>Avbryt</button>` : null}
-    </div>
-  </div>`;
-}
-
 /* ---------------------------------------------------------------- skank-animation */
 const STR_Y = [62, 79, 96, 113, 130, 147];
 function RightHand({ pose, tick = 0, w = 320 }) {
@@ -7760,7 +6675,6 @@ function LeftHand({ k, easy, pressed, tick = 0 }) {
     </g>` : null)}
   </svg>`;
 }
-const wvDownEven = (pat) => { let e = 0, o = 0; pat.forEach((d, i) => { if (d === 'D' || d === 'X') (i % 2 ? o++ : e++); }); return e >= o; };
 /* ---------------------------------------------------------------- tjack-vägen: nivåer */
 const TJ_LEVELS = [
   { id: 1, t: 'Bara ner', d: 'Ner på varje siffra. På & går handen upp i luften.', pat: ['D', '-', 'D', '-', 'D', '-', 'D', '-'] },
@@ -7770,17 +6684,6 @@ const TJ_LEVELS = [
   { id: 5, t: 'Byt ackord: Em C G D', d: 'Ett ackord per takt. Byt på sista uppslaget.', pat: ['D', '-', 'X', 'U', 'D', '-', 'X', 'U'], loop: ['Em', 'C', 'G', 'D'] },
 ];
 const tjDoneLoad = () => { try { return JSON.parse(localStorage.getItem('ng-tjdone') || '[]'); } catch (e) { return []; } };
-function MiniWave({ pat, chords }) {
-  const X = (i) => 8 + i * 14, M = 20, de = wvDownEven(pat);
-  return html`<svg viewBox="0 0 120 40" aria-hidden="true">
-    <rect x="0" y="16" width="120" height="8" rx="3" fill="var(--wv-band)" />
-    <path d=${(() => { let p = `M${X(0)} ${M}`; for (let i = 0; i < 7; i++) p += ` Q${X(i) + 7} ${(((i % 2 === 0) === de) ? M + 28 : M - 28)} ${X(i + 1)} ${M}`; return p; })()} fill="none" stroke="var(--leaf)" strokeWidth="2.4" />
-    ${pat.map((p, i) => p === '-' ? html`<g key=${i}><rect x=${X(i) - 4} y="16" width="8" height="8" fill="var(--wv-band)" /><circle cx=${X(i)} cy=${M} r="3.5" fill="none" stroke="var(--muted)" strokeWidth="1.2" strokeDasharray="2 2" /></g>`
-      : p === 'X' ? html`<rect key=${i} x=${X(i) - 4} y="16" width="8" height="8" rx="2" fill="#ff9a4a" />`
-      : html`<circle key=${i} cx=${X(i)} cy=${M} r=${p === 'D' ? 3.8 : 3} fill="var(--leaf)" />`)}
-    ${chords ? html`<text x="2" y="9" fontSize="9" fontWeight="800" fill="var(--text)" fontFamily="var(--f-display)">${chords.join(' ')}</text>` : null}
-  </svg>`;
-}
 function SkankStrip({ chordKey, easy }) {
   return html`<section>
     <div className="section-head"><h3>Så gör du, steg för steg</h3><p>Samma rörelse åtta gånger per takt</p></div>
@@ -7797,7 +6700,6 @@ function SkankStrip({ chordKey, easy }) {
 
 /* ---------------------------------------------------------------- mikrofon: tonhöjd och ackordkoll */
 const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // McLeod-metoden: normaliserad autokorrelation, väljer första starka toppen (undviker oktavfel)
 function detectPitch(buf, sr) {
   const N = buf.length; let e = 0;
@@ -7884,7 +6786,7 @@ function chromaFrom(an, freq) {
 }
 const chordPcs = (k, easy) => new Set(voicing(k, easy).frets.map((f, i) => (f < 0 ? null : (OPEN_MIDI[i] + f) % 12)).filter((x) => x !== null));
 const STR_NAME = ['E', 'A', 'D', 'G', 'B', 'e'];
-// Mikrofonkalibrering: rummets brusnivå och hur starkt din gitarr hörs. Används av stämmare, greppkoll och Guitar Hero.
+// Mikrofonkalibrering: rummets brusnivå och hur starkt din gitarr hörs. Används av stämmare, greppkoll m.fl.
 const SENS = { lag: 1.6, normal: 1, hog: 0.6 };
 function micCal() {
   let c = null; try { c = JSON.parse(localStorage.getItem('ng-mic-cal') || 'null'); } catch (e) {}
@@ -8872,12 +7774,13 @@ function App() {
   const [stepsOpen, setStepsOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
-  const [fold, setFold] = useState({});
+  // 3D-handen är öppen som standard; om användaren fäller ihop den kommer appen ihåg det
+  const [fold, setFold] = useState(() => { try { return { hand: localStorage.getItem('ng-hand-open') !== '0' }; } catch (e) { return { hand: true }; } });
+  const togFold = (k) => setFold((f) => { const n = { ...f, [k]: !f[k] }; if (k === 'hand') { try { localStorage.setItem('ng-hand-open', n.hand ? '1' : '0'); } catch (e) {} } return n; });
   // på mobilen ligger tunga delar hopfällda under en rubrik; på datorn visas allt som vanligt
   const Fold = (k, title, body) => !narrowM ? body() : html`<section key=${'f' + k} className="fold-sec">
-    <button className="fold-btn" aria-expanded=${!!fold[k]} onClick=${() => setFold((f) => ({ ...f, [k]: !f[k] }))}>${title}<span aria-hidden="true">${fold[k] ? '−' : '+'}</span></button>
+    <button className="fold-btn" aria-expanded=${!!fold[k]} onClick=${() => togFold(k)}>${title}<span aria-hidden="true">${fold[k] ? '−' : '+'}</span></button>
     ${fold[k] ? body() : null}</section>`;
-  const ghOpen = false;
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const [lefty, setLefty] = useState(() => lsGet('ng-lefty', '0') === '1');
@@ -9215,7 +8118,6 @@ function App() {
 
   useEffect(() => {
     const h = (e) => {
-      if (ghOpen) return;
       const tg = e.target.tagName; if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tg)) return;
       if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && tab === 'spela' && !e.altKey && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
@@ -9376,14 +8278,9 @@ function App() {
           ${song0.alt.legend.map(([l, k]) => html`<div key=${k} className="alt-row"><span>${l}</span><${BeatStrip} pattern=${song0.alt.pats[k]} accents=${song0.alt.accents} cur=${-1} /></div>`)}
           <p className="muted" style=${{ fontSize: 14, margin: '8px 0 0' }}>${song0.alt.note}</p></details>` : null}
       </section>` : null}
-      ${views.hand && !narrowM ? (() => html`<section className="card pr-chords" aria-label="Greppen i låten">
-        <div className="pr-chords-head"><span className="vb-lab">Greppen i låten</span><span className="muted">Klicka för att lyssna</span></div>
-        <div className="pr-chords-row">${[...new Set(bars.flatMap(barChords))].map((k) => html`<${Diagram} key=${k} k=${k} easy=${easy} selected=${shownChord === k}
-          onClick=${() => { setSelChord(k); hear(k); }} />`)}</div>
-      </section>`)() : null}
       </div>
 
-      ${views.hand ? Fold('hand', '3D-hand och ackordbyte', () => html`<${Hand3D} cur=${shownChord} next=${handNext} upcoming=${handUpcoming} easy=${easy} playing=${playing === 'song' && pos.bar >= 0} stepSec=${30 / (origOn ? song.bpm : bpm)}
+      ${views.hand ? Fold('hand', '3D-hand och ackordbyte', () => html`<${Hand3D} cur=${shownChord} next=${handNext} upcoming=${handUpcoming} easy=${easy} minis=${!views.pa} playing=${playing === 'song' && pos.bar >= 0} stepSec=${30 / (origOn ? song.bpm : bpm)}
         chords=${[...new Set(bars.flatMap(barChords))]}
         pulse=${marker === 'top' && views.pa ? null : html`<${HandPulse} bars=${bars} startBar=${startBar} playing=${playing === 'song'} mode="meter" />`} />`) : null}
       </div>
@@ -9713,9 +8610,9 @@ function App() {
   const stepLabel = (st) => st.k === 'tune' ? 'Stäm gitarren' : st.k === 'chord' ? 'Lär dig ' + CHORD_DB[st.c].name + ' tills greppkollen säger Rätt!'
     : st.k === 'chal' ? '1-minutsbyte ' + CHORD_DB[st.p[0]].name + ' ↔ ' + CHORD_DB[st.p[1]].name + ': minst ' + st.n + ' byten'
     : st.k === 'skank' ? 'Skanka 8 takter i Skank-skolan' : st.k === 'song' ? 'Spela ' + songTitle(st.s) + ' (hela låten)'
-    : st.k === 'solo' ? 'Spela en hel låt med "Appen spelar gitarren" avstängd' : st.n + ' stjärnor i ' + (st.s === 'any' ? 'valfri låt' : songTitle(st.s)) + ' i Guitar Hero';
+    : st.k === 'solo' ? 'Spela en hel låt med "Appen spelar gitarren" avstängd' : 'Spela en låt';
   const stepGo = (st) => st.k === 'tune' ? { tab: 'stam' } : st.k === 'chord' ? { tab: 'ackord', chord: st.c } : st.k === 'chal' ? { tab: 'spel', game: 'chal', pair: st.p }
-    : st.k === 'skank' ? { tab: 'skank', skank: true } : st.k === 'song' ? { tab: 'spela', song: st.s } : st.k === 'solo' ? { tab: 'spela' } : { tab: 'spela', song: st.s === 'any' ? undefined : st.s, gh: true };
+    : st.k === 'skank' ? { tab: 'skank', skank: true } : st.k === 'song' ? { tab: 'spela', song: st.s } : { tab: 'spela' };
   const planDone = (prog.planDay || 0), planDay = Math.min(PLAN.length, planDone + 1), pd = PLAN[planDay - 1];
   /* ---------- dagens lektion: ett steg i taget ---------- */
   const FNAME = { 1: 'Pekfingret', 2: 'Långfingret', 3: 'Ringfingret', 4: 'Lillfingret' };
@@ -9784,7 +8681,7 @@ function App() {
     const what = st.k === 'skank' ? { h: 'Reggae-skank', p: 'Skanka 8 takter i rad. Vågen visar när du ska slå.', b: 'Öppna skank-övningen' }
       : st.k === 'song' ? { h: songTitle(st.s), p: 'Spela hela låten med kompet.', b: 'Spela ' + songTitle(st.s) }
       : st.k === 'solo' ? { h: 'Spela själv', p: 'Stäng av "Appen spelar gitarren" och spela en hel låt.', b: 'Välj en låt' }
-      : { h: st.n + ' stjärnor', p: 'Få ' + st.n + ' stjärnor i ' + (st.s === 'any' ? 'valfri låt' : songTitle(st.s)) + ' i Guitar Hero.', b: 'Starta Guitar Hero' };
+      : { h: 'Spela en låt', p: 'Välj en låt och spela med kompet.', b: 'Välj en låt' };
     const sObj = st.k === 'song' ? INITIAL_SONGS.find((x) => x.id === st.s) : null;
     const sCh = sObj ? [...new Set(sObj.form.flatMap((p) => p.bars.flat()))] : [];
     const okSet = new Set(prog.chordsOk || []), newCh = sCh.filter((k) => !okSet.has(k) && !okSet.has(simpler(k)) && !(easy && okSet.has(simpler(k))));
@@ -10081,7 +8978,6 @@ function App() {
     ${jamMode === 'beat' ? html`<${BeatStudio} toast=${toast} onJam=${() => setJamMode('jam')} />` : JamOnly}
   </div>`;
 
-  const TABS = [['vag', 'Min väg', 'Väg'], ['spela', 'Spela låtar', 'Låtar'], ['spel', 'Spel', 'Spel'], ['skank', 'Skank-skola', 'Skank'], ['ackord', 'Ackordtabell', 'Ackord'], ['byten', 'Ackordbyten', 'Byten'], ['stam', 'Stämning', 'Stäm']];
   const NAV = [['vag', 'Idag', 'Idag'], ['spela', 'Låtar', 'Låtar'], ['jam', 'Jamma', 'Jamma'], ['skank', 'Rytm', 'Rytm'], ['bib', 'Bibliotek', 'Bibliotek']];
   const navOn = (id) => tab === id || (id === 'bib' && ['ackord', 'byten', 'spel', 'stam', 'guide', 'stat', 'riff'].includes(tab));
   const TabIcon = {
@@ -10125,7 +9021,7 @@ function App() {
     ${LessonView}
     ${lessonAway && !lesson ? html`<button className="ls-back" onClick=${() => openLesson(lessonAway)}>${I.play}Tillbaka till lektionen</button>` : null}
     ${playing ? html`<button className="fab" onClick=${toggle} aria-label="Stoppa">${I.stop}<span>Stoppa</span></button>` : null}
-    <div className=${'toasts' + (ghOpen ? ' gh-toasts' : '')} aria-live="polite">${toasts.map((t) => html`<div key=${t.id} className=${'toast' + (t.big ? ' big' : '')}><span className="x">${t.x}</span><div><b>${t.t}</b>${t.s ? html`<span>${t.s}</span>` : null}</div></div>`)}</div>
+    <div className="toasts" aria-live="polite">${toasts.map((t) => html`<div key=${t.id} className=${'toast' + (t.big ? ' big' : '')}><span className="x">${t.x}</span><div><b>${t.t}</b>${t.s ? html`<span>${t.s}</span>` : null}</div></div>`)}</div>
     ${skinOpen ? html`<div className="scrim" onClick=${(e) => e.target === e.currentTarget && setSkinOpen(false)}>
       <div className="modal settings"><div className="row between"><h3 style=${{ fontSize: 20 }}>Inställningar</h3><button className="btn" onClick=${() => setSkinOpen(false)}>Klar</button></div>
         <button className="set-row skin-tog" aria-expanded=${skinList} onClick=${() => setSkinList(!skinList)}>

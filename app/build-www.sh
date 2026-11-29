@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 rm -rf www && mkdir -p www/vendor/fonts
 cp ../index.html ../manifest.webmanifest www/
 [ -f ../sync-url.json ] && cp ../sync-url.json www/ || true
-cp -r ../icons ../audio ../hand ../video www/
+cp -r ../icons ../audio ../hand www/
 cp node_modules/react/umd/react.production.min.js node_modules/react-dom/umd/react-dom.production.min.js www/vendor/
 css=www/vendor/fonts.css; : > "$css"
 add() { # paket familj vikt
@@ -13,11 +13,13 @@ add() { # paket familj vikt
   cp "$f" www/vendor/fonts/
   printf "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url(fonts/%s) format('woff2')}\n" "$2" "$3" "$(basename "$f")" >> "$css"
 }
-for w in 400 500 600 700 800; do add outfit Outfit $w; done
+for w in 400 500 600 700 800; do add plus-jakarta-sans "Plus Jakarta Sans" $w; done
 for w in 500 700; do add jetbrains-mono "JetBrains Mono" $w; done
-for w in 500 600 700; do add fraunces Fraunces $w; done
-add corinthia Corinthia 400
-add corinthia Corinthia 700
+# Appens enda brödtext- och rubriktypsnitt måste finnas, annars visar telefonen Roboto
+for w in 400 500 600 700 800; do
+  grep -q "font-family:'Plus Jakarta Sans';font-style:normal;font-weight:$w;" "$css" || { echo "FEL: Plus Jakarta Sans $w saknas i $css" >&2; exit 1; }
+  [ -s "www/vendor/fonts/plus-jakarta-sans-latin-$w-normal.woff2" ] || { echo "FEL: plus-jakarta-sans-latin-$w-normal.woff2 saknas" >&2; exit 1; }
+done
 python3 - <<'PY'
 import re
 p='www/index.html'; s=open(p, encoding='utf-8').read()
