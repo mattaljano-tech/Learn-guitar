@@ -387,30 +387,35 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 
 
 
-/* Spela med: boll som landar på nästa ackord */
-.pa{position:relative;height:370px;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,color-mix(in oklab,var(--brass) 18%,var(--surface)),var(--surface) 70%);touch-action:manipulation}
-.pa-msg{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+/* Ackordrutan (Spela med): nu, nästa och därnäst i en rad, bollen studsar på slagen och hoppar till nästa ackord.
+   Måtten styrs av --pa-h (höjd), --pa-top (där ackordnamnen står) och --pa-dg (greppbildens bredd). */
+.pa{--pa-h:344px;--pa-top:80px;--pa-dg:128px;--pa-pill:26px;position:relative;height:var(--pa-h);overflow:hidden;border-radius:18px;background:var(--surface);touch-action:manipulation}
+.pa-msg{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:flex-end;align-items:baseline;gap:10px;font-size:13px;font-weight:600;color:var(--muted);z-index:2}
 .pa-msg b{color:var(--text)}
-.pa-part{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brass)}
-.pa-ball{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--brass-2) 45%,var(--brass));box-shadow:0 0 22px color-mix(in oklab,var(--brass) 80%,transparent);z-index:3;will-change:transform;pointer-events:none}
+.pa-part{font-size:13px;font-weight:700;color:var(--ember)}
 .pa-track{position:absolute;inset:0;will-change:transform}
-.pa-card{position:absolute;top:104px;width:40%;max-width:200px;transform:translateX(-50%);transform-origin:50% 0;display:grid;justify-items:center;gap:8px;will-change:transform,opacity}
-.pa-card .pill{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.2;padding:4px 18px;border-radius:999px;color:var(--text);transition:background .2s,color .2s}
-.pa-card.cur .pill{background:var(--text);color:var(--bg)}
-.pa-ball.center{left:50%;z-index:4}
-.pa::after{content:"";position:absolute;left:50%;top:84px;bottom:34px;width:2px;margin-left:-1px;background:linear-gradient(var(--brass),transparent);opacity:.25;pointer-events:none}
-.pa-card .dg{background:transparent;border:0;padding:0;width:100%}
+.pa-card{position:absolute;top:var(--pa-top);width:28%;transform:translateX(-50%);transform-origin:50% 0;display:grid;justify-items:center;gap:6px;will-change:transform,opacity}
+.pa-card .pill{font-family:var(--f-display);font-weight:800;font-size:var(--pa-pill);line-height:1.2;padding:2px 14px;border-radius:999px;border:2px solid var(--line);color:var(--muted);transition:background-color var(--m-hover) var(--m-ease-color),color var(--m-hover) var(--m-ease-color),border-color var(--m-hover) var(--m-ease-color)}
+.pa-card.cur .pill{background:var(--ember);border-color:var(--ember);color:var(--ember-ink)}
+.pa-card.nx .pill{color:var(--text)}
+.pa.soon .pa-card.nx .pill{border-color:var(--ember);color:var(--ember)}
+.pa-card .dg{background:transparent;border:0;padding:0;width:var(--pa-dg);box-shadow:none}
 .pa-card .dg:hover{border:0}
 .pa-card .dg .hd,.pa-card .dg .ft{display:none}
-.pa-card .dg svg{max-width:150px;margin:0 auto}
+.pa-card .dg svg{width:100%;margin:0 auto}
+.pa-in{font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pa.soon .pa-in{color:var(--ember);font-weight:800}
+/* bollen står ovanför det nuvarande ackordet (22 % in) och landar på dess namn */
+.pa-ball{position:absolute;left:22%;top:calc(var(--pa-top) - 20px);width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--ember);z-index:3;will-change:transform;pointer-events:none}
 .pa-dots{position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:4px}
-.pa-dots i{flex:1;height:7px;border-radius:4px;background:var(--surface-3);transition:background .08s}
-.pa-dots i.on{background:linear-gradient(90deg,var(--brass),var(--brass-2))}
-.pa-dots i.gap{margin-left:6px}
-.pa-count{position:absolute;top:56px;left:0;right:0;text-align:center;font-family:var(--f-display);font-weight:800;font-size:28px;color:var(--brass)}
+.pa-dots i{flex:1;height:6px;border-radius:3px;background:var(--surface-3);transition:background-color 80ms linear}
+.pa-dots i.on{background:color-mix(in oklab,var(--ember) 40%,var(--surface-3))}
+.pa-dots i.now{background:var(--ember)}
+.pa-dots i.gap{margin-left:8px}
+@media (max-width:760px){.pa{--pa-h:286px;--pa-top:70px;--pa-dg:94px;--pa-pill:21px}.pa-msg{top:12px}.pa-dots{bottom:12px}}
+@media (prefers-reduced-motion:reduce){.pa-ball{transform:none!important;width:12px;height:12px;margin-left:-6px;top:calc(var(--pa-top) - 16px)}}
 /* Skank: studsande boll */
 @keyframes tjack{0%{transform:scale(1.2)}100%{transform:scale(1)}}
-@media (max-width:760px){.pa{height:372px}.pa-card{top:96px}}
 
 /* Skank-animation */
 .panel{background:var(--surface-2);border-radius:14px;padding:10px;display:grid;gap:6px;min-width:0}
@@ -1046,9 +1051,6 @@ html.jam-stage .jam-mode{display:none}
   .lvl .mini{display:none}
 }
 /* Kompaktare spela-med-ruta, slagkomp direkt under och 3D-handen */
-.pa{height:300px}
-.pa-card{top:86px}
-.pa-card .dg svg{max-width:124px}
 .beatcard{padding:12px}
 .hand3d{padding:0;overflow:hidden;display:grid}
 .h3-stage{position:relative;aspect-ratio:720/456;background:radial-gradient(90% 70% at 50% 45%,color-mix(in oklab,var(--brass) 10%,var(--surface)),var(--surface) 75%)}
@@ -1061,12 +1063,6 @@ html.jam-stage .jam-mode{display:none}
 .now{position:relative}
 
 @media (max-width:760px){
-  .pa{height:248px}
-  .pa-card{top:62px;gap:6px}
-  .pa-card .pill{font-size:20px;padding:3px 14px}
-  .pa-card .dg svg{max-width:100px}
-  .pa-msg{top:10px}
-  .pa-dots{bottom:10px}
   .now{padding-right:96px}
   
   
@@ -1192,25 +1188,17 @@ details.tp-grid>.mixer{margin-top:14px}
 @container (min-width:900px){
   .practice.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
   .practice.split .hand3d{position:sticky;top:var(--sh-h,170px)}
-  .practice .pa{height:380px}
   .practice .h3-cap{grid-template-columns:110px minmax(0,1fr) 110px}
   .practice .h3-mini{width:110px}
   .practice .h3-mini b{font-size:20px}
   .practice .h3-mini .dg{width:96px;max-width:96px}
-  .practice .pa-card .dg svg{max-width:160px}
-  .practice .pa-card .pill{font-size:28px}
 }
 @media (min-width:761px){
-  .practice .pa{height:330px}
   
 }
 
 @media (min-width:1400px){.app.on-spela .fab{display:none}}
 
-/* Aktivt ackord tydligt, nästa nedtonat */
-.pa-card .pill{border:2px solid transparent}
-.pa-card:not(.cur) .pill{color:var(--muted);border-color:var(--line)}
-.pa-card.cur .pill{background:var(--ember);color:var(--ember-ink)}
 /* Vyknappar: tydligt på eller av */
 .vb-chip{border-style:dashed}
 .vb-chip.on{border-style:solid;background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -1364,7 +1352,6 @@ details.card.more{padding:18px 0 0}
 .game[aria-pressed="true"] b{color:var(--ember)}
 
 /* Låtrutan och handen: mjukare, utan kantlinje */
-.pa{border:0}
 .song.sel{border-color:transparent}
 .song.can{border-color:transparent}
 
@@ -1516,7 +1503,7 @@ details.card.more{padding:18px 0 0}
 .app.focus .card{border-top:0;padding-top:0}
 /* stående telefon: allt under varandra */
 @media (orientation:portrait){
-  .app.focus .pa{height:min(330px,40vh)}
+  .app.focus .pa{--pa-h:min(330px,40vh)}
 }
 /* liggande telefon och dator: ackord + slag till vänster, handen till höger */
 @media (orientation:landscape){
@@ -1531,16 +1518,13 @@ details.card.more{padding:18px 0 0}
   .app.focus .focusbar .bpm button{width:34px;height:34px}
   .app.focus .focusbar .tap{display:none}
   .app.focus .rec-btn{height:32px;padding:0 10px}
-  .app.focus .pa{height:calc(100vh - 160px);min-height:200px}
-  .app.focus .pa-card .dg svg{max-width:84px}
-  .app.focus .pa-card .pill{font-size:20px;padding:2px 14px}
+  .app.focus .pa{--pa-h:max(220px,calc(100vh - 160px));--pa-top:56px;--pa-dg:84px;--pa-pill:20px}
   .app.focus .h3-cap{display:none}
   .app.focus .hand3d .h3-stage{max-height:calc(100vh - 70px);aspect-ratio:auto;height:calc(100vh - 70px)}
   .app.focus .beat{padding:4px 0 3px}
 }
 @media (orientation:landscape) and (min-height:561px){
-  .app.focus .pa{height:min(420px,calc(100vh - 230px))}
-  .app.focus .pa-card .dg svg{max-width:150px}
+  .app.focus .pa{--pa-h:min(420px,calc(100vh - 230px))}
 }
 
 .app.focus,.app.focus main{overflow-x:hidden}
@@ -1575,7 +1559,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 /* Små rubriker i vanlig skrift, inte VERSALER */
 .label,.beat .t,.dg .badge,.tip .mark,.tstr .kind,.pa-part,.sk-lab,.ls-kicker,.ls-next small,.rc-chord small,.bx-verb,.bx-tips b,.bs-tip-k,.vb-lab,.ds-eyebrow,.h2-week-k{text-transform:none!important;letter-spacing:0!important;font-weight:700}
 /* Fyllda markeringar: en färg, ingen gradient */
-.beat.cur,.bar.cur,.pa-dots i.on,.plan-dots i.cur,.xpbar i{background:var(--brass)}
+.beat.cur,.bar.cur,.plan-dots i.cur,.xpbar i{background:var(--brass)}
 .plan-dots i.done,.xpbar.goal i,.h3-gauge .hp-fill,.h3-gauge .hp-fill.hot{background:var(--leaf)}
 .beat.tj.cur{background:#ff9a4a}
 /* Inga glödande fläckar, glödskuggor eller pulser som aldrig slutar */
@@ -1685,6 +1669,8 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 /* Låtvyn: huvud på en rad, segmentval, handen som scen */
 .sv{gap:14px;width:100%}
 .sv-head{display:flex;align-items:center;gap:6px;min-height:48px}
+/* mobil: huvudet stannar kvar under statusraden när man scrollar */
+@media (max-width:760px){.sv-head{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));z-index:9;background:var(--bg);margin-inline:-16px;padding-inline:16px;border-bottom:1px solid transparent}}
 .sv-back,.sv-more{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
 .sv-back{margin-left:-10px}
 .sv-back svg{width:24px;height:24px}
@@ -1703,16 +1689,31 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 .sv .h3-cap.only-pulse{border-top:0;padding:8px 2px 0}
 @media (max-width:760px){
   .sv{gap:10px}.sv-grid,.sv-left,.sv-right{gap:10px}
-  .sv-now{grid-template-columns:76px auto auto;gap:14px 22px}.sv-now .dg{width:76px}
-  .sv-cur{font-size:48px}
+  .sv-now{grid-template-columns:72px minmax(0,auto) minmax(0,1fr);gap:12px 16px}.sv-now>.dg{width:72px}
+  .sv-cur{font-size:44px}
+  .sv-next{padding-left:14px;gap:10px}.sv-next .dg{width:60px}
+  .sv-next b{font-size:26px}
 }
-.sv-now{display:grid;grid-template-columns:92px auto auto;justify-content:start;align-items:center;gap:16px 28px}
+.sv-now{display:grid;grid-template-columns:92px auto minmax(0,auto);justify-content:start;align-items:center;gap:16px 28px}
 .sv-now .dg{width:92px;padding:2px;background:transparent;border:0;box-shadow:none}
 .sv-now .dg .hd,.sv-now .dg .ft{display:none}
 .sv-cur{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;color:var(--ember)}
-.sv-next{margin:0;display:grid;padding-left:20px;border-left:1px solid var(--line)}
+/* nästa grepp: mindre och nedtonat, tydligare de två sista slagen före bytet (ingen puls, bara färg och full styrka) */
+.sv-next{display:grid;grid-template-columns:auto auto;align-items:center;gap:12px;padding-left:20px;border-left:2px solid var(--line);transition:border-color var(--m-hover) var(--m-ease-color)}
+.sv-next .dg{width:64px;opacity:.6;transition:opacity var(--m-hover) var(--m-ease-color)}
+.sv-next p{margin:0;display:grid}
 .sv-next small{font-size:13px;color:var(--muted)}
-.sv-next b{font-size:30px;font-weight:800;line-height:1.1}
+.sv-next b{font-size:30px;font-weight:800;line-height:1.1;color:var(--muted);transition:color var(--m-hover) var(--m-ease-color)}
+.sv-next .sv-in{font-weight:600;white-space:nowrap}
+.sv-next.near .dg{opacity:.85}
+.sv-next.near b{color:var(--text)}
+.sv-next.soon{border-left-color:var(--ember)}
+.sv-next.soon .dg{opacity:1}
+.sv-next.soon b,.sv-next.soon .sv-in{color:var(--ember)}
+.sv-next.soon .sv-in{font-weight:800}
+/* Hand / Ackord: litet segmentval ovanför scenen */
+.seg.sv-view{justify-self:start;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.sv-view button{min-height:36px;padding-inline:16px;text-align:center;font-size:13px}
 /* ackordlinjen, takt för takt (dator) */
 .barline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
 .bl-bar{display:grid;gap:2px;width:100%;min-height:54px;padding:8px 10px;text-align:left;border-left:1px solid color-mix(in oklab,var(--line) 70%,transparent);color:var(--text);border-radius:0;transition:background-color var(--m-hover) var(--m-ease-color)}
@@ -1748,6 +1749,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
   .sv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
   .sv-left{position:sticky;top:16px}
   .seg.sv-mode{max-width:520px;justify-self:start}
+  .sv-next .dg{width:76px}
   .sv-right{gap:20px}
 }
 /* låtvyns ⋯-ark: underifrån på mobil, mitt på skärmen på dator */

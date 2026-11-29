@@ -126,8 +126,10 @@ function App() {
   const [lefty, setLefty] = useState(() => lsGet('ng-lefty', '0') === '1');
   const [views, setViews] = useState(() => { try { return { pa: true, beat: true, hand: true, ...JSON.parse(lsGet('ng-views', '{}')) }; } catch (e) { return { pa: true, beat: true, hand: true }; } });
   const togView = (k) => { const n = { ...views, [k]: !views[k] }; setViews(n); lsSet('ng-views', JSON.stringify(n)); };
-  const [marker, setMarker] = useState(() => (lsGet('ng-marker', 'top') === 'top' ? 'top' : 'meter')); // top | meter
-  const pickMarker = (m) => { setMarker(m); lsSet('ng-marker', m); };
+  // Låtvyns scen: Hand (3D-handen) eller Ackord (ackordrutan med bollen). Sparas per enhet. Äldre val (bara ackordrutan på) blir Ackord.
+  const [svView, setSvViewS] = useState(() => { const v = lsGet('ng-sv-view', ''); if (v === 'hand' || v === 'ackord') return v;
+    try { const o = JSON.parse(lsGet('ng-views', '{}')); return o.ruta && o.hand === false ? 'ackord' : 'hand'; } catch (e) { return 'hand'; } });
+  const setSvView = (v) => { setSvViewS(v); lsSet('ng-sv-view', v); };
   const [vibe, setVibe] = useState(() => lsGet('ng-vibe', '1') !== '0');
   const [realSnd, setRealSnd] = useState(() => engine.useSamples);
   useEffect(() => { document.documentElement.classList.toggle('lefty', lefty); lsSet('ng-lefty', lefty ? '1' : '0'); }, [lefty]);
@@ -683,8 +685,7 @@ function App() {
         </div>` : null}
       </div>
       <div className="sheet-sec"><h4>Visa</h4>
-        <div className="row">${[['ruta', 'Ackordrutan'], ['beat', 'Komp'], ['hand', 'Hand']].map(([k, l]) => html`<button key=${k} className=${'vb-chip' + (views[k] ? ' on' : '')} aria-pressed=${!!views[k]} onClick=${() => togView(k)}>${l}</button>`)}</div>
-        ${views.hand && views.ruta ? html`<div className="row"><span className="vb-lab">Takten</span>${[['top', 'Boll i ackordrutan'], ['meter', 'Mätare vid handen']].map(([k, l]) => html`<button key=${k} className=${'vb-chip' + (marker === k ? ' on' : '')} aria-pressed=${marker === k} onClick=${() => pickMarker(k)}>${l}</button>`)}</div>` : null}
+        <div className="row"><button className=${'vb-chip' + (views.beat ? ' on' : '')} aria-pressed=${!!views.beat} onClick=${() => togView('beat')}>Komp</button></div>
       </div>
       <details className="more sheet-sec"><summary>Mixer och känsla</summary>
         <div className="tp-grid">
@@ -764,19 +765,25 @@ function App() {
         <button className=${'play' + (playing ? ' stop' : '')} onClick=${toggle}>${playing ? I.stop : I.play}${playing ? 'Stoppa' : 'Spela'}</button>
       </div>` : null}
 
-      <div className=${'practice sv-grid' + (views.hand ? '' : ' no-hand')}>
+      <div className=${'practice sv-grid sv-' + svView}>
         <div className="sv-left">
-          ${views.hand ? html`<${Hand3D} cur=${shownChord} next=${handNext} upcoming=${handUpcoming} easy=${easy} minis=${false} playing=${playingSong} stepSec=${30 / (origOn ? song.bpm : bpm)}
+          <div className="seg sv-view" role="group" aria-label="Visa greppen som">
+            ${[['hand', 'Hand'], ['ackord', 'Ackord']].map(([v, l]) => html`<button key=${v} type="button" aria-pressed=${svView === v} onClick=${() => setSvView(v)}>${l}</button>`)}</div>
+          ${svView === 'hand' ? html`<${Hand3D} cur=${shownChord} next=${handNext} upcoming=${handUpcoming} easy=${easy} minis=${false} playing=${playingSong} stepSec=${30 / (origOn ? song.bpm : bpm)}
             chords=${[...new Set(bars.flatMap(barChords))]}
-            pulse=${marker === 'top' && views.ruta ? null : html`<${HandPulse} bars=${bars} startBar=${startBar} playing=${playing === 'song'} mode="meter" />`} />` : null}
-          ${songCur && CHORD_DB[songCur] ? html`<div className="sv-now" aria-live="off">
+            pulse=${html`<${HandPulse} bars=${bars} startBar=${startBar} playing=${playing === 'song'} mode="meter" />`} />`
+          : html`<${PlayAlong} bars=${bars} startBar=${startBar} playing=${playing === 'song'} easy=${easy} meter=${song.meter || 4} />`}
+          ${svView === 'hand' && songCur && CHORD_DB[songCur] ? (() => { const left = playingSong && nxt ? nxt.beats : 0;
+            return html`<div className="sv-now" aria-live="off">
             <${Diagram} k=${songCur} easy=${easy} onClick=${() => hear(songCur)} />
             <b className="sv-cur">${CHORD_DB[songCur].name}</b>
-            ${nxt ? html`<p className="sv-next"><small>${playingSong ? 'nästa' : 'sedan'}</small><b>${CHORD_DB[nxt.chord].name}</b>${playingSong ? html`<small>om ${nxt.beats} ${nxt.beats === 1 ? 'slag' : 'slag'}</small>` : null}</p>` : null}
-          </div>` : null}
+            ${nxt ? html`<div className=${'sv-next' + (left === 1 ? ' soon' : left === 2 ? ' near' : '')}>
+              <${Diagram} k=${nxt.chord} easy=${easy} onClick=${() => hear(nxt.chord)} />
+              <p><small>${playingSong ? 'Nästa' : 'Sedan'}</small><b>${CHORD_DB[nxt.chord].name}</b>${playingSong ? html`<small className="sv-in">${'om ' + nxt.beats + ' slag'}</small>` : null}</p>
+            </div>` : null}
+          </div>`; })() : null}
         </div>
         <div className="sv-right">
-          ${views.ruta ? html`<${PlayAlong} bars=${bars} startBar=${startBar} playing=${playing === 'song'} easy=${easy} noBall=${marker !== 'top' && views.hand} />` : null}
           ${!origOn ? html`<${BarLine} bars=${bars} from=${lineFrom} n=${lineN} cur=${playingSong ? barIdx : -1} start=${startBar} off=${loop ? loop.from : 0} onPick=${jumpBar} />` : null}
           ${gameOpen && !origOn ? html`<${RhythmGame} song=${song} bars=${bars} bpm=${bpm} style=${style} easy=${easy} onBefore=${stopAll} onClose=${() => setGameOpen(false)} award=${award} />` : null}
           ${views.beat && !(gameOpen && !origOn) ? html`<section className="beatcard" aria-label="Komp">
