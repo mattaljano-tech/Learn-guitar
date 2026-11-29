@@ -202,6 +202,9 @@ function mergeProgress(a, b) {
   o.rate = { ...(b.rate || {}) }; Object.entries(a.rate || {}).forEach(([id, l]) => { const seen = new Set((o.rate[id] || []).map((r) => r.d + r.r + r.pct)); o.rate[id] = [...(o.rate[id] || []), ...l.filter((r) => !seen.has(r.d + r.r + r.pct))].sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0)).slice(-12); });
   o.seen = { ...(b.seen || {}) }; Object.entries(a.seen || {}).forEach(([k, v]) => { const w = o.seen[k]; if (!w || v.d > w.d || (v.d === w.d && v.n > w.n)) o.seen[k] = v; });
   o.v = Math.max(a.v || 0, b.v || 0) || undefined;
+  // Min repertoar: den senast satta statusen per låt vinner, bytenas historik slås ihop utan dubbletter
+  o.repSet = { ...(b.repSet || {}) }; Object.entries(a.repSet || {}).forEach(([id, v]) => { const w = o.repSet[id]; if (!w || (v && (v.t || 0) >= (w.t || 0))) o.repSet[id] = v; });
+  const cs = new Set(), chg = []; [...(Array.isArray(b.chg) ? b.chg : []), ...(Array.isArray(a.chg) ? a.chg : [])].filter((e) => e && e.p).sort((x, y) => (x.t || 0) - (y.t || 0)).forEach((e) => { const k = e.t + '|' + e.p + '|' + e.n; if (!cs.has(k)) { cs.add(k); chg.push(e); } }); o.chg = chg.slice(-600);
   ['quizCombo', 'quizRight', 'jams'].forEach((k) => { o[k] = Math.max(a[k] || 0, b[k] || 0); });
   return o;
 }

@@ -44,6 +44,9 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const DAILY_GOAL = 60;
 // Dagens övningar loggas som taggar per dag (stämt, ackord rätt, byten, skank, låt)
 const addTag = (n, t) => { n.daily = n.daily || {}; const d = today(); n.daily[d] = [...new Set([...(n.daily[d] || []), t])]; };
+// 1-minutsbytet: dagens tagg som förut, och dessutom varje resultat med tid (n.chg) så att Min repertoar kan rita kurvan.
+// Äldre resultat finns bara som taggar (chal:A-B:antal per dag) och läses in därifrån.
+const chalTag = (n, k, cnt) => { addTag(n, 'chal:' + k + ':' + cnt); if (cnt > 0) n.chg = [...(Array.isArray(n.chg) ? n.chg : []), { t: Date.now(), d: today(), p: k, n: cnt }].slice(-600); };
 /* Låtstegen: en enda väg i kapitel. Kapitel 1 tar dig från två ackord till hela låtar på 14 dagar,
    kapitel 2–4 fortsätter med plock, tempo och barré. Varje dag slutar med en låt.
    Stegtyper: tune, chord {c, easy}, chal {p, n}, tj {lv} (Tjack-vägen), skank, riff {r}, takt {p, bpm} (byten mot metronom),
@@ -179,7 +182,7 @@ const streakOf = (days) => {
 const bestPair = (p, a, b) => Math.max(p.best[a + '-' + b] || 0, p.best[b + '-' + a] || 0);
 // v: 3 = planen i kapitel (Låtstegen). Äldre sparad data flyttas i progFrom.
 const EMPTY = { v: 3, xp: 0, days: [], dayXp: {}, missions: [], badges: [], best: {}, songs: [], tuned: [], quizCombo: 0, quizRight: 0, skank8: false, solo: false, ghBest: {}, ghStars: {},
-  planDay: 0, planAt: '', planMoved: 0, planSkip: {}, planStars: {}, rate: {}, seen: {} };
+  planDay: 0, planAt: '', planMoved: 0, planSkip: {}, planStars: {}, rate: {}, seen: {}, repSet: {}, chg: [] };
 /* Flytta gammal data (tvåveckorsplanen, v2) till Låtstegen (v3) utan att något går förlorat:
    - klara dagar behålls som klara dagar (planDay), utan stjärnor eftersom de inte mättes ärligt.
      De är överförda (planMoved): du fortsätter på rätt dag, men nya låtar i de dagarna som du aldrig spelat visas inte som klara
@@ -188,7 +191,9 @@ const EMPTY = { v: 3, xp: 0, days: [], dayXp: {}, missions: [], badges: [], best
    - genomspelade låtar (songs), XP, märken, rekord och dagbok rörs inte */
 function progFrom(raw) {
   const p = { ...EMPTY, ...(raw || {}) };
-  ['dayXp', 'best', 'planSkip', 'planStars', 'rate', 'seen'].forEach((k) => { p[k] = { ...(p[k] || {}) }; });
+  ['dayXp', 'best', 'planSkip', 'planStars', 'rate', 'seen', 'repSet'].forEach((k) => { p[k] = { ...(p[k] || {}) }; });
+  // Min repertoar: manuell status per låt (repSet) och 1-minutsbytenas historik (chg) saknas i äldre data och får tomma standardvärden
+  p.chg = Array.isArray(p.chg) ? p.chg.filter((e) => e && e.p && e.n > 0) : [];
   if ((raw && raw.v) >= 3) return p;
   const old = Math.max(0, Math.min(PLAN.length, +(raw && raw.planDay) || 0));
   p.planDay = old; p.planMoved = old;
