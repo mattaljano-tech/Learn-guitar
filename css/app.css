@@ -124,7 +124,7 @@ header.top{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs button{padding:8px 13px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
 .tabs button:hover{color:var(--text);background:var(--surface)}
-.tabs button[aria-selected="true"]{color:var(--brass-ink);background:linear-gradient(135deg,var(--brass),var(--brass-2))}
+.tabs button[aria-current="page"]{color:var(--brass-ink);background:var(--brass)}
 .quick{display:flex;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--muted)}
 .chip:hover{color:var(--text);border-color:var(--faint)}
@@ -138,8 +138,10 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .muted{color:var(--muted)}
 
 /* Play layout */
-.desk{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
-.songs{display:grid;gap:6px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+/* Låtlistan är en egen sida (Låtar); låtvyn visas när man valt en låt. På ultrabred skärm står listan som en smal spalt bredvid. */
+.songs{display:grid;gap:6px;width:100%;max-width:760px;margin:0 auto}
+.desk:not(.picking) .songs,.desk.picking .stage{display:none}
 
 /* Låtbiblioteket */
 .songs.lib{grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
@@ -152,7 +154,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-chips::-webkit-scrollbar{display:none}
 .lib-chips button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 12px;font:600 13px/1 var(--f-body)}
 .lib-chips button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
-.lib-h{font:700 12px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--brass);margin:12px 2px 2px}
+.lib-h{font:700 14px/1.2 var(--f-body);color:var(--muted);margin:14px 2px 2px}
 .lib-h.ok{color:var(--leaf)}
 .lib-sec{display:grid}
 .lib-row{position:relative;border-top:1px solid color-mix(in oklab,var(--line) 70%,transparent)}
@@ -161,6 +163,8 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-row.sel .lib-hit{background:color-mix(in oklab,var(--brass) 10%,transparent)}
 .lib-resume{background:var(--surface);border:1px solid var(--line);padding:10px}
 .lib-cv{width:38px;height:38px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font:800 13px/1 var(--f-body)}
+/* inga initialrutor i listan: titel, artist och ackord räcker */
+.lib-hit .lib-cv{display:none}
 .lib-tx{flex:1;min-width:0;display:grid;gap:2px}
 .lib-tx b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -172,7 +176,8 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-row:has(.del) .lib-hit{padding-right:34px}
 .lib-empty{padding:16px 4px}
 .lib,.lib-sec,.lib-row,.lib-hit,.lib-resume,.lib-search{box-sizing:border-box;max-width:100%;min-width:0}
-@media (min-width:761px){.songs.lib .lib-ch{display:none}.songs.lib{padding-right:8px}
+@media (min-width:2400px) and (min-height:1100px){.desk{grid-template-columns:300px minmax(0,1fr)}.mbar.song-bar{margin-left:322px;width:auto;max-width:none}.desk .songs,.desk:not(.picking) .songs{display:grid;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin;margin:0}.desk.picking .stage{display:grid}
+  .songs.lib .lib-ch{display:none}.songs.lib{padding-right:8px}
   .songs.lib .lib-cv{width:30px;height:30px;font-size:12px;border-radius:8px}
   .songs.lib .lib-hit,.songs.lib .lib-resume{padding:6px 4px;gap:10px}
   .songs.lib .lib-resume{padding:8px}
@@ -181,7 +186,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
   .songs.lib .lib-ok{font-size:0}.songs.lib .lib-ok::after{content:'✓';font-size:12px}
   .songs.lib .lib-search{height:38px}.songs.lib .lib-search input{font-size:14px}
   .songs.lib .lib-chips button{font-size:12px;padding:5px 10px}
-  .songs.lib .lib-h{margin-top:8px;font-size:12px}}
+  .songs.lib .lib-h{margin-top:8px;font-size:13px}}
 .song{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid transparent;position:relative}
 .song:hover{background:var(--surface)}
 .song.sel{background:var(--surface-2);border-color:var(--line)}
@@ -428,8 +433,10 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 /* Bred skärm: menyn som en lodrät sidopanel till vänster */
 .tab-ic{display:none}
 @media (min-width:1400px){
-  .app{padding-left:248px}
-  header.top{position:fixed;top:0;left:0;bottom:0;width:248px;border-bottom:0;border-right:1px solid var(--line);overflow-y:auto}
+  /* sidomenyn och innehållet hålls ihop och centreras tillsammans, så att det inte blir ett tomrum mellan dem på ultrabred skärm */
+  .app{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;max-width:1608px;margin:0 auto}
+  header.top{grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;border-bottom:0;border-right:1px solid var(--line);overflow-y:auto}
+  .app>main{grid-column:2;grid-row:1;width:100%;box-sizing:border-box}
   header.top>.wrap.top-in{max-width:none;margin:0;padding:24px 16px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:24px;min-height:100%;box-sizing:border-box}
   .brand{margin-right:0}
   .brand small{max-width:170px}
@@ -437,8 +444,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
   .tabs button{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:15px;text-align:left}
   .tab-ic{display:block;width:20px;height:20px;flex:none}
   .quick{margin-top:auto;flex-wrap:wrap}
-  .quick .lvl{width:100%;justify-content:flex-start}
-  .toasts{left:calc(50% + 124px)}
+  .nav-mer{margin-top:4px}
 }
 /* Dagens lektion och ny startsida */
 .home{display:grid;gap:22px;max-width:640px;margin:0 auto;width:100%}
@@ -968,7 +974,7 @@ html.jam-stage .jam-mode{display:none}
 
 @media (max-width:760px){
   .tabs{display:none}
-  .bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in oklab,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(4px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+  .bottomnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in oklab,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(4px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
   .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:52px;border-radius:12px;font-size:12px;font-weight:700;color:var(--muted)}
   .bottomnav svg{width:22px;height:22px}
   .bottomnav button[aria-current="page"]{color:var(--brass);background:color-mix(in oklab,var(--brass) 12%,transparent)}
@@ -986,7 +992,6 @@ html.jam-stage .jam-mode{display:none}
 
 @media (max-width:860px){
   .desk{grid-template-columns:1fr}
-  .songs{position:static;max-height:none;overflow:visible;padding-right:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
   .song{background:var(--surface);border-color:var(--line);height:100%}
   .song.sel{border-color:var(--brass);background:color-mix(in oklab,var(--brass) 8%,var(--surface))}
   .add{display:flex;align-items:center;justify-content:center;min-height:64px}
@@ -1098,11 +1103,6 @@ details.tp-grid>.mixer{margin-top:14px}
   .quick{gap:6px;margin-left:auto}
   .quick .chip,.quick .lvl{padding-top:6px;padding-bottom:6px}
   .desk{grid-template-columns:minmax(0,1fr)}
-  .songs{display:none!important}
-  .desk.picking .songs{display:grid!important;position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;max-height:none;align-content:start;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
-  /* menyn längst ner ska synas ovanpå låtlistan, så att man kan gå därifrån */
-  body:has(.desk.picking) .bottomnav{z-index:60}
-  .desk.picking .songs.lib{padding-bottom:calc(92px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))!important}
   .sheet-head{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;position:sticky;top:calc(-8px - var(--safe-area-inset-top,env(safe-area-inset-top,0px)));background:var(--bg);padding-block:10px;z-index:1}
   .sheet-head h3{font-size:20px}
   .chip.pick-song{display:inline-flex;margin-top:10px;color:var(--brass);border-color:color-mix(in oklab,var(--brass) 50%,transparent)}
@@ -1592,6 +1592,153 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 
 /* Loggan: en kort bit av bandet bredvid namnet. Fast höjd, så att sidhuvudet inte växer */
 @media (max-width:760px){.top-in{padding-block:6px}}
+/* ---------- Låtstegen: navigering, Idag-passet och låtvyn (alternativ C) ----------
+   Nya klasser, definierade en gång här. Inga lådor: rader med tunna linjer, en huvudknapp per vy. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico-chip{width:38px;height:38px;padding:0;justify-content:center}
+.ico-chip svg{width:18px;height:18px}
+.chip.streak{gap:4px;padding:0 12px;height:38px;font-weight:700}
+.chip.streak svg{width:15px;height:15px}
+.chip.streak.hot{color:var(--ember)}
+@media (min-width:761px){.quick .mob-only{display:none}}
+/* tillbaka-knapp överst i undervyerna */
+.sub-back{justify-self:start;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 0;margin-bottom:-14px;font-weight:700;font-size:15px;color:var(--muted);border-radius:10px}
+.sub-back svg{width:20px;height:20px}
+.sub-back:hover{color:var(--text)}
+/* Öva och Mer: rader */
+.rowlist{list-style:none;margin:0;padding:0;display:grid;max-width:760px}
+.rowlist li+li{border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.rowlist-b{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 4px;text-align:left;border-radius:10px;color:var(--text)}
+.rowlist-b>span{display:grid;gap:3px;flex:1;min-width:0}
+.rowlist-b b{font-size:18px;font-weight:700}
+.rowlist-b small{font-size:14px;color:var(--muted)}
+.row-go{width:20px;height:20px;flex:none;color:var(--faint)}
+/* Idag: din nästa låt, dagens pass och Låtstegen */
+.home.today{max-width:720px;gap:28px}
+.today-hand figcaption b{font-size:24px}
+@media (min-width:761px){.today-hand{aspect-ratio:16/7}}
+.pass{display:grid;gap:12px}
+.pass-h{font-size:20px;font-weight:800;display:flex;align-items:baseline;gap:10px;margin:0}
+.pass-h span{font-size:14px;font-weight:600;color:var(--muted)}
+.pass-steps{list-style:none;margin:0 0 4px;padding:0;display:grid}
+.pass-steps li+li{border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.pass-steps button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 2px;text-align:left;color:var(--text);border-radius:10px}
+.pass-steps .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--surface-2);color:var(--muted)}
+.pass-steps .n svg{width:15px;height:15px}
+.pass-steps .t{display:grid;gap:2px;min-width:0}
+.pass-steps .t b{font-size:16px;font-weight:700}
+.pass-steps .t small{font-size:13px;color:var(--muted)}
+.pass-steps .m{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pass-steps .cur .n{background:var(--ember);color:var(--ember-ink)}
+.pass-steps .done .n{background:var(--surface-2);color:var(--leaf)}
+.pass-steps .done .t b{color:var(--muted)}
+.ladder-sec{display:grid;gap:8px}
+.ladder-head{display:flex;align-items:baseline;gap:10px}
+.ladder-head h2{font-size:20px;font-weight:800;margin:0}
+.ladder-head span{font-size:14px;color:var(--muted)}
+/* stegen i sidled: en kort linje ovanför varje låt, ingen ruta */
+.ladder{list-style:none;margin:0 -16px;padding:2px 16px 8px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.ladder li{flex:none;width:148px;scroll-snap-align:start}
+.ladder-b{display:grid;gap:4px;align-content:start;width:100%;height:100%;padding:10px 2px 6px;text-align:left;color:var(--text);border-top:3px solid var(--line);border-radius:0}
+.ladder-st{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.ladder-st svg{width:12px;height:12px}
+.ladder-b b{font-size:15px;font-weight:700;line-height:1.25}
+.ladder-ch{font-size:13px;color:var(--muted)}
+.ladder-ch em{font-style:normal;font-weight:700;color:var(--ember)}
+.ladder-b.nu{border-top-color:var(--ember)}
+.ladder-b.nu .ladder-st{color:var(--ember)}
+.ladder-b.klar{border-top-color:var(--leaf)}
+.ladder-b.klar b{color:var(--muted)}
+.ladder-sec .ls-link{justify-self:start;padding-left:0}
+/* Låtvyn: huvud på en rad, segmentval, handen som scen */
+.sv{gap:14px;width:100%}
+.sv-head{display:flex;align-items:center;gap:6px;min-height:48px}
+.sv-back,.sv-more{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
+.sv-back{margin-left:-10px}
+.sv-back svg{width:24px;height:24px}
+.sv-more svg{width:20px;height:20px}
+.sv-back:hover,.sv-more:hover{background:var(--surface-2)}
+.sv-title{flex:1;min-width:0;display:grid}
+.sv-title h2{font-size:20px;font-weight:800;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-title span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-easy{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+.sv-easy.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg.sv-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;justify-self:stretch}
+.seg.sv-mode button{text-align:center;min-height:40px;padding-inline:6px}
+.sv-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.sv-left,.sv-right{display:grid;gap:14px;min-width:0;align-content:start}
+.sv .card.hand3d{padding:0;border:0;background:transparent}
+.sv .h3-cap.only-pulse{border-top:0;padding:8px 2px 0}
+@media (max-width:760px){
+  .sv{gap:10px}.sv-grid,.sv-left,.sv-right{gap:10px}
+  .sv-now{grid-template-columns:76px auto auto;gap:14px 22px}.sv-now .dg{width:76px}
+  .sv-cur{font-size:48px}
+}
+.sv-now{display:grid;grid-template-columns:92px auto auto;justify-content:start;align-items:center;gap:16px 28px}
+.sv-now .dg{width:92px;padding:2px;background:transparent;border:0;box-shadow:none}
+.sv-now .dg .hd,.sv-now .dg .ft{display:none}
+.sv-cur{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;color:var(--ember)}
+.sv-next{margin:0;display:grid;padding-left:20px;border-left:1px solid var(--line)}
+.sv-next small{font-size:13px;color:var(--muted)}
+.sv-next b{font-size:30px;font-weight:800;line-height:1.1}
+/* ackordlinjen, takt för takt (dator) */
+.barline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.bl-bar{display:grid;gap:2px;width:100%;min-height:54px;padding:8px 10px;text-align:left;border-left:1px solid color-mix(in oklab,var(--line) 70%,transparent);color:var(--text);border-radius:0;transition:background-color var(--m-hover) var(--m-ease-color)}
+.bl-bar b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-bar small{font-size:12px;color:var(--faint)}
+.bl-bar.cur{background:var(--surface-2);box-shadow:inset 0 -3px 0 var(--ember)}
+.bl-bar.cur b{color:var(--ember)}
+.bl-bar.start{box-shadow:inset 0 -3px 0 var(--line)}
+@media (max-width:760px){.barline{display:none}}
+/* tidslinjen över delarna */
+.partline{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pl-part{display:grid;gap:6px;min-width:44px;padding:6px 0;text-align:left;color:var(--muted);font-size:12px;font-weight:600;border-radius:6px}
+.pl-part i{display:block;height:6px;border-radius:3px;background:var(--surface-3);transition:background-color var(--m-hover) var(--m-ease-color)}
+.pl-part>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:1px}
+.pl-part.now i{background:color-mix(in oklab,var(--ember) 45%,var(--surface-3))}
+.pl-part[aria-pressed="true"]{color:var(--ember);font-weight:800}
+.pl-part[aria-pressed="true"] i{background:var(--ember)}
+.sv-tempo{margin:0;font-size:13px;color:var(--muted)}
+.sv-tempo b{color:var(--text)}
+.sv-tempo .ls-link{font-size:13px;padding:4px}
+.sv .beatcard{border-top:0;padding-top:0}
+/* spelpanelen: fast längst ner även på dator (på mobil ligger den ovanför menyn) */
+@media (min-width:761px){
+  .mbar.song-bar{display:flex;flex-wrap:nowrap;position:sticky;bottom:0;z-index:16;gap:14px;align-items:center;padding:12px 0 16px;background:color-mix(in oklab,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);width:100%;max-width:1240px;margin:0 auto}
+  .mbar.song-bar .play{min-width:240px;justify-content:center;height:52px}
+  .mbar.song-bar .song-prog{flex:1;flex-basis:auto;order:3}
+}
+/* dator och ultrabred: två spalter, handen och greppet till vänster, ackordlinje, komp och delar till höger */
+@media (min-width:1000px){
+  .sv{max-width:1240px;margin:0 auto}
+  .sv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+  .sv-left{position:sticky;top:16px}
+  .seg.sv-mode{max-width:520px;justify-self:start}
+  .sv-right{gap:20px}
+}
+/* låtvyns ⋯-ark: underifrån på mobil, mitt på skärmen på dator */
+.scrim.sheet-scrim{align-items:flex-end;padding:0;z-index:58}
+.sheet{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:18px 18px 0 0;padding:0 18px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:grid;gap:16px;border-top:1px solid var(--line)}
+@media (min-width:761px){.scrim.sheet-scrim{align-items:center;padding:16px}.sheet{border-radius:18px;border:1px solid var(--line);max-height:86vh}}
+.sheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--surface);padding:16px 0 8px;z-index:1}
+.sheet-top h3{font-size:20px;font-weight:800;margin:0}
+.sheet-top h3:focus{outline:none}
+.sheet-top p{margin:2px 0 0;font-size:13px}
+.sheet-sec{display:grid;gap:10px;padding-top:14px;border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.sheet-sec h4{font-size:14px;font-weight:700;color:var(--muted);margin:0}
+.sheet-sec .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet .chart{border:0;padding:0}
+/* på/av som riktiga reglage */
+.sw-row{display:flex;align-items:center;gap:12px;min-height:40px;font-size:14px}
+.sw-row input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--surface-3);position:relative;margin:0;cursor:pointer;transition:background-color var(--m-hover) var(--m-ease-color)}
+.sw-row input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform var(--m-release) var(--m-spring-snap)}
+.sw-row input:checked{background:var(--ember)}
+.sw-row input:checked::after{transform:translateX(18px)}
+@media (prefers-reduced-motion:reduce){.sw-row input::after{transition:none}}
+.tip-line{margin:0;font-size:15px;line-height:1.5}
+.lib-title{margin:0 0 4px}
+.byt-page{max-width:900px}
+
 /* ===== better-design: systemlager (var <style id="bd-system">) ===== */
 /* ===== better-design: systemlager. Värdena står i DESIGN.md, ändra dem där och här samtidigt. ===== */
 :root{
