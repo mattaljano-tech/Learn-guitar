@@ -8808,7 +8808,7 @@ function App() {
   const pickView = (v) => { setSongView(v); try { localStorage.setItem('ng-songview', v); } catch (e) {} };
   const resetPat = () => { const nx = { ...patOv }; delete nx[song0.id]; setPatOv(nx); try { localStorage.setItem('ng-pat', JSON.stringify(nx)); } catch (e) {} };
   const capoN = song.capo ? +((/capo\s*(\d+)/i.exec(song.capo) || [])[1] || 0) : 0;
-  const [capoOn, setCapoOn] = useState(() => { try { return localStorage.getItem('ng-capo') === '1'; } catch (e) { return false; } });
+  const [capoOn, setCapoOn] = useState(() => { try { return localStorage.getItem('ng-capo') !== '0'; } catch (e) { return true; } });
   const toggleCapo = () => { const v = !capoOn; setCapoOn(v); try { localStorage.setItem('ng-capo', v ? '1' : '0'); } catch (e) {} if (playing === 'song') engine.transpose = v && capoN ? capoN : 0; };
   const allBars = useMemo(() => song.form.flatMap((p) => p.bars.map((c, i) => {
     const b = mkBar(c, p.part); if (easy) { b.chord = simpler(b.chord); if (b.chord2) b.chord2 = simpler(b.chord2); if (b.q) b.q = b.q.map(simpler); }
