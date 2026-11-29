@@ -1637,7 +1637,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .ladder-head h2{font-size:20px;font-weight:800;margin:0}
 .ladder-head span{font-size:14px;color:var(--muted)}
 /* stegen i sidled: en kort linje ovanför varje låt, ingen ruta */
-.ladder{list-style:none;margin:0 -16px;padding:2px 16px 8px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.ladder{list-style:none;margin:0 -16px;padding:2px 16px 8px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;scroll-padding-inline:16px}
 .ladder li{flex:none;width:148px;scroll-snap-align:start}
 .ladder-b{display:grid;gap:4px;align-content:start;width:100%;height:100%;padding:10px 2px 6px;text-align:left;color:var(--text);border-top:3px solid var(--line);border-radius:0}
 .ladder-st{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
