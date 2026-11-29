@@ -19,6 +19,7 @@ const PAD_KINDS = {
   snap: { name: 'Finger\u00adknäpp' },
   wood: { name: 'Trä\u00adkloss', ch: [['lag', 'Låg'], ['hog', 'Hög']] },
   clave: { name: 'Clave' },
+  sweep: { name: 'Borst\u00adsvep' },
   sample: { name: 'Eget ljud' },
 };
 // vilket inspelat ljud varje trumma och karaktär använder; null = alltid elektronisk
@@ -29,7 +30,7 @@ const DRUM_FILES = {
 };
 const DRUM_GAIN = { kick: 1.25, snare: 0.9, rim: 0.85, clap: 0.8, hat: 0.6, ohat: 0.55, shaker: 0.55, cowbell: 0.5, tom: 0.85, tamb: 0.55, ride: 0.5, crash: 0.55, wood: 0.6 };
 const BASS_CH = [['akustisk', 'Akustisk'], ['mjuk', 'Mjuk'], ['rund', 'Rund'], ['dub', 'Dub'], ['snartig', 'Snärtig'], ['sub', 'Sub'], ['synt', 'Synt']];
-const PAD_COLORS = ['#ff5c8a', '#ffb84d', '#ffd23f', '#2ee6b8', '#33d6ff', '#8a5cff', '#ff8a4c', '#e2e2ea'];
+const PAD_COLORS = ['#ff5c8a', '#ffb84d', '#ffd23f', '#2ee6b8', '#33d6ff', '#8a5cff', '#ff8a4c', '#e2e2ea', '#9be15d', '#f06bd0'];
 const BEAT_PROGS = [['G', 'C', 'Em', 'D'], ['Am', 'F', 'C', 'G'], ['Em', 'C', 'G', 'D'], ['A', 'D'], ['Em', 'D'], ['C', 'G', 'Am', 'F'], ['Dm', 'A']];
 const DEFAULT_PADS = () => [
   { id: 'p1', kind: 'kick', ch: 'djup', vol: 0.95 }, { id: 'p2', kind: 'snare', ch: 'full', vol: 0.85 },
@@ -55,9 +56,10 @@ function beatFromPreset(pr, keepPads) {
   const rows = emptyRows(pads);
   pr.rows.forEach((r, i) => { const p = pads[i]; if (p) rows[p.id] = [...r].map((c) => (c === 'x' ? 2 : c === 'o' ? 1 : 0)); });
   const gp = { 'One drop': 'reggae', Rockers: 'reggae', Steppers: 'steppers', Dub: 'reggae', Pop: 'pop', Ballad: 'ballad', Rock: 'attondelar', Funk: 'attondelar', Hiphop: 'ballad' }[pr.name] || 'pop';
-  return { id: 'b' + Date.now(), name: pr.name, bpm: pr.bpm, swing: pr.swing, pads, rows, bass: [...pr.bass].map((c) => (c === '.' ? '' : c)), bassCh: pr.bassCh, bassVol: 0.9, prog: 0, gtr: [...GTR_PATTERNS[gp][0]].map((c) => (c === '.' ? '' : c)), gtrVol: 0.7 };
+  return grooveMigrate({ id: 'b' + Date.now(), name: pr.name, bpm: pr.bpm, swing: pr.swing, pads, rows, bass: [...pr.bass].map((c) => (c === '.' ? '' : c)), bassCh: pr.bassCh, bassVol: 0.9, prog: 0, gtr: [...GTR_PATTERNS[gp][0]].map((c) => (c === '.' ? '' : c)), gtrVol: 0.7 });
 }
-let MY_BEATS = (() => { try { return JSON.parse(localStorage.getItem('ng-beats') || '[]'); } catch (e) { return []; } })();
+// sparade komp i det gamla formatet flyttas över till v2 när de läses (se grooveMigrate)
+let MY_BEATS = (() => { try { return JSON.parse(localStorage.getItem('ng-beats') || '[]').map(grooveMigrate); } catch (e) { return []; } })();
 const saveBeats = (list) => { MY_BEATS = list; try { localStorage.setItem('ng-beats', JSON.stringify(list)); } catch (e) {} };
 const SMP_BUF = {};
 // klipp bort tystnad i början och slutet och jämna ut volymen
@@ -89,29 +91,8 @@ const GTR_PATTERNS = {
   attondelar: ['D.U.D.U.D.U.D.U.', 'Åttondelar: ner-upp hela tiden'], reggae: ['....S.......S...', 'Reggae: skank på 2 och 4'],
   steppers: ['..S...S...S...S.', 'Reggae: skank på varje &'], bossa: ['D..U..D...U..D..', 'Bossa: synkoperat'],
 };
-function beatStep(b, s, t, sd16, root, minor = false, key = null) {
-  const gc = (b.gtr || [])[s];
-  if (gc && key && !b.gtrMute && CHORD_DB[key]) {
-    const fr = voicing(key, false).frets, gv = b.gtrVol ?? 0.7, el = b.gtrTone === 'ren' || b.gtrTone === 'crunch', tone = b.gtrTone;
-    if (el) {
-      if (gc === 'D') engine.strumEl(fr, t, 'D', { vel: gv * (s % 4 === 0 ? 1 : 0.85), tone });
-      else if (gc === 'U') engine.strumEl(fr, t, 'U', { vel: gv * 0.8, tone });
-      else if (gc === 'X') { engine.strumEl(fr, t, 'D', { vel: gv * 0.5, dur: 0.035, stagger: 0.005, tone }); engine.noiseHit(t, { freq: 1100, q: 0.8, vel: 0.25, decay: 0.02, dest: engine.bus.g }); }
-      else if (gc === 'S') engine.strumEl(fr, t, 'D', { vel: gv * 1.1, strings: [2, 3, 4, 5], dur: 0.09, stagger: 0.006, tone });
-    } else if (gc === 'D') engine.strum(fr, t, 'D', { vel: gv * (s % 4 === 0 ? 1 : 0.85) });
-    else if (gc === 'U') engine.strum(fr, t, 'U', { vel: gv * 0.8 });
-    else if (gc === 'X') engine.chuck(fr, t);
-    else if (gc === 'S') engine.chop(fr, t, { vel: gv });
-  }
-  const h = b.human || 0, wob = () => (h ? (Math.random() - 0.5) * 0.024 * h : 0);
-  for (const p of b.pads) { const v = (b.rows[p.id] || [])[s]; if (v && !p.mute) playPad(p, t + wob(), (v === 1 ? 0.4 : 1) * (1 - h * 0.3 * Math.random())); }
-  const c = b.bass[s];
-  if (c && root && !b.bassMute && !b.bassOff) {
-    let n = 1; while (n < 4 && s + n < 16 && !b.bass[s + n]) n++;
-    const len = b.bassLen === 'kort' ? Math.min(n, 2) * sd16 * 0.7 : n * sd16 * 0.92;
-    engine.bassAs(root * ({ R: 1, 3: minor ? 1.1892 : 1.2599, 5: 1.4983, 8: 2 }[c] || 1), t, len, b.bassVol ?? 0.9, b.bassCh);
-  }
-}
+// ett sextondelssteg (äldre anrop): groovemotorn spelar trummor, bas och komp. t = rutans tid utan swing.
+function beatStep(b, s, t, sd16, root, minor = false, key = null) { grooveStep(b, s, t, sd16, { root, minor, key }); }
 
 // Tips i Beatstudion: var ett ljud brukar ligga i takten, för pop/rock och för reggae. Rutorna räknas 1 e & a 2 e & a …
 const BEAT_TIPS = {
@@ -139,75 +120,22 @@ const BEAT_TIPS = {
 };
 const REGGAE_PRESETS = ['One drop', 'Rockers', 'Steppers', 'Dub'];
 
-// Överraska mig: ett nytt komp i ett tempo som går att spela gitarr till, med ljud som passar en nylongitarr
-const SURPRISE_TEMPI = { lugnt: [62, 74, 'Lugnt'], mellan: [75, 90, 'Mellan'], snabbt: [91, 108, 'Lite snabbare'] };
-function surpriseBeat(old, tempo = 'mellan') {
-  const R = Math.random, pick = (a) => a[Math.floor(R() * a.length)], some = (a, pr) => a.filter(() => R() < pr);
-  const [lo, hi] = SURPRISE_TEMPI[tempo] || SURPRISE_TEMPI.mellan;
-  const styles = tempo === 'lugnt' ? ['ballad', 'reggae', 'folk', 'bossa'] : tempo === 'mellan' ? ['pop', 'reggae', 'folk', 'bossa'] : ['pop', 'folk', 'bossa', 'reggae'];
-  const style = pick(styles);
-  // ett mjukt, akustiskt trumset som inte dränker gitarren
-  const sample = old.pads.find((p) => p.kind === 'sample');
-  const pads = [
-    { id: 'p1', kind: 'kick', ch: pick(['djup', 'snartig']), vol: 0.8 }, { id: 'p2', kind: 'snare', ch: pick(['kant', 'borste', 'full', 'kant']), vol: 0.65 },
-    { id: 'p3', kind: 'rim', vol: 0.65 }, { id: 'p4', kind: 'hat', ch: 'tight', vol: 0.45 }, { id: 'p5', kind: 'ohat', ch: 'tight', vol: 0.4 },
-    { id: 'p6', kind: 'tamb', vol: 0.45 }, { id: 'p7', kind: 'shaker', vol: 0.55 }, sample ? { ...sample, id: 'p8' } : { id: 'p8', kind: 'sample', vol: 0.9, semi: 0, lenI: 0 },
-  ];
-  const rows = emptyRows(pads), id = (k) => pads.find((p) => p.kind === k).id, put = (k, steps, v = 2) => steps.forEach((x) => { const r = rows[id(k)]; if (!r[x] || v === 2) r[x] = v; });
-  const e8 = [0, 2, 4, 6, 8, 10, 12, 14], off = [2, 6, 10, 14], odd16 = [1, 3, 5, 7, 9, 11, 13, 15], bass = new Array(16).fill('');
-  let swing = 0, name = '', bassCh = pick(['akustisk', 'mjuk']), bassLen = 'kort';
-  if (style === 'reggae') {
-    name = 'Reggae'; swing = 0.1 + R() * 0.08; bassCh = pick(['dub', 'rund']); bassLen = 'lang';
-    put('kick', pick([[8], [0, 8]])); put('rim', [8]); put('hat', off); put('hat', some(odd16, 0.15), 1); if (R() < 0.5) put('shaker', e8, 1); if (R() < 0.35) put('ohat', [14]);
-    bass[0] = 'R'; [6, 8, 12].forEach((x) => { if (R() < 0.5) bass[x] = pick(['R', '5', '8']); });
-  } else if (style === 'folk') {
-    name = 'Folk'; swing = R() * 0.06;
-    put('kick', [0, 8, ...some([10, 6], 0.35)]); put('snare', [4, 12]); put('shaker', e8); put('shaker', some(odd16, 0.25), 1); if (R() < 0.45) put('tamb', [4, 12]);
-    Object.assign(bass, pick([{ 0: 'R', 8: '5' }, { 0: 'R', 6: '3', 8: '5' }, { 0: 'R', 8: '5', 12: '3' }, { 0: 'R', 4: '5', 8: 'R', 12: '5' }]));
-  } else if (style === 'ballad') {
-    name = 'Ballad'; swing = R() * 0.08;
-    put('kick', [0, ...some([10, 6], 0.5)]); put('snare', [8]); put(R() < 0.5 ? 'hat' : 'shaker', e8, 1); put(R() < 0.5 ? 'hat' : 'shaker', [0, 4, 8, 12]);
-    Object.assign(bass, pick([{ 0: 'R', 8: '5' }, { 0: 'R', 8: '3' }, { 0: 'R', 10: '5' }])); bassLen = 'lang';
-  } else if (style === 'bossa') {
-    name = 'Bossa'; swing = 0;
-    put('kick', [0, 6, 8, 14]); put('rim', pick([[0, 6, 12], [3, 6, 10, 12], [0, 3, 6, 10, 12]])); put('shaker', [...Array(16).keys()], 1); put('shaker', [0, 4, 8, 12]);
-    bass[0] = 'R'; bass[6] = '5'; bass[8] = 'R'; bass[14] = '5'; bassCh = pick(['akustisk', 'mjuk']);
-  } else {
-    name = 'Pop'; swing = R() * 0.05;
-    put('kick', [0, 8, ...some([6, 10], 0.35)]); put('snare', [4, 12]); put('hat', e8); if (R() < 0.3) put('hat', some(odd16, 0.3), 1); if (R() < 0.35) put('ohat', [14]); if (R() < 0.35) put('tamb', [4, 12]);
-    Object.assign(bass, pick([{ 0: 'R', 8: 'R' }, { 0: 'R', 8: '5' }, { 0: 'R', 6: 'R', 8: '5' }, { 0: 'R', 4: 'R', 8: '5', 12: '3' }, { 0: 'R', 8: '5', 14: '3' }]));
-  }
-  const gp = { reggae: R() < 0.7 ? 'reggae' : 'steppers', folk: 'pop', pop: R() < 0.6 ? 'pop' : 'attondelar', ballad: 'ballad', bossa: 'bossa' }[style] || 'pop';
-  const gtr = [...GTR_PATTERNS[gp][0]].map((c) => (c === '.' ? '' : c));
-  const bpm = lo + Math.round(R() * (hi - lo));
-  const gtrTone = style === 'reggae' ? (R() < 0.7 ? 'ren' : 'nylon') : style === 'pop' ? (R() < 0.35 ? 'ren' : 'nylon') : 'nylon';
-  return { ...old, gtr, gtrTone, gtrVol: 0.7, gtrMute: false, id: 'b' + Date.now(), name: name + ' ' + bpm, bpm, swing: Math.round(swing * 100) / 100, pads, rows, bass, bassCh, bassLen, bassVol: 0.75, bassMute: false, kit: 'riktig', human: Math.max(old.human || 0, 0.3) };
-}
-
+// Överraska mig: genrebanken (data-grooves.js) och grooveMake i groove-engine.js
 const minorOf = (k) => !!(CHORD_DB[k] && /^[A-G][#b]?m(?!aj)/.test(CHORD_DB[k].name));
 // hämta ett komp: 'draft' = det som ligger i Beatstudion just nu, annars ett sparat
 function getBeat(id) {
   if (!id) return null;
-  if (id === 'draft') { try { const d = JSON.parse(localStorage.getItem('ng-beat-draft')); return d && d.pads ? d : beatFromPreset(BEAT_PRESETS[0]); } catch (e) { return beatFromPreset(BEAT_PRESETS[0]); } }
+  if (id === 'draft') { try { const d = JSON.parse(localStorage.getItem('ng-beat-draft')); return d && d.pads ? grooveMigrate(d) : beatFromPreset(BEAT_PRESETS[0]); } catch (e) { return beatFromPreset(BEAT_PRESETS[0]); } }
   return MY_BEATS.find((b) => b.id === id) || null;
 }
 // spela ett komp i loop i bakgrunden; t0 = när första slaget ligger (AudioContext-tid)
 function playBeatLoop(beat, { gtr = false } = {}) {
-  engine.stop(); engine.init(); engine.loadDrums(); loadBeatSamples(beat); engine.kit = beat.kit || 'riktig';
-  const c = engine.ctx, b = gtr ? beat : { ...beat, gtrMute: true }, st = { next: c.currentTime + 0.12, step: 0, bar: 0 }; st.t0 = st.next;
-  const tick = () => {
-    while (st.next < c.currentTime + 0.12) {
-      const sd16 = 60 / b.bpm / 4, prog = BEAT_PROGS[b.prog || 0], key = prog[st.bar % prog.length];
-      beatStep(b, st.step, st.next + (st.step % 2 ? sd16 * (b.swing || 0) : 0), sd16, CHORD_DB[key].root, minorOf(key), key);
-      st.next += sd16; if (++st.step === 16) { st.step = 0; st.bar++; }
-    }
-  };
-  st.iv = setInterval(tick, 25); tick();
-  return { stop: () => clearInterval(st.iv), t0: st.t0, bpm: b.bpm, name: beat.name };
+  const h = grooveStart(beat, { gtr });
+  return { stop: h.stop, t0: h.t0, bpm: h.bpm, name: beat.name };
 }
 
 function BeatStudio({ toast, onJam }) {
-  const [beat, setBeatS] = useState(() => { try { const d = JSON.parse(localStorage.getItem('ng-beat-draft')); if (d && d.pads) return d; } catch (e) {} return beatFromPreset(BEAT_PRESETS[0]); });
+  const [beat, setBeatS] = useState(() => { try { const d = JSON.parse(localStorage.getItem('ng-beat-draft')); if (d && d.pads) return grooveMigrate(d); } catch (e) {} return beatFromPreset(BEAT_PRESETS[0]); });
   const beatR = useRef(beat);
   const setBeat = (fn) => setBeatS((old) => { const nb = typeof fn === 'function' ? fn(old) : fn; beatR.current = nb; try { localStorage.setItem('ng-beat-draft', JSON.stringify(nb)); } catch (e) {} return nb; });
   const [sel, setSel] = useState(0);
@@ -223,6 +151,7 @@ function BeatStudio({ toast, onJam }) {
   const [tipStyle, setTipStyle] = useState(null);
   const [showHow, setShowHow] = useState(false);
   const [supTempo, setSupTempo] = useState('mellan');
+  const [supGenre, setSupGenre] = useState('valfri');
   const [bsMode, setBsModeS] = useState(() => { try { return localStorage.getItem('ng-bs-mode') || 'snabbt'; } catch (e) { return 'snabbt'; } });
   const setBsMode = (m) => { setBsModeS(m); try { localStorage.setItem('ng-bs-mode', m); } catch (e) {} };
   const run = useRef(null);
@@ -231,21 +160,11 @@ function BeatStudio({ toast, onJam }) {
 
   const stop = () => {
     const st = run.current; if (!st) return; run.current = null;
-    clearInterval(st.iv); cancelAnimationFrame(st.raf); setPlaying(false); setCur(-1);
+    st.stop(); cancelAnimationFrame(st.raf); setPlaying(false); setCur(-1);
   };
   const play = () => {
-    engine.stop(); engine.init(); stop();
-    const c = engine.ctx, st = { next: c.currentTime + 0.06, step: 0, bar: 0, marks: [] }; run.current = st;
-    const tick = () => {
-      while (st.next < c.currentTime + 0.12) {
-        const b = beatR.current, sd16 = 60 / b.bpm / 4, prog = BEAT_PROGS[b.prog || 0], key = prog[st.bar % prog.length];
-        const t = st.next + (st.step % 2 ? sd16 * (b.swing || 0) : 0);
-        beatStep(b, st.step, t, sd16, b.bassOff ? 0 : CHORD_DB[key].root, /^[A-G][#b]?m(?!aj)/.test(CHORD_DB[key].name), key);
-        st.marks.push({ t: st.next, step: st.step, bar: st.bar, sd16 }); if (st.marks.length > 48) st.marks.shift();
-        st.next += sd16; if (++st.step === 16) { st.step = 0; st.bar++; }
-      }
-    };
-    st.iv = setInterval(tick, 25); tick();
+    stop();
+    const st = grooveStart(() => beatR.current), c = engine.ctx; run.current = st;
     let last = -1;
     const draw = () => {
       st.raf = requestAnimationFrame(draw);
@@ -266,19 +185,19 @@ function BeatStudio({ toast, onJam }) {
     if (recMode && st && st.marks.length) {
       const m = st.marks.filter((x) => x.t <= c.currentTime).pop(); if (!m) return;
       const s = (m.step + Math.round((c.currentTime - m.t) / m.sd16) + 16) % 16;
-      setBeat((b) => ({ ...b, rows: { ...b.rows, [p.id]: b.rows[p.id].map((v, k) => (k === s ? 2 : v)) } }));
+      setBeat((b) => grRowEdit(b, p.id, b.rows[p.id].map((v, k) => (k === s ? 2 : v))));
     }
   };
   const tapStep = (k) => {
     if (sel === 'gtr') { cycleGtr(k); return; }
-    if (sel === 'bass') { const order = ['', 'R', '3', '5', '8']; setBeat((b) => ({ ...b, bass: b.bass.map((v, j) => (j === k ? order[(order.indexOf(v) + 1) % 5] : v)) })); return; }
+    if (sel === 'bass') { const order = ['', 'R', '3', '5', '8']; setBeat((b) => ({ ...grTouch(b, 'bass'), bass: b.bass.map((v, j) => (j === k ? order[(order.indexOf(v) + 1) % 5] : v)) })); return; }
     const p = beat.pads[sel];
-    setBeat((b) => ({ ...b, rows: { ...b.rows, [p.id]: b.rows[p.id].map((v, j) => (j === k ? [2, 0, 1][v] : v)) } }));
+    setBeat((b) => grRowEdit(b, p.id, b.rows[p.id].map((v, j) => (j === k ? [2, 0, 1][v] : v))));
     if (!playing && beat.rows[p.id][k] === 0) { engine.init(); playPad(p, engine.ctx.currentTime + 0.005, 1); }
   };
   const setPad = (i, ch) => setBeat((b) => ({ ...b, pads: b.pads.map((p, j) => (j === i ? { ...p, ...ch } : p)) }));
   const loadPreset = (i) => setBeat((b) => ({ ...beatFromPreset(BEAT_PRESETS[i], b.pads.map((p) => ({ ...p }))), prog: b.prog || 0 }));
-  const clear = () => setBeat((b) => ({ ...b, rows: emptyRows(b.pads), bass: new Array(16).fill('') }));
+  const clear = () => setBeat((b) => ({ ...b, rows: emptyRows(b.pads), vel: {}, prob: {}, bars: {}, bass: new Array(16).fill(''), fillEvery: 0 }));
 
   // spela in ett eget ljud till en pad
   const recordSample = async (i) => {
@@ -314,7 +233,7 @@ function BeatStudio({ toast, onJam }) {
   const remove = (b) => { const list = MY_BEATS.filter((x) => x.id !== b.id); saveBeats(list); setSaved(list); };
 
   const p = sel === 'bass' || sel === 'gtr' ? null : beat.pads[sel], kind = p && PAD_KINDS[p.kind];
-  const progK = BEAT_PROGS[beat.prog || 0], keyK = progK[0], keyName = CHORD_DB[keyK].name, minor = /^[A-G][#b]?m(?!aj)/.test(keyName);
+  const progK = beatChords(beat), keyK = progK[0], keyName = CHORD_DB[keyK].name, minor = /^[A-G][#b]?m(?!aj)/.test(keyName);
   const keyPc = PC_OF[(/^[A-G][#b]?/.exec(keyName) || ['C'])[0]], keyHz = CHORD_DB[keyK].root;
   const scale = minor ? [0, 2, 3, 5, 7, 8, 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12];
   const flats = ['F', 'Dm', 'Gm', 'Cm', 'Bb', 'Eb'].includes(keyName);
@@ -326,25 +245,25 @@ function BeatStudio({ toast, onJam }) {
     setFlash((fl) => ({ ...fl, ['t' + i]: Date.now() }));
     try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
   };
-  const prog = BEAT_PROGS[beat.prog || 0], steps = sel === 'bass' ? beat.bass : sel === 'gtr' ? (beat.gtr || new Array(16).fill('')) : beat.rows[p.id];
+  const prog = beatChords(beat), steps = sel === 'bass' ? beat.bass : sel === 'gtr' ? (beat.gtr || new Array(16).fill('')) : beat.rows[p.id];
   const stepLbl = (v) => (sel === 'bass' ? v : sel === 'gtr' ? ({ D: '↓', U: '↑', X: '×', S: 'S' }[v] || '') : v === 1 ? '·' : '');
 
   const genre = tipStyle || (REGGAE_PRESETS.includes(beat.name) || /^Reggae/.test(beat.name || '') ? 'reggae' : 'pop');
   const tipKind = sel === 'bass' ? 'bass' : sel === 'gtr' ? 'gtr' : p.kind, tip = (BEAT_TIPS[tipKind] || BEAT_TIPS.sample)[genre];
   const tipSteps = sel === 'bass' || sel === 'gtr' ? [...tip[0]].map((c, k) => (c === '.' ? -1 : k)).filter((k) => k >= 0) : tip[0];
   const applyTip = () => {
-    if (sel === 'bass') { setBeat((b) => ({ ...b, bass: [...tip[0]].map((c) => (c === '.' ? '' : c)), bassMute: false })); return; }
-    if (sel === 'gtr') { setBeat((b) => ({ ...b, gtr: [...tip[0]].map((c) => (c === '.' ? '' : c)), gtrMute: false })); return; }
-    setBeat((b) => ({ ...b, rows: { ...b.rows, [p.id]: new Array(16).fill(0).map((_, k) => (tip[0].includes(k) ? 2 : 0)) } }));
+    if (sel === 'bass') { setBeat((b) => ({ ...grTouch(b, 'bass'), bass: [...tip[0]].map((c) => (c === '.' ? '' : c)), bassMute: false })); return; }
+    if (sel === 'gtr') { setBeat((b) => ({ ...grTouch(b, 'gtr'), gtr: [...tip[0]].map((c) => (c === '.' ? '' : c)), gtrMute: false })); return; }
+    setBeat((b) => grRowEdit(b, p.id, new Array(16).fill(0).map((_, k) => (tip[0].includes(k) ? 2 : 0))));
     setPad(sel, { mute: false });
   };
   const LBL = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
   const gtrCells = beat.gtr || new Array(16).fill('');
-  const rowsAll = [{ key: 'gtr', id: 'gtr', name: 'Gitarr', cells: gtrCells, col: '#d9a866', mute: !!beat.gtrMute }, ...beat.pads.map((pd, i) => ({ key: i, id: pd.id, name: PAD_KINDS[pd.kind].name, cells: beat.rows[pd.id], col: PAD_COLORS[i], mute: !!pd.mute })), { key: 'bass', id: 'bass', name: 'Bas', cells: beat.bass, col: 'var(--brass)', mute: !!beat.bassMute }];
+  const rowsAll = [{ key: 'gtr', id: 'gtr', name: 'Gitarr', cells: gtrCells, col: '#d9a866', mute: !!beat.gtrMute }, ...beat.pads.map((pd, i) => ({ key: i, id: pd.id, name: PAD_KINDS[pd.kind].name, cells: beat.rows[pd.id], col: PAD_COLORS[i], mute: !!pd.mute })), { key: 'bass', id: 'bass', name: 'Bas', cells: beat.bass, col: 'var(--brass)', mute: !!beat.bassMute }, ...(beat.keys ? [{ key: 'keys', id: 'keys', name: { orgel: 'Orgel', piano: 'Piano', rhodes: 'Elpiano' }[beat.keysInst] || 'Klaviatur', cells: beat.keys, col: '#b48cff', mute: !!beat.keysMute }] : [])];
   const selRow = rowsAll.find((r) => r.key === sel) || rowsAll[0];
-  const toggleMute = (key) => (key === 'bass' ? setBeat((b) => ({ ...b, bassMute: !b.bassMute })) : key === 'gtr' ? setBeat((b) => ({ ...b, gtrMute: !b.gtrMute })) : setPad(key, { mute: !beat.pads[key].mute }));
-  const GORD = ['', 'D', 'U', 'X', 'S'], cycleGtr = (k) => setBeat((b) => { const g = b.gtr || new Array(16).fill(''); return { ...b, gtr: g.map((v, j) => (j === k ? GORD[(GORD.indexOf(v) + 1) % 5] : v)) }; });
-  const tapCell = (key, k) => { if (key !== sel) setSel(key); if (key === 'gtr') { cycleGtr(k); return; } if (key === 'bass') { const order = ['', 'R', '3', '5', '8']; setBeat((b) => ({ ...b, bass: b.bass.map((v, j) => (j === k ? order[(order.indexOf(v) + 1) % 5] : v)) })); return; } const pd = beat.pads[key]; setBeat((b) => ({ ...b, rows: { ...b.rows, [pd.id]: b.rows[pd.id].map((v, j) => (j === k ? [2, 0, 1][v] : v)) } })); if (!playing && !beat.rows[pd.id][k]) { engine.init(); playPad(pd, engine.ctx.currentTime + 0.005, 1); } };
+  const toggleMute = (key) => (key === 'bass' ? setBeat((b) => ({ ...b, bassMute: !b.bassMute })) : key === 'gtr' ? setBeat((b) => ({ ...b, gtrMute: !b.gtrMute })) : key === 'keys' ? setBeat((b) => ({ ...b, keysMute: !b.keysMute })) : setPad(key, { mute: !beat.pads[key].mute }));
+  const GORD = ['', 'D', 'U', 'X', 'S'], cycleGtr = (k, tk = 'gtr') => setBeat((b) => { const g = b[tk] || new Array(16).fill(''); return { ...grTouch(b, tk), [tk]: g.map((v, j) => (j === k ? GORD[(GORD.indexOf(v) + 1) % 5] : v)) }; });
+  const tapCell = (key, k) => { if (key === 'keys') { cycleGtr(k, 'keys'); return; } if (key !== sel) setSel(key); if (key === 'gtr') { cycleGtr(k); return; } if (key === 'bass') { const order = ['', 'R', '3', '5', '8']; setBeat((b) => ({ ...grTouch(b, 'bass'), bass: b.bass.map((v, j) => (j === k ? order[(order.indexOf(v) + 1) % 5] : v)) })); return; } const pd = beat.pads[key]; setBeat((b) => grRowEdit(b, pd.id, b.rows[pd.id].map((v, j) => (j === k ? [2, 0, 1][v] : v)))); if (!playing && !beat.rows[pd.id][k]) { engine.init(); playPad(pd, engine.ctx.currentTime + 0.005, 1); } };
   const pickSound = (key) => { setSel(key); if (key !== 'bass' && key !== 'gtr') { engine.init(); playPad(beat.pads[key], engine.ctx.currentTime + 0.005, 1); } };
   const MuteBtn = (r) => html`<button type="button" className=${'bs-mute' + (r.mute ? ' off' : '')} aria-pressed=${!r.mute} aria-label=${(r.mute ? 'Slå på ' : 'Stäng av ') + r.name} onClick=${() => toggleMute(r.key)}>${r.mute ? 'Av' : 'På'}</button>`;
 
@@ -359,15 +278,16 @@ function BeatStudio({ toast, onJam }) {
       <details className="more bs-feel"><summary>Känsla: trumset, gung och mänskligt</summary><div className="bs-feel-in">
       <div className="bs-line"><span className="label" style=${{ margin: 0 }}>Trumset</span>
         <div className="seg" role="group" aria-label="Trumset">${[['riktig', 'Riktiga trummor'], ['elektronisk', 'Elektroniska']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.kit || 'riktig') === id} onClick=${() => setBeat((b) => ({ ...b, kit: id }))}>${l}</button>`)}</div></div>
-      <label className="slider bs-swing"><span>Gung</span><input type="range" min="0" max="0.35" step="0.01" value=${beat.swing || 0} onInput=${(e) => setBeat((b) => ({ ...b, swing: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.swing || 0) / 0.35 * 100)}</span></label>
+      <label className="slider bs-swing" title="0 = rakt (50 %), triol = 67 %"><span>Gung</span><input type="range" min="0" max=${(beat.swingUnit || 16) === 8 ? 1.3 : 1.05} step="0.01" value=${beat.swing || 0} onInput=${(e) => setBeat((b) => ({ ...b, swing: +e.target.value }))} onChange=${() => {}} /><span>${Math.round(50 + (beat.swing || 0) * 50 / 3)}%</span></label>
       <label className="slider bs-swing" title="Gör slagen lite ojämna i tid och styrka, som en riktig trummis"><span>Mänskligt</span><input type="range" min="0" max="1" step="0.01" value=${beat.human || 0} onInput=${(e) => setBeat((b) => ({ ...b, human: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.human || 0) * 100)}</span></label>
       </div></details>
       <div className="bs-surprise">
         <div className="bs-line" style=${{ flexWrap: 'wrap' }}>
-          <div className="seg" role="group" aria-label="Tempo för Överraska mig">${Object.entries(SURPRISE_TEMPI).map(([id, [lo, hi, l]]) => html`<button key=${id} aria-pressed=${supTempo === id} onClick=${() => setSupTempo(id)} title=${lo + '–' + hi + ' BPM'}>${l}</button>`)}</div>
-          <button className="btn primary" onClick=${() => { setBeat((b) => surpriseBeat(b, supTempo)); setTipStyle(null); }}>✦ Överraska mig</button>
+          <select className="bs-select" aria-label="Genre för Överraska mig" value=${supGenre} onChange=${(e) => setSupGenre(e.target.value)}><option value="valfri">Valfri genre</option>${Groove.genres().map((g) => html`<option key=${g.id} value=${g.id}>${g.name}</option>`)}</select>
+          <div className="seg" role="group" aria-label="Tempo för Överraska mig">${Object.entries(GROOVE_TEMPI).map(([id, [lo, hi, l]]) => html`<button key=${id} aria-pressed=${supTempo === id} onClick=${() => setSupTempo(supTempo === id ? null : id)} title=${lo + '–' + hi + ' BPM'}>${l}</button>`)}</div>
+          <button className="btn primary" onClick=${() => { setBeat((b) => Groove.surprise(supGenre, supTempo, b)); setTipStyle(null); }}>✦ Överraska mig</button>
         </div>
-        <small className="muted">${SURPRISE_TEMPI[supTempo][0]}–${SURPRISE_TEMPI[supTempo][1]} BPM, med mjuka akustiska trummor som passar nylongitarr.</small>
+        <small className="muted">${beat.genre && GROOVE_GENRES[beat.genre] ? GROOVE_GENRES[beat.genre].desc + ' Kod: ' + (beat.code || '') : 'Soul, reggae, jazz, bossa, funk och mer, med äkta swing, ghost notes och fills.'}</small>
       </div>
       <div className="label">Eller ta ett färdigt komp</div>
       <div className="bs-presets" role="group" aria-label="Färdiga komp">${BEAT_PRESETS.map((pr, i) => html`<button key=${pr.name} className=${'chip' + (beat.name === pr.name ? ' on' : '')} onClick=${() => loadPreset(i)}>${pr.name}</button>`)}</div>
@@ -377,17 +297,17 @@ function BeatStudio({ toast, onJam }) {
       <div className="bs-h"><b>1</b>Välj ljud</div>
       <div className="bs-presets" role="group" aria-label="Ljud">${rowsAll.map((r) => html`<button key=${r.id} type="button" className=${'chip bs-snd' + (sel === r.key ? ' on' : '') + (r.mute ? ' bs-muted' : '')} style=${{ '--pc': r.col }} onClick=${() => pickSound(r.key)}><i className="bs-dot"></i>${r.name}</button>`)}</div>
       ${sel === 'gtr' ? html`<div className="bs-opts">
-        <div className="seg" role="group" aria-label="Gitarrljud">${[['nylon', 'Nylon'], ['ren', 'Elgitarr ren'], ['crunch', 'Elgitarr crunch']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.gtrTone || 'nylon') === id} onClick=${() => { setBeat((b) => ({ ...b, gtrTone: id })); engine.init(); const fr = voicing(BEAT_PROGS[beat.prog || 0][0], false).frets; if (id === 'nylon') engine.strum(fr, engine.ctx.currentTime + 0.02, 'D', { vel: 0.8 }); else engine.strumEl(fr, engine.ctx.currentTime + 0.02, 'D', { vel: 0.8, tone: id }); }}>${l}</button>`)}</div>
+        <div className="seg" role="group" aria-label="Gitarrljud">${[['nylon', 'Nylon'], ['ren', 'Elgitarr ren'], ['crunch', 'Elgitarr crunch'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['orgel', 'Orgel']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.gtrTone || 'nylon') === id} onClick=${() => { setBeat((b) => ({ ...b, gtrTone: id })); engine.init(); if (id === 'piano' || id === 'rhodes') engine.want('piano'); const k0 = beatChords(beat)[0], fr = voicing(grBaseKey(k0) || 'C', false).frets; if (id === 'nylon') engine.strum(fr, engine.ctx.currentTime + 0.02, 'D', { vel: 0.8 }); else if (id === 'ren' || id === 'crunch') engine.strumEl(fr, engine.ctx.currentTime + 0.02, 'D', { vel: 0.8, tone: id }); else grComp(engine, id, 'D', engine.ctx.currentTime + 0.02, 0.15, 6, k0, grChordInfo(k0), 0.8, {}, 0); }}>${l}</button>`)}</div>
         <div className="label">Färdiga gitarrkomp</div>
-        <div className="bs-presets">${Object.entries(GTR_PATTERNS).map(([id, [pat, l]]) => html`<button key=${id} className="chip" onClick=${() => setBeat((b) => ({ ...b, gtr: [...pat].map((c) => (c === '.' ? '' : c)), gtrMute: false }))}>${l}</button>`)}</div>
+        <div className="bs-presets">${Object.entries(GTR_PATTERNS).map(([id, [pat, l]]) => html`<button key=${id} className="chip" onClick=${() => setBeat((b) => ({ ...grTouch(b, 'gtr'), gtr: [...pat].map((c) => (c === '.' ? '' : c)), gtrMute: false }))}>${l}</button>`)}</div>
         <div className="label">Ackord, en takt var</div>
-        <div className="bs-presets">${BEAT_PROGS.map((pg, i) => html`<button key=${i} className=${'chip' + ((beat.prog || 0) === i ? ' on' : '')} onClick=${() => setBeat((b) => ({ ...b, prog: i }))}>${pg.map((k) => CHORD_DB[k].name).join(' ')}</button>`)}</div>
+        <div className="bs-presets">${beat.chords ? html`<button className="chip on">${beat.chords.map((k) => (CHORD_DB[k] ? CHORD_DB[k].name : k)).join(' ')}</button>` : null}${BEAT_PROGS.map((pg, i) => html`<button key=${i} className=${'chip' + (!beat.chords && (beat.prog || 0) === i ? ' on' : '')} onClick=${() => setBeat((b) => ({ ...b, prog: i, chords: null }))}>${pg.map((k) => CHORD_DB[k].name).join(' ')}</button>`)}</div>
         <div className="bs-line"><label className="slider"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${beat.gtrVol ?? 0.7} onInput=${(e) => setBeat((b) => ({ ...b, gtrVol: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.gtrVol ?? 0.7) * 100)}</span></label>${MuteBtn(selRow)}</div>
       </div>` : sel === 'bass' ? html`<div className="bs-opts">
-        <div className="bs-presets" role="group" aria-label="Basljud">${BASS_CH.map(([id, l]) => html`<button key=${id} className=${'chip' + (beat.bassCh === id ? ' on' : '')} onClick=${() => { setBeat((b) => ({ ...b, bassCh: id })); engine.init(); engine.bassAs(CHORD_DB[(BEAT_PROGS[beat.prog || 0])[0]].root, engine.ctx.currentTime + 0.01, 0.4, beat.bassVol ?? 0.9, id); }}>${l}</button>`)}</div>
+        <div className="bs-presets" role="group" aria-label="Basljud">${BASS_CH.map(([id, l]) => html`<button key=${id} className=${'chip' + (beat.bassCh === id ? ' on' : '')} onClick=${() => { setBeat((b) => ({ ...b, bassCh: id })); engine.init(); engine.bassAs(grChordInfo(beatChords(beat)[0]).hz, engine.ctx.currentTime + 0.01, 0.4, beat.bassVol ?? 0.9, id); }}>${l}</button>`)}</div>
         <div className="seg" role="group" aria-label="Tonlängd">${[['kort', 'Korta toner'], ['lang', 'Långa toner']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.bassLen || 'lang') === id} onClick=${() => setBeat((b) => ({ ...b, bassLen: id }))}>${l}</button>`)}</div>
         <div className="label">Ackord, en takt var</div>
-        <div className="bs-presets">${BEAT_PROGS.map((pg, i) => html`<button key=${i} className=${'chip' + ((beat.prog || 0) === i ? ' on' : '')} onClick=${() => setBeat((b) => ({ ...b, prog: i }))}>${pg.map((k) => CHORD_DB[k].name).join(' ')}</button>`)}</div>
+        <div className="bs-presets">${beat.chords ? html`<button className="chip on">${beat.chords.map((k) => (CHORD_DB[k] ? CHORD_DB[k].name : k)).join(' ')}</button>` : null}${BEAT_PROGS.map((pg, i) => html`<button key=${i} className=${'chip' + (!beat.chords && (beat.prog || 0) === i ? ' on' : '')} onClick=${() => setBeat((b) => ({ ...b, prog: i, chords: null }))}>${pg.map((k) => CHORD_DB[k].name).join(' ')}</button>`)}</div>
         <div className="bs-line"><label className="slider"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${beat.bassVol ?? 0.9} onInput=${(e) => setBeat((b) => ({ ...b, bassVol: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.bassVol ?? 0.9) * 100)}</span></label>${MuteBtn(selRow)}</div>
       </div>` : html`<div className="bs-opts">
         ${kind.ch ? html`<div className="seg" role="group" aria-label="Hur det låter">${kind.ch.map(([id, l]) => html`<button key=${id} aria-pressed=${p.ch === id} onClick=${() => { setPad(sel, { ch: id }); engine.init(); engine.drum(p.kind, engine.ctx.currentTime + 0.005, p.vol ?? 0.85, id); }}>${l}</button>`)}</div>` : null}
@@ -431,7 +351,7 @@ function BeatStudio({ toast, onJam }) {
       <p className="bs-hint">Tryck på ett namn för att välja det, i en ruta för att ändra den, eller På/Av för att stänga av en del.</p>
       ${rowsAll.map((r) => html`<div key=${r.id} className=${'bs-orow' + (sel === r.key ? ' bs-sel' : '') + (r.mute ? ' bs-muted' : '')}>
         ${MuteBtn(r)}
-        <button type="button" className="bs-oname" onClick=${() => setSel(r.key)}>${r.name.replace('­', '')}</button>
+        <button type="button" className="bs-oname" onClick=${() => r.key !== 'keys' && setSel(r.key)}>${r.name.replace('­', '')}</button>
         <span className="bs-ocells">${r.cells.map((v, k) => html`<button type="button" key=${k} aria-label=${r.name.replace('­', '') + ', ruta ' + (k + 1)} className=${'bs-c' + (v ? ' bs-on' : '') + (v === 1 ? ' bs-ghost' : '') + (k === cur ? ' bs-now' : '') + (k % 4 === 0 ? ' bs-beat' : '')} style=${{ '--pc': r.col }} onClick=${() => tapCell(r.key, k)}></button>`)}</span></div>`)}
       <div className="row" style=${{ gap: 8 }}><button className="btn" onClick=${clear}>Rensa takten</button></div>
     </section>

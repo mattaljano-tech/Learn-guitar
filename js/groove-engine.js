@@ -1,0 +1,357 @@
+/* ---------------------------------------------------------------- groovemotorn */
+// Spelar Beatstudions komp med mänsklig känsla: swing (8- eller 16-dels), genrens mikrotiming (sen virvel, hi-hat före),
+// velocity per slag, ghost notes som kommer ibland, variationstakt, fills var 4:e/8:e takt och bas/ackord som följer ackordschemat.
+// Allt slumpmässigt är seedat: samma frö, takt och slag ger samma lilla avvikelse, så ett beat låter likadant när det spelas igen eller renderas.
+
+// Upprepbara slumptal
+function grHash(seed, a = 0, b = 0, c = 0) {
+  let h = (seed | 0) ^ Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(b + 7, 0x85ebca77) ^ Math.imul(c + 13, 0xc2b2ae3d);
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d); h = Math.imul(h ^ (h >>> 15), 0x846ca68b); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function grRng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// ungefär normalfördelad, standardavvikelse 1
+const grGauss = (seed, a, b, c) => (grHash(seed, a, b, c) + grHash(seed, a, b, c + 101) + grHash(seed, a, b, c + 202) - 1.5) * 2;
+
+// "X.g.x?.." -> velocity och sannolikhet per ruta
+function grPat(str) {
+  const vel = new Array(16).fill(0), prob = new Array(16).fill(1); let any = false;
+  [...String(str || '')].slice(0, 16).forEach((ch, k) => { vel[k] = GROOVE_VEL[ch] || 0; if (GROOVE_PROB[ch]) { prob[k] = GROOVE_PROB[ch]; any = true; } });
+  return { vel, prob: any ? prob : null };
+}
+const grRows = (vel) => vel.map((v) => (v >= 0.5 ? 2 : v > 0 ? 1 : 0));
+const grSyms = (str) => [...String(str || '').padEnd(16, '.')].slice(0, 16).map((c) => (c === '.' ? '' : c));
+
+// ackordets byggstenar ur namnet: grundton, ters, kvint, septima och grundtonens frekvens i basläget (E1–D#2)
+const GR_PC = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+function grChordInfo(key, rootHz) {
+  if (!key && !rootHz) return null;
+  const db = key && CHORD_DB[key], nm = String((db && db.name) || key || '').split(/[_/ ]/)[0], m = /^([A-G][#b]?)(.*)$/.exec(nm);
+  const pc = m ? GR_PC[m[1]] : ((Math.round(12 * Math.log2(rootHz / 440)) + 69) % 12 + 12) % 12, q = m ? m[2] : '';
+  const minor = /^m(?!aj)/.test(q), dim = /dim/.test(q);
+  return {
+    pc, minor, fifth: dim ? 6 : 7, third: /sus4/.test(q) ? 5 : /sus2/.test(q) ? 2 : minor || dim ? 3 : 4,
+    sev: /maj7/.test(q) ? 11 : /7/.test(q) ? 10 : /6/.test(q) ? 9 : 0,
+    hz: rootHz || (db && db.root) || 41.2 * Math.pow(2, ((pc - 4 + 12) % 12) / 12),
+  };
+}
+const grBaseKey = (k) => { if (!k) return null; if (CHORD_DB[k]) return k; const m = /^([A-G][#b]?)(m(?!aj))?/.exec(k); return m && CHORD_DB[m[1] + (m[2] || '')] ? m[1] + (m[2] || '') : null; };
+
+// gamla sparade komp (före v2): swing var en andel av en sextondel (0–0,35); nu 0 = rakt, 1 = triol. Allt annat är kvar.
+function grooveMigrate(b) {
+  if (!b || b.v >= 2) return b;
+  return { ...b, v: 2, swing: Math.min(1.3, Math.round((b.swing || 0) * 300) / 100), swingUnit: 16 };
+}
+// ackordschemat: ett eget (chords) eller ett av Beatstudions färdiga (prog), ett ackord per takt
+const beatChords = (b) => (b && b.chords && b.chords.length ? b.chords : BEAT_PROGS[(b && b.prog) || 0] || BEAT_PROGS[0]);
+
+// hur mycket en ruta flyttas av swingen (sekunder)
+function grSwing(b, s, sd16) {
+  const sw = Math.max(0, b.swing || 0), q = s % 4;
+  if ((b.swingUnit || 16) === 8) {
+    // åttondelsswing: "och" flyttas mot triolens sista del, och sextondelarna däremellan delar upp det som blir kvar
+    const x = 0.5 + Math.min(1.3, sw) / 6, pos = [0, x / 2, x, x + (1 - x) / 2][q];
+    return pos * 4 * sd16 - q * sd16;
+  }
+  return s % 2 ? (Math.min(1.3, sw) * sd16) / 3 : 0;
+}
+// velocity för en pad i en ruta (0 = tyst), med variationstakten och ghost notes som kommer ibland
+function grCell(b, p, s, useB, bar, seed, pi) {
+  const Bp = useB && b.bars.B[p.id];
+  let v, pr = 1;
+  if (Bp) { v = Bp.vel[s]; if (Bp.prob) pr = Bp.prob[s]; }
+  else {
+    const r = (b.rows[p.id] || [])[s]; if (!r) return 0;
+    const vv = b.vel && b.vel[p.id] ? b.vel[p.id][s] || 0 : 0;
+    v = r === 2 ? (vv >= 0.5 ? vv : 1) : vv && vv < 0.5 ? vv : 0.4;
+    if (b.prob && b.prob[p.id]) pr = b.prob[p.id][s] ?? 1;
+  }
+  if (!v) return 0;
+  if (pr < 1 && grHash(seed, bar, s, 200 + pi) >= pr) return 0;
+  return v;
+}
+// basens ton för ett tecken
+function grBassHz(c, info, next, root, st, seed, bar, s) {
+  const semi = (n) => root * Math.pow(2, n / 12), third = info ? info.third : 4, fifth = info ? info.fifth : 7;
+  switch (c) {
+    case 'R': case 'x': return root; case '3': return semi(third); case '5': return semi(fifth); case '8': return root * 2;
+    case '7': return semi(info && info.sev ? info.sev : 10); case '6': return semi(9); case '2': return semi(2); case '4': return semi(5); case 'L': return semi(fifth - 12);
+    default: break;
+  }
+  const near = (f, ref) => { while (f < ref / 1.414) f *= 2; while (f > ref * 1.414) f /= 2; return f; };
+  const fit = (f) => { while (f < 38) f *= 2; while (f > 165) f /= 2; return f; };
+  const nr = next && next.hz ? next.hz : root, prev = st.lastBass || root;
+  if (c === 'A' || c === 'B') return fit(near(nr * Math.pow(2, (c === 'A' ? -1 : 1) / 12), prev));
+  if (c === 'W') { // gående bas: grundton på ettan, ackordtoner eller skalsteg på 2 och 3, närmande till nästa ackord på 4
+    const q = Math.floor(s / 4) % 4;
+    if (q === 0) return (st.walkRoot = fit(near(root, prev)));
+    const wr = st.walkRoot || root;
+    if (q === 3) {
+      const r = grHash(seed, bar, 3, 700), tgt = near(nr, prev);
+      return fit(r < 0.45 ? tgt * Math.pow(2, -1 / 12) : r < 0.8 ? tgt * Math.pow(2, 1 / 12) : tgt * Math.pow(2, -5 / 12));
+    }
+    const sev = info && info.sev ? info.sev : 10;
+    const P = [[third, fifth], [2, third], [fifth, sev], [12, fifth], [fifth, 12], [third, 2], [fifth, 9]];
+    const pk = P[Math.floor(grHash(seed, bar, 0, 701) * P.length)];
+    return fit(wr * Math.pow(2, pk[q - 1] / 12));
+  }
+  return root;
+}
+// klaviaturens ackord: nära läge kring E4 som glider mjukt mellan ackorden (röstföring); septimackord utan grundton, med nia
+function grVoicing(info, inst, st) {
+  if (!info) return null;
+  const ivs = info.sev ? (inst === 'orgel' ? [0, info.third, info.fifth, info.sev] : [info.third, info.fifth, info.sev, 14]) : [0, info.third, info.fifth];
+  const c = st.vc || 64;
+  const notes = [...new Set(ivs.map((iv) => { const pc = (info.pc + iv) % 12; let m = 60 + pc; while (m > c + 6) m -= 12; while (m <= c - 6) m += 12; return m; }))].sort((a, b) => a - b);
+  const avg = notes.reduce((a, b) => a + b, 0) / notes.length;
+  st.vc = Math.max(58, Math.min(68, c + (avg - c) * 0.3 + (64 - c) * 0.2));
+  return notes.map((m) => 440 * Math.pow(2, (m - 69) / 12));
+}
+// elpianots tremolo (en Rhodes i Suitcase-förstärkare), byggs en gång per motor
+function grTrem(E) {
+  if (E.grTremG) return E.grTremG;
+  const c = E.ctx, g = c.createGain(), lfo = c.createOscillator(), dep = c.createGain(), lp = c.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.6;
+  g.gain.value = 0.8; lfo.frequency.value = 4.6; dep.gain.value = 0.2; lfo.connect(dep); dep.connect(g.gain); lfo.start();
+  g.connect(lp); lp.connect(E.bus.g);
+  return (E.grTremG = g);
+}
+// ett ackordslag på gitarr, piano, elpiano eller orgel
+function grComp(E, inst, sym, t, sd16, n, key, info, vel, st, s) {
+  const S = sym.toUpperCase(), soft = sym !== S, v = vel * (soft ? 0.6 : 1) * (s % 4 === 0 ? 1 : 0.9);
+  const long = n * sd16 * 0.95, short = Math.max(0.07, Math.min(n, 2) * sd16 * 0.55);
+  if (inst === 'piano' || inst === 'rhodes' || inst === 'orgel') {
+    const fr = grVoicing(info, inst, st); if (!fr) return;
+    const dur = S === 'S' || S === 'K' || S === 'X' ? short : long;
+    if (inst === 'orgel') { E.organ(fr, t, dur, v * 1.1); return; }
+    if (!E.setReady('piano')) return;
+    const rh = inst === 'rhodes', dest = rh ? grTrem(E) : null;
+    fr.forEach((f, i) => E.setNote('piano', f, t + i * (rh ? 0.005 : 0.009), dur, v * (i === 0 ? 0.85 : 0.75), { gain: rh ? 0.34 : 0.24, lp: rh ? 1700 : 0, rel: rh ? 0.2 : 0.1, pan: 0.16, send: rh ? 0.5 : 0.35, dest }));
+    return;
+  }
+  const gk = grBaseKey(key); if (!gk) return;
+  const fr = voicing(gk, false).frets, el = inst === 'ren' || inst === 'crunch';
+  if (S === 'B') { // boogie: grundton och kvint, sext, septima, sext – en takt i taget, dämpat med handflatan
+    const iv = [7, 9, 10, 9][Math.floor(s / 4) % 4], d = sd16 * 1.7; let r = info ? info.hz : 82.4; while (r < 75) r *= 2;
+    const f2 = r * Math.pow(2, iv / 12);
+    if (el) { E.elNote(r, t, { vel: v * 0.9, dur: d, pan: -0.1 }, inst); E.elNote(f2, t + 0.004, { vel: v * 0.8, dur: d, pan: -0.05 }, inst); }
+    else { E.note(r, t, { vel: v, dur: d, wound: true }); E.note(f2, t + 0.004, { vel: v * 0.85, dur: d, wound: true }); }
+    return;
+  }
+  if (el) {
+    if (S === 'D') E.strumEl(fr, t, 'D', { vel: v, tone: inst, dur: long });
+    else if (S === 'U') E.strumEl(fr, t, 'U', { vel: v * 0.8, tone: inst, dur: long });
+    else if (S === 'X') { E.strumEl(fr, t, 'D', { vel: v * 0.5, dur: 0.035, stagger: 0.005, tone: inst }); E.noiseHit(t, { freq: 1100, q: 0.8, vel: 0.25 * v, decay: 0.02, dest: E.bus.g }); }
+    else if (S === 'S') { if (inst === 'ren' && E.setReady('elgitarr')) E.chop(fr, t, { vel: v }); else E.strumEl(fr, t, 'D', { vel: v * 1.1, strings: [2, 3, 4, 5], dur: 0.09, stagger: 0.006, tone: inst }); }
+    else if (S === 'K') E.strumEl(fr, t, 'D', { vel: v * 0.8, strings: [1, 2, 3, 4], dur: sd16 * 1.6, stagger: 0.008, tone: inst });
+  } else if (S === 'D') E.strum(fr, t, 'D', { vel: v });
+  else if (S === 'U') E.strum(fr, t, 'U', { vel: v * 0.8 });
+  else if (S === 'X') E.chuck(fr, t);
+  else if (S === 'S') E.chop(fr, t, { vel: v });
+  else if (S === 'K') E.strum(fr, t, 'D', { vel: v * 0.75, strings: [1, 2, 3, 4], dur: sd16 * 1.6, stagger: 0.009 });
+}
+
+// En sextondel av kompet. t = rutans tid på ett rakt rutnät (swingen läggs på här), sd16 = en sextondels längd.
+// ctx: key (ackordet nu), next (nästa ackord), root (grundtonens frekvens, annars från ackordet), bar (taktnummer), E (motorn), st (tillstånd mellan rutorna)
+function grooveStep(b0, s, t, sd16, ctx = {}) {
+  const b = b0.v >= 2 ? b0 : grooveMigrate(b0), E = ctx.E || engine, st = ctx.st || (E.grSt = E.grSt || {});
+  const bar = ctx.bar || 0, seed = b.seed || 1, key = ctx.key || null, info = grChordInfo(key, ctx.root), next = ctx.next ? grChordInfo(ctx.next) : null;
+  const human = b.human ?? 0.3, kit = b.kit || 'riktig', micro = b.micro || {}, loose = b.loose || {};
+  const F = b.fillEvery || 0, fills = b.fills || [], fillOn = F > 0 && fills.length && !b.fillsMute;
+  const fill = fillOn && bar % F === F - 1 ? fills[Math.floor(grHash(seed, bar, 0, 77) * fills.length)] : null;
+  const useB = bar % 2 === 1 && !!(b.bars && b.bars.B) && b.varOn !== false;
+  const sw = grSwing(b, s, sd16), now = E.ctx.currentTime;
+  const at = (ms) => Math.max(now, t + sw + ms / 1000);
+  // mänskligt: en liten, seedad vinglighet i tid (mer för röster med loose) och styrka
+  const jit = (kind, salt) => human * grGauss(seed, bar, s, salt) * (3 + (loose[kind] || 0));
+  const vh = (salt) => 1 + (grHash(seed, bar, s, salt) - 0.5) * 0.3 * human;
+  b.pads.forEach((p, pi) => {
+    if (p.mute) return;
+    let v = grCell(b, p, s, useB, bar, seed, pi); if (!v) return;
+    if (fill && s >= fill.from && !(fill.keep || ['kick']).includes(p.kind)) return;
+    v *= vh(300 + pi);
+    const tt = at((micro[p.kind] || 0) + jit(p.kind, 400 + pi));
+    if (p.kind === 'sample') { const buf = typeof SMP_BUF !== 'undefined' && SMP_BUF[p.rec]; if (buf) E.sampleHit(buf, tt, v * (p.vol ?? 0.9), { semi: p.semi || 0, len: [0, 0.45, 0.18][p.lenI || 0] }); return; }
+    if (p.kind === 'sweep') { E.sweep(tt, sd16 * 7.5, v * (p.vol ?? 0.7)); return; }
+    E.drum(p.kind, tt, v * (p.vol ?? 0.85), p.ch || '', kit);
+  });
+  if (fill) for (const [kind, fs, fv, fch] of fill.ev) if (fs === s) {
+    const pad = b.pads.find((p) => p.kind === kind), vol = pad ? pad.vol ?? 0.85 : GROOVE_VOL[kind] || 0.8;
+    E.drum(kind, at((micro[kind] || 0) + jit(kind, 500)), fv * vol * vh(501), fch || (pad && pad.ch) || '', kit);
+  }
+  // crash på ettan efter en fill
+  if (s === 0 && fillOn && bar > 0 && bar % F === 0) { const pf = fills[Math.floor(grHash(seed, bar - 1, 0, 77) * fills.length)]; if (pf && pf.crash) E.drum('crash', at(jit('crash', 502)), 0.5 * vh(503), '', kit); }
+  // basen
+  const BB = useB ? b.bars.B : null, bass = (BB && BB.bass) || b.bass || [], c = bass[s], root = ctx.root || (info && info.hz);
+  if (c && c !== '-' && root && !b.bassMute && !b.bassOff) {
+    const cap = b.bassMax || 4; let n = 1;
+    while (s + n < 16 && (!bass[s + n] || bass[s + n] === '-') && (n < cap || bass[s + n] === '-')) n++;
+    const len = c === 'x' ? sd16 * 0.35 : b.bassLen === 'kort' ? Math.min(n, 2) * sd16 * 0.7 : n * sd16 * 0.92;
+    const f = grBassHz(c, info || { third: ctx.minor ? 3 : 4, fifth: 7, sev: 0 }, next, root, st, seed, bar, s);
+    E.bassAs(f, at((micro.bass || 0) + jit('bass', 601)), len, (b.bassVol ?? 0.9) * (c === 'x' ? 0.45 : s % 4 === 0 ? 1 : 0.88) * vh(602), b.bassCh);
+    st.lastBass = f;
+  }
+  // ackordkomp: gitarren (gtr) och klaviaturen (keys)
+  if (key) for (const [tk, ik, vk, mk, def] of [['gtr', 'gtrTone', 'gtrVol', 'gtrMute', 'nylon'], ['keys', 'keysInst', 'keysVol', 'keysMute', 'orgel']]) {
+    const arr = (BB && BB[tk]) || b[tk], sym = arr && arr[s];
+    if (!sym || b[mk]) continue;
+    let n = 1; while (s + n < 16 && !arr[s + n] && n < 8) n++;
+    grComp(E, b[ik] || def, sym, at((micro.comp || 0) + jit('comp', 800 + tk.length)), sd16, n, key, info, (b[vk] ?? 0.7) * vh(810 + tk.length), st[tk] || (st[tk] = {}), s);
+  }
+}
+
+// ladda det kompet behöver (trummor, piano, elgitarrskank, egna ljud)
+function grPrep(b, E = engine) {
+  E.loadDrums();
+  if ([b.gtrTone, b.keysInst].some((x) => x === 'piano' || x === 'rhodes')) E.want('piano');
+  if (b.gtrTone === 'ren' || b.gtrTone === 'nylon') E.want('elgitarr');
+  if (typeof loadBeatSamples === 'function') loadBeatSamples(b);
+}
+// Spela ett komp i loop. src = ett komp eller en funktion som ger det aktuella (så att ändringar hörs direkt).
+// Ger { stop(), t0, bpm, name, marks } där marks är de senaste rutorna { t, step, bar, sd16 } (för markören i rutnätet).
+function grooveStart(src, { gtr = true, E = engine, onStep = null } = {}) {
+  const get = typeof src === 'function' ? src : () => src;
+  E.stop(); E.init(); const b0 = grooveMigrate(get()); E.kit = b0.kit || 'riktig'; grPrep(b0, E);
+  const c = E.ctx, st = { next: c.currentTime + 0.1, step: 0, bar: 0, marks: [], gs: {} }; st.t0 = st.next;
+  const tick = () => {
+    const ahead = typeof document !== 'undefined' && document.hidden ? 1.5 : 0.15;
+    while (st.next < c.currentTime + ahead) {
+      const bb = grooveMigrate(get()), b = gtr ? bb : { ...bb, gtrMute: true }, sd16 = 60 / b.bpm / 4, ch = beatChords(b);
+      E.kit = b.kit || 'riktig';
+      grooveStep(b, st.step, st.next, sd16, { key: ch[st.bar % ch.length], next: ch[(st.bar + 1) % ch.length], bar: st.bar, E, st: st.gs });
+      st.marks.push({ t: st.next, step: st.step, bar: st.bar, sd16 }); if (st.marks.length > 48) st.marks.shift();
+      if (onStep) onStep(st.step, st.bar, st.next);
+      st.next += sd16; if (++st.step === 16) { st.step = 0; st.bar++; }
+    }
+  };
+  st.iv = setInterval(tick, 25); tick();
+  st.stop = () => clearInterval(st.iv);
+  st.bpm = b0.bpm; st.name = b0.name;
+  return st;
+}
+
+// Rendera ett komp till ljud (OfflineAudioContext). only = lista med spår som ska höras (pad-sort eller id, 'bass', 'gtr', 'keys', 'fills').
+async function grooveRender(beat, { bars = 8, sr = 44100, only = null, tail = 2 } = {}) {
+  let b = grooveMigrate(beat);
+  if (only) b = { ...b, pads: b.pads.map((p) => ({ ...p, mute: !only.includes(p.kind) && !only.includes(p.id) })), bassMute: !only.includes('bass'), gtrMute: !only.includes('gtr'), keysMute: !only.includes('keys'), fillsMute: !only.includes('fills') };
+  const sd16 = 60 / b.bpm / 4, lead = 0.1, oc = new OfflineAudioContext(2, Math.ceil((lead + bars * 16 * sd16 + tail) * sr), sr);
+  const E = new Engine(); E.mine = engine.mine; E.init(oc); E.kit = b.kit || 'riktig'; grPrep(b, E);
+  await E.ready();
+  const ch = beatChords(b), st = {};
+  for (let bar = 0; bar < bars; bar++) for (let s = 0; s < 16; s++) grooveStep(b, s, lead + (bar * 16 + s) * sd16, sd16, { key: ch[bar % ch.length], next: ch[(bar + 1) % ch.length], bar, E, st });
+  return oc.startRendering();
+}
+// AudioBuffer -> WAV (16 bitar)
+function grooveWav(buf) {
+  const ch = buf.numberOfChannels, n = buf.length, out = new DataView(new ArrayBuffer(44 + n * ch * 2)), w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+  out.setUint32(24, buf.sampleRate, true); out.setUint32(28, buf.sampleRate * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * ch * 2, true);
+  const data = [...Array(ch).keys()].map((k) => buf.getChannelData(k));
+  for (let i = 0, o = 44; i < n; i++) for (let k = 0; k < ch; k++, o += 2) out.setInt16(o, Math.max(-1, Math.min(1, data[k][i])) * 32767, true);
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}
+
+// Tempofönster för Överraska mig (BPM)
+const GROOVE_TEMPI = { lugnt: [56, 84, 'Lugnt'], mellan: [80, 104, 'Mellan'], snabbt: [100, 180, 'Snabbare'] };
+function grTempoRange(range, tempo) {
+  const w = GROOVE_TEMPI[tempo]; if (!w) return range;
+  const lo = Math.max(range[0], w[0]), hi = Math.min(range[1], w[1]);
+  if (lo <= hi) return [lo, hi];
+  const third = (range[1] - range[0]) / 3, i = { lugnt: 0, mellan: 1, snabbt: 2 }[tempo];
+  return [Math.round(range[0] + third * i), Math.round(range[0] + third * (i + 1))];
+}
+// Skapa ett komp ur genrebanken. Allt väljs ur genrens kurerade mönster, så det blir alltid äkta, aldrig kaos.
+// { genre (id eller tomt = valfri), variant, bpm, seed, tempo: 'lugnt' | 'mellan' | 'snabbt' }; old = förra kompet (ett eget inspelat ljud följer med)
+function grooveMake({ genre = null, variant = null, bpm = null, seed = null, tempo = null } = {}, old = null) {
+  seed = (seed == null ? Math.floor(Math.random() * 2147483647) : +seed) >>> 0;
+  // samma antal slumptal dras varje gång, så att en kod med fast genre/tempo ger exakt samma komp
+  const R = grRng(seed), pick = (a) => a[Math.floor(R() * a.length)];
+  const wpick = (a) => { const tot = a.reduce((x, y) => x + (y.w || 1), 0); let r = R() * tot; for (const x of a) { r -= x.w || 1; if (r < 0) return x; } return a[a.length - 1]; };
+  const ids = Object.keys(GROOVE_GENRES), r0 = R();
+  let gid = GROOVE_GENRES[genre] ? genre : null;
+  if (!gid) { const ok = ids.filter((id) => { const w = GROOVE_TEMPI[tempo], g = GROOVE_GENRES[id].bpm; return !w || (g[0] <= w[1] && g[1] >= w[0]); }); const list = ok.length ? ok : ids; gid = list[Math.floor(r0 * list.length)]; }
+  const G = GROOVE_GENRES[gid], vr = wpick(G.variants), V = (variant && G.variants.find((x) => x.id === variant)) || vr;
+  const [lo, hi] = grTempoRange(V.bpm || G.bpm, tempo), bpmR = lo + Math.round(R() * (hi - lo)), BPM = bpm ? Math.round(+bpm) : bpmR;
+  const swR = R(), swRange = V.swing || G.swing;
+  const swing = G.swingAt && !V.swing ? G.swingAt(BPM) + (swR - 0.5) * 0.1 : swRange[0] + swR * (swRange[1] - swRange[0]);
+  const human = Math.max(0, (G.human ?? 0.3) + (R() - 0.5) * 0.1);
+  const kit = { ...G.kit, ...(V.kit || {}) }, trA = V.tracks, trB = V.B || {};
+  const kinds = GROOVE_PAD_ORDER.filter((k) => trA[k] != null || trB[k] != null).slice(0, 8);
+  const pads = kinds.map((k, i) => ({ id: 'p' + (i + 1), kind: k, ch: kit[k] || '', vol: (G.vol && G.vol[k]) ?? GROOVE_VOL[k] ?? 0.7 }));
+  const smp = old && old.pads && old.pads.find((p) => p.kind === 'sample' && p.rec);
+  if (smp && pads.length < 8) pads.push({ ...smp, id: 'p' + (pads.length + 1) });
+  const rows = {}, vel = {}, prob = {}, B = {};
+  pads.forEach((p) => {
+    if (p.kind === 'sample') { rows[p.id] = new Array(16).fill(0); return; }
+    const a = grPat(trA[p.kind]); rows[p.id] = grRows(a.vel); vel[p.id] = a.vel; if (a.prob) prob[p.id] = a.prob;
+    if (trB[p.kind] != null) B[p.id] = grPat(trB[p.kind]);
+  });
+  const bl = V.bass || G.bass, bi = Math.floor(R() * bl.length), bass = grSyms(bl[bi]);
+  if (G.bassB && !V.bass) B.bass = grSyms(G.bassB[bi % G.bassB.length]);
+  const bassCh = pick(G.bassCh), cp = wpick(V.comp || G.comp), kl = V.keys || G.keys, kp = kl ? wpick(kl) : null, keysOn = R() < (kp ? kp.p ?? 1 : 0);
+  if (cp.B) B.gtr = grSyms(cp.B);
+  const chords = pick(G.progs).slice(), fillEvery = pick(G.fillEvery);
+  const code = [gid, V.id, BPM, seed.toString(36)].join('.');
+  return {
+    v: 2, id: 'b' + Date.now(), name: (V.name === G.name ? G.name : G.name + ' · ' + V.name) + ' ' + BPM, genre: gid, variant: V.id, seed, code,
+    bpm: BPM, swing: Math.round(swing * 100) / 100, swingUnit: G.swingUnit || 16, human: Math.round(human * 100) / 100, kit: 'riktig',
+    pads, rows, vel, prob, bars: { B }, micro: { ...(G.micro || {}), ...(V.micro || {}) }, loose: { ...(G.loose || {}) }, fills: G.fills.map((f) => ({ ...f })), fillEvery,
+    bass, bassCh, bassLen: G.bassLen || 'lang', bassVol: G.bassVol ?? 0.85, bassMax: G.bassMax || 8, bassMute: false,
+    gtr: grSyms(cp.pat), gtrTone: cp.inst, gtrVol: cp.vol ?? 0.65, gtrMute: false,
+    keys: keysOn ? grSyms(kp.pat) : null, keysInst: keysOn ? kp.inst : null, keysVol: keysOn ? kp.vol ?? 0.4 : 0.4, keysMute: false,
+    chords, prog: 0,
+  };
+}
+const grooveCode = (b) => (b && b.code) || '';
+function grooveFromCode(code) {
+  const [genre, variant, bpm, s] = String(code || '').trim().split('.');
+  if (!GROOVE_GENRES[genre] || !s) return null;
+  return grooveMake({ genre, variant, bpm: +bpm || null, seed: parseInt(s, 36) });
+}
+// ändra en rad i rutnätet: de ändrade rutorna får normal styrka, alltid med, och samma ändring görs i variationstakten
+function grRowEdit(b, padId, row) {
+  const old = (b.rows && b.rows[padId]) || [], chg = row.map((v, k) => v !== (old[k] || 0)), nv = (k) => (row[k] === 2 ? 0.85 : row[k] === 1 ? 0.3 : 0);
+  const nb = { ...b, rows: { ...b.rows, [padId]: row } };
+  if (b.vel && b.vel[padId]) nb.vel = { ...b.vel, [padId]: b.vel[padId].map((x, k) => (chg[k] ? nv(k) : x)) };
+  if (b.prob && b.prob[padId]) nb.prob = { ...b.prob, [padId]: b.prob[padId].map((x, k) => (chg[k] ? 1 : x)) };
+  const Bp = b.bars && b.bars.B && b.bars.B[padId];
+  if (Bp) nb.bars = { ...b.bars, B: { ...b.bars.B, [padId]: { vel: Bp.vel.map((x, k) => (chg[k] ? nv(k) : x)), prob: Bp.prob && Bp.prob.map((x, k) => (chg[k] ? 1 : x)) } } };
+  return nb;
+}
+// bas, gitarr eller klaviatur ändrad för hand: då spelas samma i alla takter
+const grTouch = (b, track) => (b.bars && b.bars.B && b.bars.B[track] ? { ...b, bars: { ...b.bars, B: { ...b.bars.B, [track]: undefined } } } : b);
+
+// Publikt API för Beatstudion (se README, avsnittet Groovemotorn). Alla funktioner som ändrar ett komp ger ett nytt objekt.
+const Groove = {
+  genres: () => Object.entries(GROOVE_GENRES).map(([id, g]) => ({ id, name: g.name, desc: g.desc, bpm: g.bpm.slice(), swingUnit: g.swingUnit || 16, variants: g.variants.map((v) => ({ id: v.id, name: v.name, bpm: (v.bpm || g.bpm).slice() })) })),
+  tempi: () => GROOVE_TEMPI,
+  make: (o, old) => grooveMake(o, old),
+  surprise: (genre = 'valfri', tempo = null, old = null) => grooveMake({ genre: genre && genre !== 'valfri' ? genre : null, tempo }, old),
+  code: (b) => grooveCode(b), fromCode: (c) => grooveFromCode(c), migrate: (b) => grooveMigrate(b), chords: (b) => beatChords(b),
+  start: (beat, opts) => grooveStart(beat, opts), stop: (h) => { if (h) h.stop(); },
+  set: (b, patch) => ({ ...b, ...patch }),
+  tracks: (b) => [
+    ...b.pads.map((p) => ({ id: p.id, kind: p.kind, ch: p.ch || '', vol: p.vol, mute: !!p.mute })),
+    { id: 'bass', kind: 'bass', mute: !!b.bassMute }, { id: 'gtr', kind: 'gtr', inst: b.gtrTone || 'nylon', mute: !!b.gtrMute },
+    ...(b.keys ? [{ id: 'keys', kind: 'keys', inst: b.keysInst, mute: !!b.keysMute }] : []), { id: 'fills', kind: 'fills', mute: !!b.fillsMute },
+  ],
+  mute: (b, id, on = true) => {
+    const f = { bass: 'bassMute', gtr: 'gtrMute', keys: 'keysMute', fills: 'fillsMute' }[id];
+    if (f) return { ...b, [f]: on };
+    if (id === 'var') return { ...b, varOn: !on };
+    return { ...b, pads: b.pads.map((p) => (p.id === id || p.kind === id ? { ...p, mute: on } : p)) };
+  },
+  setStep: (b, padId, step, v) => {
+    const row = ((b.rows && b.rows[padId]) || new Array(16).fill(0)).slice(); row[step] = v >= 0.5 ? 2 : v > 0 ? 1 : 0;
+    const nb = grRowEdit(b, padId, row), arr = ((nb.vel && nb.vel[padId]) || row.map((x) => (x === 2 ? 0.85 : x ? 0.3 : 0))).slice(); arr[step] = v;
+    return { ...nb, vel: { ...(nb.vel || {}), [padId]: arr } };
+  },
+  editRow: (b, id, row) => grRowEdit(b, id, row), touch: (b, tk) => grTouch(b, tk),
+  save: (b) => { const list = MY_BEATS.some((x) => x.id === b.id) ? MY_BEATS.map((x) => (x.id === b.id ? b : x)) : [...MY_BEATS, b]; saveBeats(list); return list; },
+  list: () => MY_BEATS, load: (id) => getBeat(id),
+  remove: (id) => { const list = MY_BEATS.filter((x) => x.id !== id); saveBeats(list); return list; },
+  render: (b, o) => grooveRender(b, o), wav: (buf) => grooveWav(buf), step: (...a) => grooveStep(...a),
+};
