@@ -1699,6 +1699,8 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
   .mbar.song-bar .play{min-width:240px;justify-content:center;height:52px}
   .mbar.song-bar .song-prog{flex:1;flex-basis:auto;order:3}
 }
+/* ultrabred: låtlistan ligger till vänster i låtvyn, så spelpanelen börjar efter den */
+@media (min-width:2400px) and (min-height:1100px){.mbar.song-bar{margin-left:322px;width:calc(100% - 322px);max-width:none}}
 /* dator och ultrabred: två spalter, handen och greppet till vänster, ackordlinje, komp och delar till höger */
 @media (min-width:1000px){
   .sv{max-width:1240px;margin:0 auto}
