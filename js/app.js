@@ -269,7 +269,9 @@ function App() {
     const lap = playing === 'song' && pos.bar > 0 && pos.bar % bars.length === 0 && !doneRef.current['lad' + pos.bar];
     if (lap) doneRef.current['lad' + pos.bar] = 1;
     const lapTag = (n) => { if (loop && loop.pi >= 0) addTag(n, 'loop:' + song.id + ':' + loop.pi); };
-    if (lap && ladderLive && !origOn) {
+    // Hela låten spelad i Spela hela: låten stannar och frågar "Gick det?". Tempotrappan väntar på svaret.
+    const endAsk = playing === 'song' && !loop && pos.bar === bars.length && !origOn && songMode === 'hela' && !doneRef.current[key];
+    if (endAsk) {} else if (lap && ladderLive && !origOn) {
       const cur = ladderPct(song.id);
       if (cur < 100) { const nx = Math.min(100, cur + 5); setBpm(Math.round((song.bpm * nx) / 100)); award(5, 'Tempotrappa: ' + nx + ' % av originaltempot', (n) => { n.ladder = n.ladder || {}; n.ladder[song.id] = nx; lapTag(n); }); }
       else if (loop) award(5, 'Ett varv: ' + loop.part, lapTag);
@@ -278,6 +280,7 @@ function App() {
       doneRef.current[key] = 1; const solo = !autoGuitar;
       if (!origOn && songMode === 'hela') setAskRate({ id: song.id, bpm, solo });
       award(solo ? 60 : 40, 'Låt genomspelad: ' + song.title, (n) => { n.tempo = n.tempo || {}; n.tempo[song.id] = (n.tempo[song.id] || []).concat([{ d: today(), bpm }]).slice(-30); if (!n.songs.includes(song.id)) n.songs.push(song.id); n.plays = n.plays || {}; n.plays[song.id] = (n.plays[song.id] || 0) + 1; if (solo) { n.solo = true; addTag(n, 'solo'); } addTag(n, 'song:' + song.id); });
+      if (endAsk) { stopAll(); setStartBar(0); }
     }
     if (playing === 'skank' && pos.bar === 8 && !doneRef.current[key]) { doneRef.current[key] = 1; award(30, '8 takter skank', (n) => { n.skank8 = true; addTag(n, 'skank'); }); }
     if (playing === 'tjack' && pos.bar === 8 && !doneRef.current[key]) {
@@ -574,10 +577,14 @@ function App() {
   const rateSong = (id, r, info = {}) => {
     const s = songs.find((x) => x.id === id); if (!s) return;
     const pctT = Math.round(((info.bpm || bpm) / s.bpm) * 100);
+    // Ja i Spela hela med tempotrappa: nästa gång +5 % (i stället för att höja mitt i låten)
+    const ladCur = ladderPct(id), ladUp = r === 'ja' && ladderOn && ladCur < 100 ? Math.min(100, ladCur + 5) : 0;
     award(r === 'ja' ? 20 : r === 'nastan' ? 10 : 5, (r === 'ja' ? 'Det gick: ' : r === 'nastan' ? 'Nästan: ' : 'Inte än: ') + s.title, (n) => {
       n.rate = { ...(n.rate || {}) }; n.rate[id] = [...(n.rate[id] || []), { d: today(), r, pct: pctT, solo: !!info.solo }].slice(-12);
       if (r === 'inte') { n.ladder = { ...(n.ladder || {}) }; n.ladder[id] = Math.max(50, ((n.ladder || {})[id] || 60) - 10); }
+      if (r === 'ja' && ladderOn && ladUp) { n.ladder = { ...(n.ladder || {}) }; n.ladder[id] = ladUp; }
     });
+    if (ladUp && song.id === id && !origOn) setBpm(Math.round((s.bpm * ladUp) / 100));
     setAskRate(null);
     if (r === 'inte' && song.id === id) { setLoop(partLoop(song, passParts(songParts(song)).b)); setSongMode('ova'); setStartBar(0); setBpm(ladderBpm(song)); }
   };
@@ -618,7 +625,7 @@ function App() {
   const closeMore = () => setMoreOpen(false);
   const toByten = (p, st) => { if (playing) stopAll(); setPairAll(p); setBytStep(st); setMoreOpen(false); setTab('byten'); window.scrollTo({ top: 0 }); };
   const svgDots = html`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
-  const tempoLine = ladderLive && !origOn ? html`<p className="sv-tempo">Tempotrappa: <b>${ladderPct(song.id)} %</b> av originalet, +5 % efter varje varv${loop && loop.pi < 0 ? html` · <button className="ls-link" onClick=${() => { if (playing) stopAll(); setLoop(null); setStartBar(0); }}>Sluta loopa ${loop.part}</button>` : null}</p>` : null;
+  const tempoLine = ladderLive && !origOn ? html`<p className="sv-tempo">Tempotrappa: <b>${ladderPct(song.id)} %</b> av originalet, ${songMode === 'hela' && !loop ? '+5 % när du svarar Ja på Gick det?' : '+5 % efter varje varv'}${loop && loop.pi < 0 ? html` · <button className="ls-link" onClick=${() => { if (playing) stopAll(); setLoop(null); setStartBar(0); }}>Sluta loopa ${loop.part}</button>` : null}</p>` : null;
   const chartView = html`<section className="chart" aria-label="Ackordschema">
         <div className="chart-head"><p className="muted">${pickLoop ? (pickLoop.a == null ? 'Tryck på första takten i loopen.' : 'Tryck på sista takten i loopen.') : 'En ruta är en takt. Tryck för att starta därifrån. Pilarna ← → hoppar en takt.'}</p>
           ${origOn ? null : html`<button className=${'chip' + (pickLoop ? ' on' : '')} onClick=${() => { if (pickLoop) return setPickLoop(null); if (playing) stopAll(); setPickLoop({ a: null }); }}>${pickLoop ? 'Avbryt' : 'Loopa takter'}</button>`}</div>
@@ -1038,6 +1045,10 @@ function App() {
   const leaveFor = (st) => { lessonLeft.current = st; setLessonAway(lesson.day); setLesson(null); goMission({ go: stepGo(st) }); };
   const awayItem = lessonAway && lessonLeft.current ? dayItems(prog, lessonAway).find((x) => x.id === lessonLeft.current.id) : null;
   const awayDone = !!(awayItem && awayItem.st);
+  // hela passet klart: ingen väg tillbaka behövs längre
+  const awayAll = !!lessonAway && ((prog.planDay || 0) >= lessonAway || dayItems(prog, lessonAway).every((x) => x.st));
+  // Esc stänger dagspasset (dator med tangentbord)
+  useEffect(() => { if (!lesson) return; const h = (e) => { if (e.key === 'Escape' && !moreOpen) setLesson(null); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [!!lesson, moreOpen]);
   const prevAway = useRef(false);
   useEffect(() => { if (awayDone && !prevAway.current) { const nx = dayItems(prog, lessonAway).find((x) => !x.st); toast({ x: '✓', t: 'Steget är klart', s: nx ? 'Nästa i passet: ' + itemTitle(nx) : 'Hela passet är klart!' }); } prevAway.current = awayDone; }, [awayDone]);
   const skipItem = (day, it) => award(0, '', (n) => { n.planSkip = { ...(n.planSkip || {}) }; const ids = it.k === 'song' && !stepDone(n, { ...it, k: 'part' }) ? [it.id, 'part:' + it.s] : [it.id]; n.planSkip[day] = [...new Set([...(n.planSkip[day] || []), ...ids])]; }, true);
@@ -1137,7 +1148,7 @@ function App() {
     </div>
     ${lessonStepView()}
   </div>` : null;
-  const AwayBtn = lessonAway && !lesson ? html`<button className=${'ls-back' + (awayDone ? ' ok' : '')} onClick=${() => { lessonLeft.current = null; openLesson(lessonAway); }}>${awayDone ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>` : I.play}${awayDone ? 'Klart! Tillbaka till passet' : 'Tillbaka till passet'}</button>` : null;
+  const AwayBtn = lessonAway && !lesson && !awayAll ? html`<button className=${'ls-back' + (awayDone ? ' ok' : '')} onClick=${() => { lessonLeft.current = null; openLesson(lessonAway); }}>${awayDone ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>` : I.play}${awayDone ? 'Klart! Tillbaka till passet' : 'Tillbaka till passet'}</button>` : null;
 
   /* ---------- Idag: din nästa låt, dagens pass och Låtstegen ---------- */
   const viewDay = allDone ? PLAN.length : locked ? prog.planDay : curDay;
@@ -1385,7 +1396,7 @@ function App() {
       ${tab === 'spela' ? (origOn ? rateCtl : html`<${Bpm} value=${bpm} set=${setBpm} />`) : tab === 'skank' ? (skMode === 'tjack' ? html`<${Bpm} value=${tjBpm} set=${setTjBpm} min=${40} max=${110} />` : html`<${Bpm} value=${skBpm} set=${setSkBpm} min=${40} max=${110} />`) : html`<${Bpm} value=${btBpm} set=${setBtBpm} min=${40} max=${120} />`}
     </div>` : null;
 
-  return html`<div className=${'app' + (tab === 'spela' ? ' on-spela' : '') + (focusOn && tab === 'spela' ? ' focus' : '') + (lessonAway && !lesson ? ' away' : '')}>
+  return html`<div className=${'app' + (tab === 'spela' ? ' on-spela' : '') + (focusOn && tab === 'spela' ? ' focus' : '') + (lessonAway && !lesson && !awayAll ? ' away' : '')}>
     <header className="top"><div className="wrap top-in">
       <div className="brand"><h1 className="brand-logo"><img className="logo-l" src="icons/logo.png" alt="Nylon Gitarr" width="856" height="240" /><img className="logo-d" src="icons/logo-dark.png" alt="" aria-hidden="true" width="856" height="240" /></h1></div>
       <nav className="tabs" aria-label="Huvudmeny">${[...NAV_MAIN, ['mer', 'Mer']].map(([id, l]) => navBtn(id, l, id === 'mer' ? 'nav-mer' : ''))}</nav>
