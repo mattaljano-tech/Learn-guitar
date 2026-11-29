@@ -51,7 +51,7 @@ input,select,textarea{font-size:16px}
 .sc-capo{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid var(--ember);background:none;color:var(--ember);cursor:pointer}.sc-capo svg{width:14px;height:14px}.sc-capo.on{background:var(--ember);color:#fff}
 </style>
 <title>NylonGitarr Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Corinthia:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: sticky stage header over a two-column practice desk (song list | instrument), stacking to one column on phones */
 :root{
@@ -135,7 +135,6 @@ p{margin:0}
 header.top{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));z-index:20;background:color-mix(in oklab,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand h1{font-size:20px;font-weight:800}
 .brand h1 span{color:var(--brass)}
 .brand small{display:block;font-size:12px;color:var(--muted);font-family:var(--f-body)}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -159,7 +158,7 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .songs{display:grid;gap:6px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
 
 /* Låtbiblioteket */
-.songs.lib{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;align-content:start}
+.songs.lib{grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 .lib{display:grid;gap:8px;min-width:0}
 .lib-search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:44px;color:var(--muted)}
 .lib-search svg{width:18px;height:18px;flex:none}
@@ -507,7 +506,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .ls-easy{display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .ls-easy .ls-link{justify-self:start}
 /* logotypen: gitarren med "Nylon gitarr", ljus och mörk version */
-.brand h1.brand-logo{margin:0;line-height:0;font-size:0!important}
+.brand h1.brand-logo{margin:0;line-height:0;font-size:0}
 .brand-logo img{height:58px;width:auto;display:block}
 .brand-logo .logo-d{display:none}
 :root:is([data-skin="valnot"],[data-skin="sol"]) .brand-logo .logo-l{display:none}
@@ -1235,7 +1234,7 @@ details.tp-grid>.mixer{margin-top:14px}
 .h2-steps .cur{color:var(--text);font-weight:700;background:color-mix(in oklab,var(--ember) 9%,transparent)}
 .h2-steps .cur .n{background:var(--ember);color:var(--ember-ink);box-shadow:none}
 .h2-steps .star{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ember);padding:3px 8px;border-radius:999px;background:color-mix(in oklab,var(--ember) 12%,transparent)}
-.h2-go{background:var(--ember)!important;color:var(--ember-ink)!important;box-shadow:0 12px 26px -12px color-mix(in oklab,var(--ember) 80%,transparent)!important}
+.h2-go{background:var(--ember)!important;color:var(--ember-ink)!important;border-radius:14px;box-shadow:none}
 .h2-go:hover{filter:brightness(1.06)}
 .h2-jam{display:grid;gap:12px}
 .h2-jam-head{display:flex;align-items:baseline;justify-content:space-between}
@@ -1305,11 +1304,11 @@ h2.page + .lead,.page + .lead{margin-top:6px}
 .bib-c .bib-go{width:20px;height:20px;color:var(--faint);flex:none}
 .bib-c:hover .bib-go{color:var(--c)}
 /* Följder och riff: rimligt stora diagram */
-.gd-six{grid-template-columns:repeat(auto-fill,minmax(120px,170px))!important;justify-content:start}
+.gd-six{grid-template-columns:repeat(auto-fill,minmax(120px,170px));justify-content:start}
 .gd-prog .diagrams{grid-template-columns:repeat(auto-fill,minmax(110px,150px))!important;justify-content:start}
 @media (max-width:760px){
   .bib{grid-template-columns:minmax(0,1fr)}
-  .gd-six{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .gd-six{grid-template-columns:repeat(3,minmax(0,1fr))}
   .gd-prog .diagrams{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   h2.page{font-size:28px}
 }
@@ -1562,7 +1561,6 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .beat.tj.cur{background:#ff9a4a}
 /* Inga glödande fläckar, glödskuggor eller pulser som aldrig slutar */
 :root[data-skin][data-skin][data-skin] body{background:var(--bg)}
-.h2-go{box-shadow:none!important}
 .plan-dots i.cur,.step.cur .node,.bx-pulse{animation:none}
 
 /* ---------- Idag ---------- */
@@ -1577,14 +1575,13 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .h2-hand figcaption b{font-family:var(--f-serif);font-weight:800;font-size:22px;line-height:1.1}
 .h2-hand figcaption span{font-size:13px;color:rgba(255,255,255,.7)}
 .h2-hand figcaption b span{font-family:var(--f-body);font-weight:400;font-size:.8em;color:rgba(255,255,255,.6);margin:0 2px}
-.brand h1{font-family:"Corinthia","Snell Roundhand",cursive!important;font-weight:700!important;font-size:35px!important;line-height:1.05;letter-spacing:0;white-space:nowrap;color:var(--text);margin:0}
+.brand h1{font-size:35px;line-height:1.05;letter-spacing:0;white-space:nowrap;color:var(--text);margin:0}
 .brand>div{display:grid;gap:2px}
 .brand>:first-child{flex:none}
-@media (max-width:480px){.brand h1{display:block!important;font-size:30px!important}.brand{flex:0 1 auto;gap:6px}}
-@media (max-width:380px){.brand h1{font-size:27px!important}}
+@media (max-width:480px){.brand h1{display:block;font-size:30px}.brand{flex:0 1 auto;gap:6px}}
+@media (max-width:380px){.brand h1{font-size:27px}}
 .h2-steps .cur{background:transparent}
 .h2-steps .star{background:none;padding:0}
-.h2-go{border-radius:14px!important}
 .h2-extra{gap:0}
 .h2-week{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
 .h2-week:last-child{border-bottom:1px solid var(--line)}

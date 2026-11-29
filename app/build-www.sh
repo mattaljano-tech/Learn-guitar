@@ -15,8 +15,6 @@ add() { # paket familj vikt
 }
 for w in 400 500 600 700 800; do add plus-jakarta-sans "Plus Jakarta Sans" $w; done
 for w in 500 700; do add jetbrains-mono "JetBrains Mono" $w; done
-add corinthia Corinthia 400
-add corinthia Corinthia 700
 # Appens enda brödtext- och rubriktypsnitt måste finnas, annars visar telefonen Roboto
 for w in 400 500 600 700 800; do
   grep -q "font-family:'Plus Jakarta Sans';font-style:normal;font-weight:$w;" "$css" || { echo "FEL: Plus Jakarta Sans $w saknas i $css" >&2; exit 1; }
