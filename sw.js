@@ -1,8 +1,10 @@
 /* NylonGitarr Studio – service worker
    Höj VERSION när appen uppdateras, så hämtar telefonen den nya versionen. */
-const VERSION = 'v178';
+const VERSION = 'v179';
 const CACHE = 'nylongitarr-' + VERSION;
-const SHELL = ['./', 'index.html', 'video/scene.jpg', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo.png', 'icons/logo-dark.png',
+// Handens klipp (hand/*.webm) sparas när de spelas första gången, i en egen cache som får ligga kvar när VERSION höjs
+const MEDIA = 'nylongitarr-media-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo.png', 'icons/logo-dark.png',
   ...['clap','cowbell','crash','hat-semi','hat','kick-deep','kick-tight','kick','ohat','ride-bell','ride','rim','shaker','snare-brush','snare-tight','snare','tamb','tom-hi','tom-lo','wood-hi','wood-lo'].map((n) => 'audio/drums/' + n + '.mp3'),
   ...['A2','A3','A4','A5','As5','B1','B2','B3','B4','Cs3','Cs4','Cs5','D2','D3','D5','Ds4','E2','E3','E4','E5','Fs2','Fs3','Fs4','Fs5','G3','G5','Gs2','Gs4','Gs5'].map((n) => 'audio/nylon/' + n + '.mp3'),
   ...['As1','As2','As3','Cs2','Cs3','E1','E2','E3','G1','G2','G3'].map((n) => 'audio/bass/' + n + '.mp3'),
@@ -20,7 +22,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MEDIA).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
@@ -41,6 +43,15 @@ self.addEventListener('fetch', (e) => {
       const net = fetch(req).then((res) => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
       return hit || net;
     })));
+    return;
+  }
+
+  // Handens klipp: hämtas vid behov och sparas hela (videon frågar med Range, och 206-svar går inte att spara)
+  if (url.origin === self.location.origin && /\/hand\/[^/]+\.webm$/.test(url.pathname)) {
+    e.respondWith(caches.open(MEDIA).then((c) => c.match(url.href).then((hit) => hit || fetch(url.href).then((res) => {
+      if (res.ok && res.status === 200) c.put(url.href, res.clone());
+      return res;
+    }))));
     return;
   }
 
