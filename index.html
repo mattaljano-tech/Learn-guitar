@@ -150,8 +150,6 @@ header.top{position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top
 .icon{width:16px;height:16px;flex:none}
 
 main{padding-block:22px 64px;display:grid;gap:22px}
-.card{background:color-mix(in oklab,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.card.flat{background:transparent}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .muted{color:var(--muted)}
@@ -222,8 +220,10 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 /* Transport */
 .transport{display:grid;gap:16px}
 .tp-main{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.play{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px 0 18px;border-radius:999px;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));color:var(--leaf-ink);font-weight:700;font-size:15px;box-shadow:0 6px 24px -10px var(--leaf)}
-.play.stop{background:var(--ember);color:var(--ember-ink);box-shadow:0 6px 24px -10px var(--ember)}
+/* .play: huvudknappen, en per vy. Det här är knappens enda grunddefinition. */
+.play{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px 0 18px;border-radius:999px;background:var(--ember);color:var(--ember-ink);font-weight:700;font-size:15px;box-shadow:none}
+.play:hover{filter:brightness(1.06)}
+.play.stop{background:var(--text);color:var(--bg)}
 .play svg{width:20px;height:20px}
 .bpm{display:flex;align-items:center;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px}
 .bpm button{width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:700;color:var(--muted)}
@@ -564,9 +564,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 /* Kväll: lugnare och mer exklusivt. Platta ytor, inga neonglöd, serif i rubrikerna */
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) body{background:var(--bg)}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h1,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h2,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) h3,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .home-h1,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-h1{font-weight:700;letter-spacing:-.01em}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .card{background:var(--surface);border-color:var(--line)}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .fab,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-btn,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-back{box-shadow:none}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play{border-radius:999px;font-weight:600}
+:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .fab,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-btn,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-back{box-shadow:none}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .ls-btn:not(.ghost){background:var(--cv-btn);color:var(--cv-btn-text)}
 :root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .free-cover{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;background:var(--cv-bg);color:var(--cv-text);border-radius:14px;padding:24px 28px}
 .vinyl-deck{display:none}
@@ -806,7 +804,6 @@ html.jam-stage .bottomnav{transform:translateY(24px)}
 html.jam-stage .jam-wrap .card.jam{background:transparent;border-color:transparent;box-shadow:none}
 html.jam-stage .jam-wrap .section-head{display:none}
 html.jam-stage .jam-ring{box-shadow:none}
-html.jam-stage .play.stop{background:var(--text);color:var(--bg)}
 .jam-dock{justify-self:center;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 12px 2px var(--a),inset 0 0 12px 2px color-mix(in oklab,var(--b) 70%,transparent)}
 .jam-wrap .jam-top .jam-dock{transition:none}
 .jam-dock>svg{width:58%;height:auto;filter:drop-shadow(0 0 5px var(--a))}
@@ -1001,7 +998,6 @@ html.jam-stage .jam-mode{display:none}
   .seg{max-width:100%}
   .seg button{padding:10px 12px}
   .chip{padding:9px 13px}
-  .card{padding:14px}
   .tapbtn{height:130px}
 }
 
@@ -1214,17 +1210,15 @@ details.tp-grid>.mixer{margin-top:14px}
 .h2-line span+span::before{content:"·";margin-right:10px;color:var(--faint)}
 @media (max-width:760px){.h2-line{gap:2px 16px}.h2-line span+span::before{content:none}}
 .h2-steps.one li:not(.h2-now){display:none}
-.h2-mission .h2-steps.one{grid-template-columns:minmax(0,1fr)!important}
-.h2-mission .h2-more{justify-self:stretch!important}
+.h2-mission .h2-steps.one{grid-template-columns:minmax(0,1fr)}
+.h2-mission .h2-more{justify-self:stretch}
 
 @media (max-width:760px){.song-tools{gap:6px}.song-tools .rec-btn,.song-tools .focus-btn{padding:0 10px;gap:6px}}
 .h2-more{justify-self:stretch;text-align:left;border:0;background:none;padding:2px 8px 0 46px;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){.desk-only-i{display:none!important}header.top .lvl .mini,header.top .lvl .flame{display:none}}
-.h2-hero{display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(60,30,10,.45)}
-.h2-mission{display:grid;gap:14px;align-content:start;padding:22px 22px 20px}
 .h2-kick{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ember)}
 .h2-mission h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:-6px 0 0}
-.h2-mission h2 em{font-style:normal;color:var(--ember)}
+.h2-mission h2 em{font-style:normal;color:inherit}
 .h2-sub{margin:0;color:var(--muted);font-size:16px}
 .h2-prog{display:flex;gap:5px}
 .h2-prog i{flex:1;height:8px;border-radius:4px;background:var(--surface-3)}
@@ -1256,13 +1250,8 @@ details.tp-grid>.mixer{margin-top:14px}
 .h2-song b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2-song i{font-style:normal;font-size:13px;color:var(--muted)}
 .h2-song .ch{font-size:12px;font-weight:700;color:var(--ember);margin-top:2px}
-@media (min-width:900px){
-  .h2-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
-  .h2-mission{padding:30px 32px 26px}
-}
 @media (max-width:760px){
   .h2-greet{gap:12px}
-  .h2-mission{padding:18px 16px 16px;gap:12px}
   .h2-jam-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:760px){
@@ -1281,16 +1270,12 @@ details.tp-grid>.mixer{margin-top:14px}
    Former: kort 20px, kontroller 14px, piller 999px. Avstånd 8/12/18/24.
    ===================================================================== */
 :root{--ds-r:20px;--ds-r-ctl:14px;--ds-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 28px -20px rgba(60,30,10,.45)}
-.card{border-radius:var(--ds-r);box-shadow:var(--ds-shadow)}
 .ds-page{display:grid;gap:24px}
 .ds-eyebrow{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 h2.page{font-family:var(--f-display);font-size:clamp(28px,3.4vw,38px);font-weight:800;line-height:1.08;letter-spacing:-.01em}
 h2.page + .lead,.page + .lead{margin-top:6px}
 .lead{font-size:16px;line-height:1.45}
 /* Huvudknapp */
-.play,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play{background:var(--ember);color:var(--ember-ink);font-weight:700;box-shadow:0 10px 24px -14px var(--ember)}
-.play:hover{filter:brightness(1.06)}
-.play.stop,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play.stop{background:var(--text);color:var(--bg);box-shadow:none}
 .fab{background:var(--text);color:var(--bg)}
 .btn{border-radius:var(--ds-r-ctl)}
 .btn.primary,.ls-btn{background:var(--ember);color:var(--ember-ink)}
@@ -1300,7 +1285,6 @@ h2.page + .lead,.page + .lead{margin-top:6px}
 .seg button{border-radius:10px;padding:8px 14px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px var(--line)}
 .chip.on{color:var(--bg);background:var(--text);border-color:var(--text)}
-.mbar .play:not(.stop){background:var(--ember);color:var(--ember-ink)}
 /* Spelkort och val-kort */
 .game{border-radius:var(--ds-r);padding:18px;transition:border-color .12s,transform .12s}
 .game:hover{transform:translateY(-1px);border-color:color-mix(in oklab,var(--ember) 40%,transparent)}
@@ -1336,7 +1320,9 @@ h2.page + .lead,.page + .lead{margin-top:6px}
    Rutor finns bara där de bär något: bollrutan, handvideon, Idag-kortet,
    dialoger och knappar.
    ===================================================================== */
+/* .card: en sektion med luft och en tunn linje överst. Det här är kortets enda grunddefinition. */
 .card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:24px 0 0;border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+@media (max-width:760px){.card{padding:20px 0 0}}
 .card.hand3d{border-top:0;padding:0;border-radius:18px;overflow:hidden;background:var(--surface)}
 .modal .card,.ls .card{border-top:0;padding-top:0}
 details.card.more{padding:18px 0 0}
@@ -1363,10 +1349,8 @@ details.card.more{padding:18px 0 0}
 .pa{border:0}
 .song.sel{border-color:transparent}
 .song.can{border-color:transparent}
-.h2-hero{border:0}
 
-.card,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .card,.beatcard,.practice .beatcard{background:transparent;border-color:transparent;border-top-color:color-mix(in oklab,var(--line) 65%,transparent);box-shadow:none}
-:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .card.hand3d{background:var(--surface);border-color:transparent}
+.beatcard,.practice .beatcard{background:transparent;border-color:transparent;border-top-color:color-mix(in oklab,var(--line) 65%,transparent);box-shadow:none}
 .practice .beatcard{padding-left:0;padding-right:0}
 .seg{justify-self:start;width:max-content;max-width:100%}
 .seg.sk-grip{flex-wrap:wrap;overflow-x:visible}
@@ -1376,14 +1360,11 @@ details.card.more{padding:18px 0 0}
 .bx-steps li,.bx-steps li.on{background:transparent;border-color:transparent}
 .bx-steps li.on{background:color-mix(in oklab,var(--leaf) 9%,transparent)}
 .bx-tips div{background:transparent;padding:0}
-@media (max-width:760px){.card{padding:20px 0 0}}
 
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
 
 /* Idag utan bild: målet och låtarna sida vid sida på bred skärm */
 .h2-main{display:grid;gap:24px;align-items:start}
-.h2-hero{grid-template-columns:minmax(0,1fr)!important}
-.h2-mission{padding:26px 28px 24px}
 @media (min-width:1000px){
   .h2-main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
   .h2-jam-grid{grid-template-columns:minmax(0,1fr)}
@@ -1581,12 +1562,14 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .beat.tj.cur{background:#ff9a4a}
 /* Inga glödande fläckar, glödskuggor eller pulser som aldrig slutar */
 :root[data-skin][data-skin][data-skin] body{background:var(--bg)}
-.play,:root:is([data-skin="ceder"],[data-skin="valnot"],[data-skin="sol"]) .play,.h2-go{box-shadow:none!important}
+.h2-go{box-shadow:none!important}
 .plan-dots i.cur,.step.cur .node,.bx-pulse{animation:none}
 
 /* ---------- Idag ---------- */
 .h2-greet .ls-kicker{color:var(--muted);font-size:14px;font-weight:600}
-.h2-hero{display:grid;gap:22px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+/* Idag: .h2-hero och .h2-mission definieras bara här (bred skärm: se @media min-width:1000px nedan) */
+.h2-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.h2-mission{display:grid;gap:14px;align-content:start;padding:0}
 .h2-hand{position:relative;margin:0;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:720/456}
 .h2-hand video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#000;opacity:0}
 .h2-hand video.on{opacity:1}
@@ -1599,8 +1582,6 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .brand>:first-child{flex:none}
 @media (max-width:480px){.brand h1{display:block!important;font-size:30px!important}.brand{flex:0 1 auto;gap:6px}}
 @media (max-width:380px){.brand h1{font-size:27px!important}}
-.h2-mission{padding:0!important;gap:14px}
-.h2-mission h2 em{color:inherit}
 .h2-steps .cur{background:transparent}
 .h2-steps .star{background:none;padding:0}
 .h2-go{border-radius:14px!important}
@@ -1611,7 +1592,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .h2-week-bar{height:4px;background:var(--surface-3)}
 @media (min-width:1000px){
   .h2-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px}
-  .h2-hero{grid-column:1/-1;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:40px;align-items:center}
+  .h2-hero{grid-column:1/-1;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
   .h2-jam{grid-column:1;grid-row:2}
   .h2-extra{grid-column:2;grid-row:2;align-self:start;margin-top:44px}
 }
@@ -1648,7 +1629,7 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.h2-mission h2,.fb-t b{font-family:var(--f-seri
 .tp-grid.more>summary{font-size:16px;font-weight:700;color:var(--text);padding:16px 4px;border-bottom:1px solid var(--line)}
 .tp-grid.more>summary::after{font-size:22px;font-weight:500;color:var(--ember)}
 /* ...och ingen dubbel linje ovanför: kortets kant försvinner när rubrikraden redan har en */
-@media (max-width:760px){:root[data-skin] .card.transport{border-top-color:transparent;padding-top:0}}
+@media (max-width:760px){.card.transport{border-top-color:transparent;padding-top:0}}
 /* Aldrig transition: all */
 .chal .pair span{transition:color .1s var(--m-ease-color),background-color .1s var(--m-ease-color),transform .1s var(--m-ease-out)}
 /* Idag: stegknappen rymmer sin siffra */
