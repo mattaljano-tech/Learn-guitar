@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------- Låtstegen
-   Navigeringen (fyra flikar plus Mer), Idag-passet och låtvyns delar. Bygger på planen (PLAN), stepDone och weakPair;
+   Navigeringen (fyra flikar plus Mer), Idag-passet, låtvyns delar och kompval. Bygger på planen (PLAN, dayItems, stepDone);
    ingen egen progressionsmotor. */
 
 // Huvudflikarna. Undervyer hör till en förälder: den fliken markeras och vyn får en tillbaka-knapp.
@@ -25,29 +25,44 @@ function RowList({ rows, label }) {
     <button className="rowlist-b" onClick=${go}><span><b>${t}</b>${d ? html`<small>${d}</small>` : null}</span>${CHEV_ICON}</button></li>`)}</ul>`;
 }
 
-/* Låtstegen: planens låtar i den ordning planen tar upp dem, med de nya greppen för den dagen */
+/* Låtstegen: planens låtar i den ordning planen tar upp dem, med de nya greppen för den dagen. day = dag i planen (1-baserad). */
 const LADDER = (() => {
   const out = [];
-  PLAN.forEach((d, i) => d.steps.forEach((st) => { if (st.k === 'song' && !out.some((x) => x.id === st.s)) out.push({ id: st.s, day: i, nya: d.steps.filter((x) => x.k === 'chord').map((x) => x.c) }); }));
+  PLAN.forEach((d, i) => d.steps.forEach((st) => { if (st.k === 'song' && !out.some((x) => x.id === st.s)) out.push({ id: st.s, day: i + 1, ch: d.ch, nya: d.steps.filter((x) => x.k === 'chord').map((x) => x.c) }); }));
   return out;
 })();
-function ladderOf(songs, prog) {
-  const done = new Set(prog.songs || []);
-  const list = LADDER.map((x) => ({ ...x, s: songs.find((o) => o.id === x.id) })).filter((x) => x.s);
-  const nu = list.findIndex((x) => !done.has(x.id));
-  return list.map((x, i) => ({ ...x, st: done.has(x.id) ? 'klar' : i === nu ? 'nu' : 'nasta' }));
+// Status följer planen: dagar som är klara (med stjärnor), dagen som pågår och de som kommer
+function ladderOf(songs, prog, ch) {
+  const cur = planDayNow(prog), list = LADDER.filter((x) => ch == null || x.ch === ch).map((x) => ({ ...x, s: songs.find((o) => o.id === x.id) })).filter((x) => x.s);
+  return list.map((x) => {
+    const klar = x.day <= (prog.planDay || 0), skip = ((prog.planSkip || {})[x.day] || []).includes('song:' + x.id), r = lastRate(prog, x.id);
+    return { ...x, st: klar ? 'klar' : x.day === cur ? 'nu' : 'nasta', stars: klar ? (prog.planStars || {})[x.day] || 0 : 0, skip, rate: r ? r.r : null };
+  });
 }
 const LADDER_ST = { klar: 'Klar', nu: 'Nu', nasta: 'Sedan' };
+const STAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>`;
+// Tre stjärnor där de tända visar hur dagen gick (3 = allt gjort, 2 = något överhoppat eller "nästan", 1 = låten överhoppad)
+const Stars = ({ n, size = 'sm' }) => html`<span className=${'stars ' + size} role="img" aria-label=${n + ' av 3 stjärnor'}>${[1, 2, 3].map((i) => html`<i key=${i} className=${i <= n ? 'on' : ''}>${STAR}</i>`)}</span>`;
 function LadderRow({ list, onPick }) {
   const ref = useRef(null);
   // den aktuella låten syns utan att man behöver scrolla i sidled
   useEffect(() => { const box = ref.current, el = box && box.querySelector('[data-nu]'); if (el) box.scrollLeft = Math.max(0, el.offsetLeft - box.offsetLeft - 16); }, [list.length]);
   return html`<ol className="ladder" ref=${ref}>${list.map((x) => html`<li key=${x.id} data-nu=${x.st === 'nu' ? '' : null}>
     <button className=${'ladder-b ' + x.st} onClick=${() => onPick(x.s)} aria-current=${x.st === 'nu' ? 'step' : null}>
-      <span className="ladder-st">${x.st === 'klar' ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>` : null}${LADDER_ST[x.st]}</span>
+      <span className="ladder-st">${x.st === 'klar' ? (x.stars ? html`<${Stars} n=${x.stars} />` : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>`) : null}${x.st === 'klar' && x.skip ? 'Hoppad' : x.st === 'klar' && x.stars ? '' : LADDER_ST[x.st]}</span>
       <b>${x.s.title}</b>
       <span className="ladder-ch">${x.nya.length && x.st !== 'klar' ? html`Nytt: <em>${x.nya.map((k) => CHORD_DB[k].name).join(', ')}</em>` : songChordNames(x.s)}</span>
     </button></li>`)}</ol>`;
+}
+// Låtar att ta igen: där du sa "Nästan" eller "Inte än", eller hoppade över låten, minst två dagar sedan
+function againList(prog, songs) {
+  const td = today();
+  return LADDER.filter((x) => x.day <= (prog.planDay || 0)).map((x) => {
+    const r = lastRate(prog, x.id), skip = ((prog.planSkip || {})[x.day] || []).includes('song:' + x.id), s = songs.find((o) => o.id === x.id);
+    const why = r && r.r !== 'ja' ? (r.r === 'nastan' ? 'Du sa Nästan' : 'Du sa Inte än') : !r && skip ? 'Du hoppade över den' : null;
+    const at = r ? r.d : prog.planAt || td;
+    return s && why && dayDiff(at, td) >= 2 ? { s, why, ago: dayDiff(at, td) } : null;
+  }).filter(Boolean).sort((a, b) => b.ago - a.ago);
 }
 const songChordList = (s) => [...new Set(s.form.flatMap((p) => p.bars.flat()))];
 const songChordNames = (s, max = 4) => { const l = songChordList(s).map((k) => CHORD_DB[k].name); return l.slice(0, max).join(' ') + (l.length > max ? ' …' : ''); };
@@ -65,27 +80,76 @@ function passParts(parts) {
   return { a: a >= 0 ? a : b, b };
 }
 
-/* Dagspasset, ca 10 minuter: värm upp med det svagaste bytet, kompet i låten långsamt, spela en del */
-function dayPass(song, prog) {
-  const parts = songParts(song), { a, b } = passParts(parts), tags = (prog.daily || {})[today()] || [];
-  const lad = LADDER.find((x) => x.id === song.id);
-  const chals = lad ? PLAN[lad.day].steps.filter((st) => st.k === 'chal') : [];
-  // svagast = längst kvar till målet, bland planens byten för låten; annars ditt svagaste byte hittills; annars låtens första byte
-  let pair = chals.filter((st) => !stepDone(prog, st)).sort((x, y) => (bestPair(prog, ...x.p) - x.n) - (bestPair(prog, ...y.p) - y.n))[0] || null;
-  if (!pair) { const wp = weakPair(prog); if (wp) pair = { p: wp.p, n: wp.n }; }
-  if (!pair) { const seq = song.form.flatMap((p) => p.bars.flat()); for (let i = 1; i < seq.length && !pair; i++) if (seq[i] !== seq[i - 1]) pair = { p: [seq[i - 1], seq[i]], n: 8 }; }
-  if (!pair) pair = { p: ['Am', 'Em'], n: 8 };
-  const loopDone = (pi) => tags.includes('loop:' + song.id + ':' + pi);
-  return [
-    { k: 'byte', p: pair.p, n: pair.n, best: bestPair(prog, ...pair.p), min: 2, done: stepDone(prog, { k: 'chal', p: pair.p, n: pair.n }) },
-    { k: 'rytm', pi: a, part: parts[a].name, min: 3, done: loopDone(a) },
-    a !== b ? { k: 'del', pi: b, part: parts[b].name, min: 5, done: loopDone(b) } : { k: 'hela', min: 5, done: tags.includes('song:' + song.id) },
-  ];
+/* Dagens pass: rubrik, rad under och ungefärlig tid för varje steg */
+const cName = (k) => (CHORD_DB[k] ? CHORD_DB[k].name : k);
+const songName = (id) => (INITIAL_SONGS.find((x) => x.id === id) || {}).title || id;
+const tjInfo = (lv) => TJ_LEVELS.find((l) => l.id === lv) || TJ_LEVELS[0];
+const riffInfo = (id) => RIFF_LIB.find((r) => r.id === id) || { name: id, tip: '' };
+const partOf = (id) => { const s = INITIAL_SONGS.find((x) => x.id === id); if (!s) return null; const ps = songParts(s); return ps[passParts(ps).b]; };
+const ITEM_MIN = { warm: 2, tune: 1, chord: 2, chal: 2, takt: 2, tj: 2, skank: 2, riff: 3, part: 4, song: 4, solo: 5 };
+function itemTitle(st) {
+  if (st.k === 'warm') return 'Värm upp';
+  if (st.k === 'tune') return 'Stäm gitarren';
+  if (st.k === 'chord') return 'Nytt grepp: ' + (st.easy && st.c === 'Bm' ? 'litet Bm' : cName(st.c));
+  if (st.k === 'chal') return 'Byt ' + cName(st.p[0]) + ' ⇄ ' + cName(st.p[1]);
+  if (st.k === 'takt') return 'Byt i takt: ' + cName(st.p[0]) + ' ⇄ ' + cName(st.p[1]);
+  if (st.k === 'tj') return 'Rytm: ' + tjInfo(st.lv).t.toLowerCase();
+  if (st.k === 'skank') return 'Reggaeskank';
+  if (st.k === 'riff') return 'Riff: ' + riffInfo(st.r).name;
+  if (st.k === 'part') { const pt = partOf(st.s); return 'Öva delen: ' + (pt ? pt.name.toLowerCase() : 'refrängen'); }
+  if (st.k === 'song') return 'Spela hela låten';
+  if (st.k === 'solo') return 'Spela en låt själv';
+  return '';
 }
-const passTitle = (st) => st.k === 'byte' ? 'Värm upp: ' + CHORD_DB[st.p[0]].name + ' ⇄ ' + CHORD_DB[st.p[1]].name
-  : st.k === 'rytm' ? 'Rytm: kompet i ' + st.part.toLowerCase() : st.k === 'del' ? 'Spela ' + st.part.toLowerCase() : 'Spela hela låten';
-const passSub = (st, song) => st.k === 'byte' ? '1-minutsbytet, mål ' + st.n + (st.best ? ', rekord ' + st.best : '')
-  : st.k === 'rytm' ? 'Långsamt, tempot höjs när det sitter' : song.title;
+function itemSub(st) {
+  if (st.k === 'warm') return [st.c ? 'gammalt grepp: ' + cName(st.c) : null, st.p ? cName(st.p[0]) + ' ⇄ ' + cName(st.p[1]) + ', mål ' + st.n : null].filter(Boolean).join(' · ');
+  if (st.k === 'tune') return 'Stämmaren lyssnar på en sträng i taget';
+  if (st.k === 'chord') return 'Titta, ta greppet, appen lyssnar';
+  if (st.k === 'chal') return 'Minst ' + st.n + ' byten på en minut';
+  if (st.k === 'takt') return 'Mot metronomen i ' + st.bpm + ' slag per minut';
+  if (st.k === 'tj') return 'Åtta takter i Tjack-vägen';
+  if (st.k === 'skank') return 'Åtta takter i Skank-skolan';
+  if (st.k === 'riff') return 'Ton för ton, appen lyssnar';
+  if (st.k === 'part') return songName(st.s) + (st.komp ? ', ' + KOMP_NAME[st.komp].toLowerCase() : '') + (st.nocapo ? ', utan capo' : '');
+  if (st.k === 'song') return songName(st.s) + (st.orig ? ' i originaltempo' : '') + (st.solo ? ' utan appens gitarr' : '') + ', och säg hur det gick';
+  if (st.k === 'solo') return 'Valfri låt, utan appens gitarr';
+  return '';
+}
+
+/* Idag visar passet i tre rader: värm upp, dagens nya (grepp, byten, rytm, riff) och låten */
+function passGroups(items) {
+  const g = [
+    { key: 'warm', list: items.filter((x) => x.k === 'warm' || x.k === 'tune') },
+    { key: 'new', list: items.filter((x) => !['warm', 'tune', 'part', 'song', 'solo'].includes(x.k)) },
+    { key: 'song', list: items.filter((x) => x.k === 'part' || x.k === 'song' || x.k === 'solo') },
+  ].filter((x) => x.list.length);
+  return g.map((x) => {
+    const L = x.list, ch = L.filter((s) => s.k === 'chord').map((s) => (s.easy && s.c === 'Bm' ? 'litet Bm' : cName(s.c)));
+    const left = L.filter((s) => !s.st), skip = L.some((s) => s.st === 'skip'), song = L.find((s) => s.s);
+    const t = x.key === 'warm' ? (L.some((s) => s.k === 'warm') ? 'Värm upp' : 'Stäm gitarren')
+      : x.key === 'song' ? (song ? 'Låten: ' + songName(song.s) : 'Spela en låt själv')
+      : ch.length ? 'Nytt: ' + andList(ch) : L.some((s) => s.k === 'riff') ? 'Riff: ' + andList(L.filter((s) => s.k === 'riff').map((s) => riffInfo(s.r).name))
+      : L.some((s) => s.k === 'takt') ? 'Byten mot metronomen' : L.some((s) => s.k === 'skank') ? 'Byten och reggaeskank' : 'Byten';
+    const sub = x.key === 'warm' ? [L.some((s) => s.k === 'tune') && L.some((s) => s.k === 'warm') ? 'stäm' : null, ...L.filter((s) => s.k === 'warm').map(itemSub)].filter(Boolean).join(' · ') || itemSub(L[0])
+      : x.key === 'song' ? (song ? [L.some((s) => s.k === 'part') ? 'Öva ' + ((partOf(song.s) || {}).name || 'delen').toLowerCase() : null, 'spela hela', 'säg hur det gick'].filter(Boolean).join(', ') + (song.komp ? ' · ' + KOMP_NAME[song.komp].toLowerCase() : '') + (song.nocapo ? ' · utan capo' : '') + (song.orig ? ' · originaltempo' : '') + (song.solo ? ' · utan appens gitarr' : '') : itemSub(L[0]))
+      : L.length === 1 ? itemSub(L[0]) : L.filter((s) => s.k !== 'chord').map((s) => itemTitle(s).replace(/^Rytm: /, 'rytm: ').replace(/^Byt /, 'byt ').replace(/^Riff: /, 'riff: ').replace(/^Byt i takt: /, 'i takt: ')).join(' · ');
+    return { ...x, t, sub, left: left.length, n: L.length, skip, min: left.reduce((a, s) => a + (ITEM_MIN[s.k] || 2), 0), first: items.indexOf(left[0] || L[0]) };
+  });
+}
+
+/* Kompet i låtvyn: originalet (standard), lätta komp för de första dagarna och plockmönster för nylon.
+   Plocksymboler: p = tummen på basen, q = tummen på nästa bassträng, i/m/a = G-, B- och e-strängen,
+   n = tummen och a samtidigt, f = i, m och a samtidigt (nyp). */
+const KOMP_NAME = { orig: 'Originalet', ner: 'Bara ner', nu: 'Ner och upp', nyp: 'Tumme och nyp', arp: 'Plock p-i-m-a', travis: 'Växelbas' };
+const KOMP_PRE = {
+  ner: { 4: ['D', '-', 'D', '-', 'D', '-', 'D', '-'], 3: ['D', '-', 'D', '-', 'D', '-'] },
+  nu: { 4: ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'], 3: ['D', 'U', 'D', 'U', 'D', 'U'] },
+  nyp: { 4: ['p', '-', 'f', '-', 'q', '-', 'f', '-'], 3: ['p', '-', 'f', '-', 'f', '-'] },
+  arp: { 4: ['p', 'i', 'm', 'a', 'q', 'i', 'm', 'a'], 3: ['p', 'i', 'm', 'a', 'm', 'i'] },
+  travis: { 4: ['n', 'm', 'q', 'i', 'p', 'm', 'q', 'i'], 3: ['n', 'm', 'q', 'i', 'q', 'm'] },
+};
+const KOMP_PICK = { nyp: 1, arp: 1, travis: 1 };
+const kompPattern = (k, meter) => (KOMP_PRE[k] ? KOMP_PRE[k][meter === 3 ? 3 : 4] : null);
 
 /* Tidslinjen över låtens delar: tryck på en del för att loopa den */
 function PartLine({ parts, now, sel, onPick }) {
