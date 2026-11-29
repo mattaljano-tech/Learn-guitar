@@ -155,7 +155,8 @@ function warmFor(n, day) {
 function dayItems(n, day) {
   const pd = PLAN[day - 1]; if (!pd) return [];
   const out = [];
-  const w = day > 1 ? (n.warmDay === day && n.warmFix ? n.warmFix : warmFor(n, day)) : null;
+  // uppvärmningen väljs en gång per dag i planen och kalenderdag (warmAt), och ligger kvar när den är gjord
+  const w = day > 1 ? (n.warmDay === day && n.warmFix && (!n.warmAt || n.warmAt === today()) ? n.warmFix : warmFor(n, day)) : null;
   if (w) out.push(w);
   pd.steps.forEach((st) => {
     if (st.k === 'song') out.push({ ...st, k: 'part', id: 'part:' + st.s }, { ...st, id: stepId(st) });

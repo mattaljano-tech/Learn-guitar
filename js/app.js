@@ -1025,6 +1025,13 @@ function App() {
     : st.k === 'riff' ? { tab: 'riff', riff: st.r } : st.k === 'part' ? { tab: 'spela', song: st.s, mode: 'ova', st } : st.k === 'song' ? { tab: 'spela', song: st.s, mode: 'hela', st } : { tab: 'spela' };
   /* ---------- Låtstegen: dagens pass, ett steg i taget ---------- */
   const curDay = planDayNow(prog), allDone = curDay > PLAN.length, locked = planLocked(prog);
+  // Lås dagens uppvärmning när den först visas, så att greppet inte byts mitt i passet
+  useEffect(() => {
+    if (allDone || locked || curDay < 2) return;
+    const n0 = P.current; if (n0.warmDay === curDay && n0.warmFix && (!n0.warmAt || n0.warmAt === today())) return;
+    const w = warmFor(n0, curDay); if (!w) return;
+    award(0, '', (n) => { n.warmDay = curDay; n.warmFix = { k: 'warm', id: 'warm', c: w.c, p: w.p, n: w.n }; n.warmAt = today(); }, true);
+  }, [curDay, allDone, locked]);
   const FNAME = { 1: 'Pekfingret', 2: 'Långfingret', 3: 'Ringfingret', 4: 'Lillfingret' };
   const SNAME = ['tjocka E', 'A', 'D', 'G', 'B', 'tunna e'];
   const gripLines = (k, ez) => {
@@ -1090,7 +1097,7 @@ function App() {
     }
     if (st.k === 'warm') {
       const ph = st.c && !lesson.wp ? 'chord' : st.p ? 'pair' : 'chord';
-      const finish = (n) => { addTag(n, 'warm'); n.warmDay = lessonDay; n.warmFix = { k: 'warm', id: 'warm', c: st.c, p: st.p, n: st.n }; };
+      const finish = (n) => { addTag(n, 'warm'); n.warmDay = lessonDay; n.warmFix = { k: 'warm', id: 'warm', c: st.c, p: st.p, n: st.n }; delete n.warmAt; };
       if (ph === 'chord') return html`<div className="ls-body">
         <div><span className="ls-kicker">Värm upp${st.p ? ' · 1 av 2' : ''}</span><h1 className="ls-h1">Minns du ${CHORD_DB[st.c].name}?</h1>
           <p className="ls-lead">${(prog.seen || {})[st.c] ? 'Ett grepp du lärt dig tidigare. Det kommer tillbaka med längre och längre mellanrum.' : 'Ett grepp från planen som du inte tagit än.'}</p></div>
