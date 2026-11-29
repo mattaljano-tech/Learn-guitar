@@ -115,8 +115,8 @@ const GENRE_SHORT = {
   hiphop: 'Boom bap med MPC-gung', rock: 'Raka åttondelar och fills', blues: 'Shuffle i triol, 12 takter',
   country: 'Train beat och växelbas', afrobeat: 'Tony Allen och koskälla',
 };
-const COMP_INST = [['nylon', 'Nylon'], ['ren', 'Elgitarr'], ['crunch', 'Crunch'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['orgel', 'Orgel']];
-const KEYS_INST = [['orgel', 'Orgel'], ['piano', 'Piano'], ['rhodes', 'Elpiano']];
+const COMP_INST = [['nylon', 'Nylon'], ['ren', 'Elgitarr'], ['crunch', 'Crunch'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['orgel', 'Orgel'], ['clav', 'Clavinet']];
+const KEYS_INST = [['orgel', 'Orgel'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['clav', 'Clavinet'], ['blas', 'Blås']];
 const BS_LBL = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
 const BS_DICE = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>`;
 const bsGenre = (b) => (b && b.genre && GROOVE_GENRES[b.genre]) || null;
@@ -274,11 +274,11 @@ function BeatStudio({ toast, onJam }) {
   const preview = (fn) => { if (run.current) return; engine.init(); fn(engine.ctx.currentTime + 0.02); };
   const k0 = beatChords(beat)[0];
   const setComp = (id) => {
-    setBeat((b) => ({ ...b, gtrTone: id, gtrMute: false })); if (id === 'piano' || id === 'rhodes') engine.want('piano'); if (id === 'ren') engine.want('elgitarr');
-    preview((t) => { const fr = voicing(grBaseKey(k0) || 'C', false).frets; if (id === 'nylon') engine.strum(fr, t, 'D', { vel: 0.8 }); else if (id === 'ren' || id === 'crunch') engine.strumEl(fr, t, 'D', { vel: 0.8, tone: id }); else grComp(engine, id, 'D', t, 0.15, 6, k0, grChordInfo(k0), 0.8, {}, 0); });
+    setBeat((b) => ({ ...b, gtrTone: id, gtrMute: false })); engine.wantInst(id);
+    engine.ready().then(() => preview((t) => { const fr = voicing(grBaseKey(k0) || 'C', false).frets; if (id === 'nylon') engine.strum(fr, t, 'D', { vel: 0.8 }); else if (id === 'ren' || id === 'crunch') engine.strumEl(fr, t, 'D', { vel: 0.8, tone: id }); else grComp(engine, id, 'D', t, 0.15, 6, k0, grChordInfo(k0), 0.8, {}, 0); }));
   };
-  const setKeys = (id) => { setBeat((b) => ({ ...b, keysInst: id, keysMute: false })); if (id !== 'orgel') engine.want('piano'); preview((t) => grComp(engine, id, 'D', t, 0.15, 6, k0, grChordInfo(k0), 0.6, {}, 0)); };
-  const setBassCh = (id) => { setBeat((b) => ({ ...b, bassCh: id, bassMute: false })); preview((t) => engine.bassAs(grChordInfo(k0).hz, t, 0.45, beat.bassVol ?? 0.9, id)); };
+  const setKeys = (id) => { setBeat((b) => ({ ...b, keysInst: id, keysMute: false })); engine.wantInst(id); engine.ready().then(() => preview((t) => grComp(engine, id, 'D', t, 0.15, 6, k0, grChordInfo(k0), 0.6, {}, 0))); };
+  const setBassCh = (id) => { setBeat((b) => ({ ...b, bassCh: id, bassMute: false })); engine.wantInst(id); engine.ready().then(() => preview((t) => engine.bassAs(grChordInfo(k0).hz, t, 0.45, beat.bassVol ?? 0.9, id))); };
   const drumsOff = beat.pads.length > 0 && beat.pads.every((p) => p.mute);
   const setDrumLvl = (L) => setBeat((b) => { const o = b.drumLvl ?? 1; return { ...b, drumLvl: L, pads: b.pads.map((p) => ({ ...p, vol: Math.round(((p.vol ?? 0.85) * L) / o * 1000) / 1000 })) }; });
   const fillsOn = !!(beat.fills && beat.fills.length), fillMode = !fillsOn || beat.fillsMute || !beat.fillEvery ? 0 : beat.fillEvery <= 4 ? 4 : 8;
