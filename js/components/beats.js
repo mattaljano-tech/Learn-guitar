@@ -94,34 +94,6 @@ const GTR_PATTERNS = {
 // ett sextondelssteg (äldre anrop): groovemotorn spelar trummor, bas och komp. t = rutans tid utan swing.
 function beatStep(b, s, t, sd16, root, minor = false, key = null) { grooveStep(b, s, t, sd16, { root, minor, key }); }
 
-// Tips i Beatstudion: var ett ljud brukar ligga i takten, för pop/rock och för reggae. Rutorna räknas 1 e & a 2 e & a …
-const BEAT_TIPS = {
-  kick: { pop: [[0, 8], 'Bastrumman är hjärtslaget. Lägg den på 1 och 3, alltså första rutan i första och tredje gruppen.'], reggae: [[8], 'I reggae (one drop) slår bastrumman bara på 3. Det är det som ger reggaen dess gung.'] },
-  snare: { pop: [[4, 12], 'Virveln svarar bastrumman på 2 och 4. Klappa händerna på 2 och 4 så hör du det.'], reggae: [[8], 'I reggae slår virveln eller kantslaget tillsammans med bastrumman på 3.'] },
-  rim: { pop: [[4, 12], 'Kantslaget är en mjukare virvel, på 2 och 4.'], reggae: [[8], 'Kantslaget på 3, samtidigt som bastrumman, är klassisk reggae.'] },
-  clap: { pop: [[4, 12], 'Handklappen hör hemma på 2 och 4, samma som virveln.'], reggae: [[8], 'I reggae passar en handklapp på 3.'] },
-  hat: { pop: [[0, 2, 4, 6, 8, 10, 12, 14], 'Hi-hatten håller tempot jämnt. Lägg den på varje åttondel: alla siffror och alla &.'], reggae: [[2, 6, 10, 14], 'I reggae ligger hi-hatten gärna på baktakten, alltså &-rutorna mellan slagen.'] },
-  ohat: { pop: [[14], 'En öppen hi-hat på sista & före nästa 1 ger ett lyft in i nästa takt.'], reggae: [[14], 'En öppen hi-hat på sista & före 1 ger ett luftigt lyft.'] },
-  shaker: { pop: [[0, 2, 4, 6, 8, 10, 12, 14], 'Shakern fyller ut, gärna på varje åttondel som hi-hatten.'], reggae: [[2, 6, 10, 14], 'Shakern på &-rutorna förstärker reggaens baktakt.'] },
-  cowbell: { pop: [[0, 6, 12], 'Koskällan låter bäst sparsamt, på 1 och ett par ställen till.'], reggae: [[2, 10], 'Koskällan sparsamt, på ett par &-rutor.'] },
-  tom: { pop: [[12, 13, 14, 15], 'Pukor passar som en liten upptakt i slutet av takten, på 4 e & a.'], reggae: [[12, 14], 'Pukor i slutet av takten leder in i nästa.'] },
-  b808: { pop: [[0, 10], '808-basen är en djup, lång bastrumma. Lägg den på 1 och gärna en till strax efter 3.'], reggae: [[0, 8], '808 på 1 och 3 ger tungt dubtryck.'] },
-  conga: { pop: [[6, 10, 14], 'Congan gungar bäst mellan slagen, på &-rutorna.'], reggae: [[2, 6, 10, 14], 'Conga på baktakten, &-rutorna, passar reggae.'] },
-  bongo: { pop: [[2, 3, 10, 11], 'Bongon gillar snabba par: & och a efter ett slag.'], reggae: [[6, 14], 'Bongo sparsamt på ett par &-rutor.'] },
-  tamb: { pop: [[4, 12], 'Tamburinen på 2 och 4 lyfter refrängen.'], reggae: [[2, 6, 10, 14], 'Tamburin på baktakten ger reggaekänsla.'] },
-  ride: { pop: [[0, 2, 4, 6, 8, 10, 12, 14], 'Ride används som en lugnare hi-hat, på varje åttondel.'], reggae: [[2, 6, 10, 14], 'Ride på &-rutorna är ett mjukt alternativ till hi-hat.'] },
-  crash: { pop: [[0], 'Crash bara på 1, och helst bara i början av en ny del.'], reggae: [[0], 'Crash sparsamt, på 1.'] },
-  snap: { pop: [[4, 12], 'Fingerknäppet på 2 och 4 är mysigt i lugna låtar.'], reggae: [[8], 'Ett knäpp på 3 passar reggae.'] },
-  wood: { pop: [[0, 3, 6, 10, 12], 'Träklossen låter bra i ett mönster som 1, a, &, & och 4.'], reggae: [[2, 10], 'Träkloss på ett par &-rutor.'] },
-  clave: { pop: [[0, 3, 6, 10, 12], 'Clave-rytmen 3-2: 1, a, &, & och 4. Klassisk latinkänsla.'], reggae: [[0, 6, 12], 'Clave sparsamt i reggae.'] },
-  sample: { pop: [[4, 12], 'Ett eget ljud fungerar ofta som virvel på 2 och 4.'], reggae: [[8], 'Prova ditt eget ljud på 3.'] },
-  gtr: { pop: ['D...D.U...U.D.U.', 'Gitarren kompar ackorden. Folk-kompet passar nästan allt: ner på 1, ner-upp på 2, upp på &-et efter 3 och ner-upp på 4.'], reggae: ['....S.......S...', 'Reggaegitarr spelar bara korta, dämpade ackord (skank, S) på 2 och 4. Lämna resten tomt.'] },
-  bass: { pop: ['R.......5...3...', 'Basen spelar grundtonen (R) på 1, där ackordet byts. På 3 passar kvinten (5), och tersen (3) på 4 leder vidare till nästa ackord.'], reggae: ['R.....5.R...8...', 'Reggaebas: grundton (R) på 1 och 3 och kvint (5) och oktav (8) emellan. Lämna gärna luft, tystnaden är en del av reggae.'] },
-};
-const REGGAE_PRESETS = ['One drop', 'Rockers', 'Steppers', 'Dub'];
-
-// Överraska mig: genrebanken (data-grooves.js) och grooveMake i groove-engine.js
-const minorOf = (k) => !!(CHORD_DB[k] && /^[A-G][#b]?m(?!aj)/.test(CHORD_DB[k].name));
 // hämta ett komp: 'draft' = det som ligger i Beatstudion just nu, annars ett sparat
 function getBeat(id) {
   if (!id) return null;
@@ -134,73 +106,231 @@ function playBeatLoop(beat, { gtr = false } = {}) {
   return { stop: h.stop, t0: h.t0, bpm: h.bpm, name: beat.name };
 }
 
+/* ---------------------------------------------------------------- Beatstudions gränssnitt */
+// Två tryck: välj stil, spela. Överraska mig spelar direkt. Reglagen är de musikaliska (gung, känsla, fills, ljud, spår);
+// stegsekvensern, ackorden, tonarten och längden ligger under Avancerat. Ljudet kommer från groovemotorn (groove-engine.js).
+const GENRE_SHORT = {
+  soul: 'Motown och Stax, tamburin på 2 och 4', neosoul: 'Sen virvel och mjuka septimackord', reggae: 'One drop, skank på 2 och 4',
+  jazz: 'Swing på ride och gående bas', bossa: 'Bossa-klave och nylongitarr', funk: 'Sextondelar och ghost notes',
+  hiphop: 'Boom bap med MPC-gung', rock: 'Raka åttondelar och fills', blues: 'Shuffle i triol, 12 takter',
+  country: 'Train beat och växelbas', afrobeat: 'Tony Allen och koskälla',
+};
+const COMP_INST = [['nylon', 'Nylon'], ['ren', 'Elgitarr'], ['crunch', 'Crunch'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['orgel', 'Orgel']];
+const KEYS_INST = [['orgel', 'Orgel'], ['piano', 'Piano'], ['rhodes', 'Elpiano']];
+const BS_LBL = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
+const BS_DICE = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>`;
+const bsGenre = (b) => (b && b.genre && GROOVE_GENRES[b.genre]) || null;
+// koden följer tempot man har ställt in (genre.variant.bpm.frö)
+const bsCode = (b) => (b && bsGenre(b) && b.variant && b.seed != null ? [b.genre, b.variant, b.bpm, (b.seed >>> 0).toString(36)].join('.') : '');
+// genrens rytm i miniatyr på kortet: cymbal, virvel och bastrumma i första varianten
+const bsMini = (gid) => {
+  const T = GROOVE_GENRES[gid].variants[0].tracks;
+  return [T.hat || T.ride || T.shaker, T.snare || T.rim || T.clap, T.kick].map((p) => grPat(p).vel);
+};
+// flytta ett ackord n halvtoner (bara till grepp som finns i CHORD_DB)
+const BS_ROOTS = [['C'], ['C#', 'Db'], ['D'], ['Eb', 'D#'], ['E'], ['F'], ['F#', 'Gb'], ['G'], ['Ab', 'G#'], ['A'], ['Bb', 'A#'], ['B']];
+function bsTrans(k, n) {
+  const m = /^([A-G][#b]?)(.*)$/.exec(k); if (!m || GR_PC[m[1]] == null) return null;
+  for (const r of BS_ROOTS[(GR_PC[m[1]] + n + 120) % 12]) if (CHORD_DB[r + m[2]]) return r + m[2];
+  return null;
+}
+const bsKeyName = (k) => { const nm = (CHORD_DB[k] && CHORD_DB[k].name) || k, m = /^([A-G][#b]?)(m(?!aj))?/.exec(nm); return m ? m[1] + (m[2] || '') : nm; };
+// ackorden ur en låt: första delen med minst två olika ackord, högst 8 takter
+function bsSongChords(s) {
+  const take = (p) => (p.bars || []).map((b) => (Array.isArray(b) ? b[0] : b)).map((k) => (CHORD_DB[k] ? k : grBaseKey(k))).filter(Boolean);
+  const parts = s.form || []; let best = null;
+  for (const p of parts) { const c = take(p); if (new Set(c).size >= 2) { best = c; break; } }
+  if (!best && parts[0]) best = take(parts[0]);
+  return best && best.length ? best.slice(0, 8) : null;
+}
+const bsFeel = (h) => (h < 0.15 ? 'Stramt' : h < 0.45 ? 'Levande' : 'Löst');
+
+// Takten just nu: ackordet som spelas, nästa, och sextondelarna (bastrumma som prick, virvel som streck) som lyser i takt
+function BsLive({ beat, bar, playing }) {
+  const ch = beatChords(beat), n = ch.length, i = playing ? bar % n : 0, now = ch[i], nx = ch[(i + 1) % n];
+  const kinds = (k) => beat.pads.filter((p) => !p.mute && p.kind === k).map((p) => beat.rows[p.id] || []);
+  const kick = kinds('kick'), sn = [...kinds('snare'), ...kinds('rim'), ...kinds('clap')];
+  const has = (rows, s) => rows.some((r) => r[s]);
+  return html`<section className="bsx-live" aria-label="Takten just nu">
+    <div className="bsx-chords">
+      <div className="bsx-cnow"><span className="bsx-k">Nu</span><b key=${i + '-' + now} className="bsx-now">${CHORD_DB[now] ? CHORD_DB[now].name : now}</b></div>
+      <div className="bsx-cnext"><span className="bsx-k">Sedan</span><b>${CHORD_DB[nx] ? CHORD_DB[nx].name : nx}</b></div>
+      <span className="bsx-barno">${'Takt ' + (i + 1) + ' av ' + n}</span>
+    </div>
+    <div className="bsx-steps" aria-hidden="true">${[0, 1, 2, 3].map((g) => html`<div key=${g} className="bsx-grp">
+      ${[0, 1, 2, 3].map((j) => { const s = g * 4 + j; return html`<i key=${s} data-st=${s} className=${'bsx-st' + (has(kick, s) ? ' k' : '') + (has(sn, s) ? ' s' : '')}></i>`; })}
+      <span>${g + 1}</span></div>`)}</div>
+  </section>`;
+}
+
 function BeatStudio({ toast, onJam }) {
-  const [beat, setBeatS] = useState(() => { try { const d = JSON.parse(localStorage.getItem('ng-beat-draft')); if (d && d.pads) return grooveMigrate(d); } catch (e) {} return beatFromPreset(BEAT_PRESETS[0]); });
+  const hadDraft = useMemo(() => { try { return !!localStorage.getItem('ng-beat-draft'); } catch (e) { return false; } }, []);
+  const [beat, setBeatS] = useState(() => { try { const d = JSON.parse(localStorage.getItem('ng-beat-draft')); if (d && d.pads) return grooveMigrate(d); } catch (e) {} return Groove.make({ genre: 'soul', variant: 'motown', seed: 4711 }); });
   const beatR = useRef(beat);
-  const setBeat = (fn) => setBeatS((old) => { const nb = typeof fn === 'function' ? fn(old) : fn; beatR.current = nb; try { localStorage.setItem('ng-beat-draft', JSON.stringify(nb)); } catch (e) {} return nb; });
-  const [sel, setSel] = useState(0);
+  // beatR är alltid det senaste kompet, så att uppspelningen hör ändringar direkt och Spela efter Överraska mig får det nya
+  const setBeat = (fn) => { const nb = typeof fn === 'function' ? fn(beatR.current) : fn; beatR.current = nb; try { localStorage.setItem('ng-beat-draft', JSON.stringify(nb)); } catch (e) {} setBeatS(nb); };
+  const [view, setView] = useState('pick');
   const [playing, setPlaying] = useState(false);
-  const [cur, setCur] = useState(-1);
   const [bar, setBar] = useState(0);
-  const [recMode, setRecMode] = useState(false);
-  const [saved, setSaved] = useState(MY_BEATS);
-  const [smpRec, setSmpRec] = useState(null);
-  const [flash, setFlash] = useState({});
-  const [padMode, setPadMode] = useState('drums');
-  const [toneInst, setToneInst] = useState('gitarr');
-  const [tipStyle, setTipStyle] = useState(null);
-  const [showHow, setShowHow] = useState(false);
-  const [supTempo, setSupTempo] = useState('mellan');
+  const [practice, setPractice] = useState(false);
   const [supGenre, setSupGenre] = useState('valfri');
-  const [bsMode, setBsModeS] = useState(() => { try { return localStorage.getItem('ng-bs-mode') || 'snabbt'; } catch (e) { return 'snabbt'; } });
-  const setBsMode = (m) => { setBsModeS(m); try { localStorage.setItem('ng-bs-mode', m); } catch (e) {} };
-  const run = useRef(null);
+  const [supTempo, setSupTempo] = useState(null);
+  const [saved, setSaved] = useState(MY_BEATS);
+  const [askDel, setAskDel] = useState(null);
+  const [imp, setImp] = useState(''), [impErr, setImpErr] = useState(false);
+  const [wav, setWav] = useState(null);
+  const [sel, setSel] = useState('p1');
+  const [barSel, setBarSel] = useState(null);
+  const [smpRec, setSmpRec] = useState(null);
+  const [recMode, setRecMode] = useState(false);
+  const [flash, setFlash] = useState({});
+  const run = useRef(null), root = useRef(null);
   useEffect(() => { loadBeatSamples(beat); engine.init(); engine.loadDrums(); return () => stop(); }, []);
-  useEffect(() => { engine.kit = beat.kit || 'riktig'; }, [beat.kit]);
 
   const stop = () => {
     const st = run.current; if (!st) return; run.current = null;
-    st.stop(); cancelAnimationFrame(st.raf); setPlaying(false); setCur(-1);
+    st.stop(); engine.log = []; setPlaying(false); setBar(0);
   };
   const play = () => {
-    stop();
-    const st = grooveStart(() => beatR.current), c = engine.ctx; run.current = st;
-    let last = -1;
-    const draw = () => {
-      st.raf = requestAnimationFrame(draw);
-      const now = c.currentTime; let m = null; for (const x of st.marks) if (x.t <= now) m = x;
-      if (m && m.step !== last) { last = m.step; setCur(m.step); setBar(m.bar); }
+    stop(); engine.init();
+    // låtvyns ackordruta (PlayAlong) följer engine.log, en post per åttondel
+    const st = grooveStart(() => beatR.current, { onStep: (s, b, t) => { if (s % 2) return; engine.log.push({ t, step: s / 2, bar: b, sd: 30 / beatR.current.bpm }); if (engine.log.length > 40) engine.log.shift(); } });
+    run.current = st; setPlaying(true); setBar(0);
+  };
+  // stegen som lyser: klassen sätts direkt i DOM, så att inte hela studion ritas om 16 gånger per takt
+  useEffect(() => {
+    if (!playing) return;
+    let raf, last = -1, lastBar = -1;
+    const mark = (s) => { const r = root.current; if (!r) return; r.querySelectorAll('.is-now').forEach((e) => e.classList.remove('is-now')); if (s >= 0) r.querySelectorAll('[data-st="' + s + '"]').forEach((e) => e.classList.add('is-now')); };
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const st = run.current; if (!st || !engine.ctx) return;
+      const now = engine.ctx.currentTime - engine.lat(); let m = null; for (const x of st.marks) if (x.t <= now) m = x;
+      if (!m) return;
+      if (m.step !== last || m.bar !== lastBar) { last = m.step; mark(m.step); }
+      if (m.bar !== lastBar) { lastBar = m.bar; setBar(m.bar); }
     };
-    st.raf = requestAnimationFrame(draw);
-    setPlaying(true);
+    loop();
+    return () => { cancelAnimationFrame(raf); mark(-1); };
+  }, [playing, view]);
+
+  const G = bsGenre(beat), genres = useMemo(() => Groove.genres(), []);
+  const gInfo = G ? genres.find((g) => g.id === beat.genre) : null;
+  const restart = () => { if (run.current) play(); };
+  const pickGenre = (id) => {
+    const b = Groove.make({ genre: id }, beatR.current); setBeat(b); setBarSel(null); setSel(b.pads[0] ? b.pads[0].id : 'bass');
+    setView('play'); window.scrollTo({ top: 0 }); restart();
+  };
+  const surprise = () => {
+    const b = Groove.surprise(supGenre, supTempo, beatR.current); setBeat(b); setBarSel(null); setSel(b.pads[0] ? b.pads[0].id : 'bass');
+    if (view !== 'play') { setView('play'); window.scrollTo({ top: 0 }); }
+    play();
+  };
+  const pickVariant = (vid) => {
+    const b = beatR.current, V = gInfo && gInfo.variants.find((v) => v.id === vid); if (!V) return;
+    const keep = b.bpm >= V.bpm[0] && b.bpm <= V.bpm[1] ? b.bpm : null;
+    setBeat(Groove.make({ genre: b.genre, variant: vid, seed: b.seed, bpm: keep }, b));
+  };
+  const back = () => { stop(); setPractice(false); setView('pick'); window.scrollTo({ top: 0 }); };
+  const openBeat = (b) => { const nb = grooveMigrate(JSON.parse(JSON.stringify(b))); setBeat(nb); loadBeatSamples(nb); setSel(nb.pads[0] ? nb.pads[0].id : 'bass'); setBarSel(null); setView('play'); window.scrollTo({ top: 0 }); restart(); };
+
+  // spara, dela, importera och ljudfil
+  const save = () => {
+    const b = { ...beatR.current, name: (beatR.current.name || 'Mitt beat').trim() || 'Mitt beat' };
+    setBeat(b); const list = Groove.save(b); setSaved(list);
+    toast && toast({ x: '♪', t: 'Beatet är sparat', s: 'Det finns under Mina beats, och som kompband i låtvyn och i Jamma.' });
+  };
+  const remove = (id) => { if (askDel !== id) { setAskDel(id); return; } setSaved(Groove.remove(id)); setAskDel(null); };
+  const code = bsCode(beat);
+  const share = async () => {
+    if (!code) return;
+    const text = code;
+    try {
+      const P = NATIVE && window.Capacitor.Plugins;
+      if (P && P.Share) { await P.Share.share({ title: beat.name, text, dialogTitle: 'Dela beatet' }); return; }
+      if (navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: beat.name, text }); return; }
+      await navigator.clipboard.writeText(text);
+      toast && toast({ x: '✓', t: 'Koden är kopierad', s: text });
+    } catch (e) { if (!/abort|cancel/i.test(String((e && (e.name + e.message)) || ''))) toast && toast({ x: '⚠️', t: 'Koden gick inte att dela', s: text }); }
+  };
+  const doImport = () => {
+    const s = imp.trim().split(/\s+/).pop() || '', b = Groove.fromCode(s);
+    if (!b) { setImpErr(true); return; }
+    setImpErr(false); setImp(''); setBeat(b); setSel(b.pads[0] ? b.pads[0].id : 'bass'); setView('play'); window.scrollTo({ top: 0 });
+  };
+  const exportWav = async () => {
+    if (wav === 'busy') return;
+    setWav('busy');
+    try {
+      const b = beatR.current, n = beatChords(b).length, bars = Math.min(24, n * Math.max(1, Math.ceil(8 / n)));
+      const blob = Groove.wav(await Groove.render(b, { bars }));
+      const nm = (b.name || 'beat').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'beat';
+      const ok = await saveFile(blob, nm + '.wav', b.name || 'Beat');
+      setWav(ok ? 'done' : null); if (ok) setTimeout(() => setWav((w) => (w === 'done' ? null : w)), 2600);
+    } catch (e) { setWav('err'); }
   };
 
-  const hitPad = (i) => {
-    engine.init(); const p = beat.pads[i], c = engine.ctx;
-    playPad(p, c.currentTime + 0.005, 1); setSel(i);
-    setFlash((f) => ({ ...f, [p.id]: Date.now() }));
-    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
-    // spela in i rutnätet: slaget hamnar på närmaste sextondel
+  // ljud och reglage
+  const preview = (fn) => { if (run.current) return; engine.init(); fn(engine.ctx.currentTime + 0.02); };
+  const k0 = beatChords(beat)[0];
+  const setComp = (id) => {
+    setBeat((b) => ({ ...b, gtrTone: id, gtrMute: false })); if (id === 'piano' || id === 'rhodes') engine.want('piano'); if (id === 'ren') engine.want('elgitarr');
+    preview((t) => { const fr = voicing(grBaseKey(k0) || 'C', false).frets; if (id === 'nylon') engine.strum(fr, t, 'D', { vel: 0.8 }); else if (id === 'ren' || id === 'crunch') engine.strumEl(fr, t, 'D', { vel: 0.8, tone: id }); else grComp(engine, id, 'D', t, 0.15, 6, k0, grChordInfo(k0), 0.8, {}, 0); });
+  };
+  const setKeys = (id) => { setBeat((b) => ({ ...b, keysInst: id, keysMute: false })); if (id !== 'orgel') engine.want('piano'); preview((t) => grComp(engine, id, 'D', t, 0.15, 6, k0, grChordInfo(k0), 0.6, {}, 0)); };
+  const setBassCh = (id) => { setBeat((b) => ({ ...b, bassCh: id, bassMute: false })); preview((t) => engine.bassAs(grChordInfo(k0).hz, t, 0.45, beat.bassVol ?? 0.9, id)); };
+  const drumsOff = beat.pads.length > 0 && beat.pads.every((p) => p.mute);
+  const setDrumLvl = (L) => setBeat((b) => { const o = b.drumLvl ?? 1; return { ...b, drumLvl: L, pads: b.pads.map((p) => ({ ...p, vol: Math.round(((p.vol ?? 0.85) * L) / o * 1000) / 1000 })) }; });
+  const fillsOn = !!(beat.fills && beat.fills.length), fillMode = !fillsOn || beat.fillsMute || !beat.fillEvery ? 0 : beat.fillEvery <= 4 ? 4 : 8;
+  const swMax = (beat.swingUnit || 16) === 8 ? 1.3 : 1.05;
+  const tracks = [
+    { id: 'drums', name: 'Trummor', off: drumsOff, lvl: beat.drumLvl ?? 1, max: 1.5, min: 0.1, set: setDrumLvl, tog: (on) => setBeat((b) => ({ ...b, pads: b.pads.map((p) => ({ ...p, mute: !on })) })) },
+    { id: 'bass', name: 'Bas', off: !!beat.bassMute, lvl: beat.bassVol ?? 0.9, max: 1.2, min: 0, set: (v) => setBeat((b) => ({ ...b, bassVol: v })), tog: (on) => setBeat((b) => ({ ...b, bassMute: !on })) },
+    { id: 'gtr', name: 'Komp', off: !!beat.gtrMute, lvl: beat.gtrVol ?? 0.7, max: 1.2, min: 0, set: (v) => setBeat((b) => ({ ...b, gtrVol: v })), tog: (on) => setBeat((b) => ({ ...b, gtrMute: !on })) },
+    ...(beat.keys ? [{ id: 'keys', name: 'Klaviatur', off: !!beat.keysMute, lvl: beat.keysVol ?? 0.4, max: 1, min: 0, set: (v) => setBeat((b) => ({ ...b, keysVol: v })), tog: (on) => setBeat((b) => ({ ...b, keysMute: !on })) }] : []),
+  ];
+
+  // ackord, tonart och längd
+  const chords = beatChords(beat);
+  const setChords = (c) => setBeat((b) => ({ ...b, chords: c }));
+  const known = useMemo(() => { try { return loadProg().chordsOk || []; } catch (e) { return []; } }, []);
+  const palette = [...new Set([...known, ...chords, 'C', 'G', 'D', 'A', 'E', 'Am', 'Em', 'Dm', 'F'])].filter((k) => CHORD_DB[k]);
+  const keys = []; for (let n = 0; n < 12; n++) { const t = chords.map((k) => bsTrans(k, n)); if (t.every(Boolean)) keys.push({ n, t, name: bsKeyName(t[0]) }); }
+  const songs = useMemo(() => [...INITIAL_SONGS, ...loadCustom()].map((s) => ({ id: s.id || s.title, title: s.title, c: bsSongChords(s) })).filter((s) => s.c && s.title), []);
+  const setLen = (n) => setChords(Array.from({ length: n }, (_, i) => chords[i % chords.length]));
+
+  // stegsekvensern
+  const rowsAll = [
+    ...beat.pads.map((pd) => ({ key: pd.id, name: PAD_KINDS[pd.kind] ? PAD_KINDS[pd.kind].name.replace(/­/g, '') : pd.kind, cells: beat.rows[pd.id] || new Array(16).fill(0), mute: !!pd.mute, pad: pd })),
+    { key: 'bass', name: 'Bas', cells: beat.bass || new Array(16).fill(''), mute: !!beat.bassMute },
+    { key: 'gtr', name: 'Komp', cells: beat.gtr || new Array(16).fill(''), mute: !!beat.gtrMute },
+    ...(beat.keys ? [{ key: 'keys', name: 'Klaviatur', cells: beat.keys, mute: !!beat.keysMute }] : []),
+  ];
+  const selRow = rowsAll.find((r) => r.key === sel) || rowsAll[0];
+  const setPad = (id, ch) => setBeat((b) => ({ ...b, pads: b.pads.map((p) => (p.id === id ? { ...p, ...ch } : p)) }));
+  const BASS_ORD = ['', 'R', '3', '5', '8'], COMP_ORD = ['', 'D', 'U', 'X', 'S'];
+  const tapStep = (k) => {
+    const r = selRow;
+    if (r.key === 'bass') { setBeat((b) => ({ ...grTouch(b, 'bass'), bass: (b.bass || new Array(16).fill('')).map((v, j) => (j === k ? BASS_ORD[(BASS_ORD.indexOf(v) + 1) % BASS_ORD.length] : v)) })); return; }
+    if (r.key === 'gtr' || r.key === 'keys') { const tk = r.key; setBeat((b) => { const g = b[tk] || new Array(16).fill(''); return { ...grTouch(b, tk), [tk]: g.map((v, j) => (j === k ? COMP_ORD[(Math.max(0, COMP_ORD.indexOf(v.toUpperCase())) + 1) % COMP_ORD.length] : v)) }; }); return; }
+    const pd = r.pad; setBeat((b) => grRowEdit(b, pd.id, (b.rows[pd.id] || new Array(16).fill(0)).map((v, j) => (j === k ? [2, 0, 1][v] : v))));
+    if (!run.current && !r.cells[k]) { engine.init(); playPad(pd, engine.ctx.currentTime + 0.005, 1); }
+  };
+  const stepTxt = (v) => (selRow.key === 'bass' ? v : selRow.key === 'gtr' || selRow.key === 'keys' ? ({ D: '↓', U: '↑', X: '×', S: 'S', K: 'k', B: 'B' }[String(v).toUpperCase()] || (v ? '·' : '')) : v === 1 ? '·' : '');
+  const clearDrums = () => setBeat((b) => ({ ...b, rows: emptyRows(b.pads), vel: {}, prob: {}, bars: { ...(b.bars || {}), B: Object.fromEntries(Object.entries((b.bars && b.bars.B) || {}).filter(([k]) => ['bass', 'gtr', 'keys'].includes(k))) }, fillEvery: 0 }));
+
+  // slå själv på trummorna, och spela in ett eget ljud
+  const hitPad = (pd) => {
+    engine.init(); const c = engine.ctx; playPad(pd, c.currentTime + 0.005, 1);
+    setFlash((f) => ({ ...f, [pd.id]: Date.now() })); vib(8);
     const st = run.current;
     if (recMode && st && st.marks.length) {
       const m = st.marks.filter((x) => x.t <= c.currentTime).pop(); if (!m) return;
       const s = (m.step + Math.round((c.currentTime - m.t) / m.sd16) + 16) % 16;
-      setBeat((b) => grRowEdit(b, p.id, b.rows[p.id].map((v, k) => (k === s ? 2 : v))));
+      setBeat((b) => grRowEdit(b, pd.id, (b.rows[pd.id] || new Array(16).fill(0)).map((v, k) => (k === s ? 2 : v))));
     }
   };
-  const tapStep = (k) => {
-    if (sel === 'gtr') { cycleGtr(k); return; }
-    if (sel === 'bass') { const order = ['', 'R', '3', '5', '8']; setBeat((b) => ({ ...grTouch(b, 'bass'), bass: b.bass.map((v, j) => (j === k ? order[(order.indexOf(v) + 1) % 5] : v)) })); return; }
-    const p = beat.pads[sel];
-    setBeat((b) => grRowEdit(b, p.id, b.rows[p.id].map((v, j) => (j === k ? [2, 0, 1][v] : v))));
-    if (!playing && beat.rows[p.id][k] === 0) { engine.init(); playPad(p, engine.ctx.currentTime + 0.005, 1); }
-  };
-  const setPad = (i, ch) => setBeat((b) => ({ ...b, pads: b.pads.map((p, j) => (j === i ? { ...p, ...ch } : p)) }));
-  const loadPreset = (i) => setBeat((b) => ({ ...beatFromPreset(BEAT_PRESETS[i], b.pads.map((p) => ({ ...p }))), prog: b.prog || 0 }));
-  const clear = () => setBeat((b) => ({ ...b, rows: emptyRows(b.pads), vel: {}, prob: {}, bars: {}, bass: new Array(16).fill(''), fillEvery: 0 }));
-
-  // spela in ett eget ljud till en pad
-  const recordSample = async (i) => {
+  const recordSample = async (id) => {
     if (smpRec) { smpRec.stop(); return; }
     const m = new Mic();
     try { await m.start({ aec: false }); } catch (e) { toast && toast({ x: '🎙', t: 'Mikrofonen är blockerad', s: 'Tillåt mikrofonen för appen och försök igen.' }); return; }
@@ -211,180 +341,160 @@ function BeatStudio({ toast, onJam }) {
     mr.onstop = async () => {
       m.stop(); clearTimeout(ctl.to); setSmpRec(null);
       if (!chunks.length) return;
-      const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), id = 'smp-' + at, old = beatR.current.pads[i].rec;
+      const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), rid = 'smp-' + at, pd = beatR.current.pads.find((p) => p.id === id), old = pd && pd.rec;
       try {
-        await RecDB.put({ id, song: 'sample', title: 'Eget ljud', at, dur: (Date.now() - at) / 1000, blob });
-        const buf = await loadSample(id);
+        await RecDB.put({ id: rid, song: 'sample', title: 'Eget ljud', at, dur: (Date.now() - at) / 1000, blob });
+        const buf = await loadSample(rid);
         if (old && !MY_BEATS.some((b) => b.pads.some((p) => p.rec === old))) { RecDB.del(old).catch(() => {}); delete SMP_BUF[old]; }
-        setPad(i, { kind: 'sample', rec: id });
+        setPad(id, { kind: 'sample', rec: rid });
         if (buf) engine.sampleHit(buf, engine.ctx.currentTime + 0.02, 1);
       } catch (e) { toast && toast({ x: '⚠️', t: 'Ljudet gick inte att spara' }); }
     };
     mr.start(); ctl.to = setTimeout(ctl.stop, 3000); setSmpRec(ctl);
   };
 
-  const save = () => {
-    const b = { ...beatR.current, name: (beatR.current.name || 'Mitt komp').trim() };
-    const list = MY_BEATS.some((x) => x.id === b.id) ? MY_BEATS.map((x) => (x.id === b.id ? b : x)) : [...MY_BEATS, b];
-    saveBeats(list); setSaved(list);
-    toast && toast({ x: '♪', t: 'Kompet är sparat', s: 'Välj det under Låtar, i Mixer och känsla.' });
-  };
-  const open = (b) => { setBeat({ ...b, pads: b.pads.map((p) => ({ ...p })), rows: { ...b.rows }, bass: [...b.bass] }); loadBeatSamples(b); };
-  const remove = (b) => { const list = MY_BEATS.filter((x) => x.id !== b.id); saveBeats(list); setSaved(list); };
+  const easy = (() => { try { return localStorage.getItem('ng-easy') === '1'; } catch (e) { return false; } })();
+  const paBars = useMemo(() => chords.map((k) => mkBar(k, G ? G.name : 'Beatet')), [chords.join(' '), G && G.name]);
+  const togglePractice = () => { const on = !practice; setPractice(on); if (on && !run.current) play(); };
 
-  const p = sel === 'bass' || sel === 'gtr' ? null : beat.pads[sel], kind = p && PAD_KINDS[p.kind];
-  const progK = beatChords(beat), keyK = progK[0], keyName = CHORD_DB[keyK].name, minor = /^[A-G][#b]?m(?!aj)/.test(keyName);
-  const keyPc = PC_OF[(/^[A-G][#b]?/.exec(keyName) || ['C'])[0]], keyHz = CHORD_DB[keyK].root;
-  const scale = minor ? [0, 2, 3, 5, 7, 8, 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12];
-  const flats = ['F', 'Dm', 'Gm', 'Cm', 'Bb', 'Eb'].includes(keyName);
-  const NOTE_N = flats ? ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  const nowChord = playing ? progK[bar % progK.length] : keyK, nowPcs = chordPcs(nowChord, false);
-  const hitTone = (i) => {
-    engine.init(); const t = engine.ctx.currentTime + 0.005, f = keyHz * Math.pow(2, scale[i] / 12);
-    if (toneInst === 'bas') engine.bassAs(f, t, 0.55, 1, beat.bassCh); else if (toneInst === 'el') engine.elNote(f * 2, t, { vel: 1, dur: 1.4 }, beat.gtrTone === 'crunch' ? 'crunch' : 'ren'); else engine.note(f * 2, t, { vel: 1, dur: 1.4 });
-    setFlash((fl) => ({ ...fl, ['t' + i]: Date.now() }));
-    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
-  };
-  const prog = beatChords(beat), steps = sel === 'bass' ? beat.bass : sel === 'gtr' ? (beat.gtr || new Array(16).fill('')) : beat.rows[p.id];
-  const stepLbl = (v) => (sel === 'bass' ? v : sel === 'gtr' ? ({ D: '↓', U: '↑', X: '×', S: 'S' }[v] || '') : v === 1 ? '·' : '');
-
-  const genre = tipStyle || (REGGAE_PRESETS.includes(beat.name) || /^Reggae/.test(beat.name || '') ? 'reggae' : 'pop');
-  const tipKind = sel === 'bass' ? 'bass' : sel === 'gtr' ? 'gtr' : p.kind, tip = (BEAT_TIPS[tipKind] || BEAT_TIPS.sample)[genre];
-  const tipSteps = sel === 'bass' || sel === 'gtr' ? [...tip[0]].map((c, k) => (c === '.' ? -1 : k)).filter((k) => k >= 0) : tip[0];
-  const applyTip = () => {
-    if (sel === 'bass') { setBeat((b) => ({ ...grTouch(b, 'bass'), bass: [...tip[0]].map((c) => (c === '.' ? '' : c)), bassMute: false })); return; }
-    if (sel === 'gtr') { setBeat((b) => ({ ...grTouch(b, 'gtr'), gtr: [...tip[0]].map((c) => (c === '.' ? '' : c)), gtrMute: false })); return; }
-    setBeat((b) => grRowEdit(b, p.id, new Array(16).fill(0).map((_, k) => (tip[0].includes(k) ? 2 : 0))));
-    setPad(sel, { mute: false });
-  };
-  const LBL = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
-  const gtrCells = beat.gtr || new Array(16).fill('');
-  const rowsAll = [{ key: 'gtr', id: 'gtr', name: 'Gitarr', cells: gtrCells, col: '#d9a866', mute: !!beat.gtrMute }, ...beat.pads.map((pd, i) => ({ key: i, id: pd.id, name: PAD_KINDS[pd.kind].name, cells: beat.rows[pd.id], col: PAD_COLORS[i], mute: !!pd.mute })), { key: 'bass', id: 'bass', name: 'Bas', cells: beat.bass, col: 'var(--brass)', mute: !!beat.bassMute }, ...(beat.keys ? [{ key: 'keys', id: 'keys', name: { orgel: 'Orgel', piano: 'Piano', rhodes: 'Elpiano' }[beat.keysInst] || 'Klaviatur', cells: beat.keys, col: '#b48cff', mute: !!beat.keysMute }] : [])];
-  const selRow = rowsAll.find((r) => r.key === sel) || rowsAll[0];
-  const toggleMute = (key) => (key === 'bass' ? setBeat((b) => ({ ...b, bassMute: !b.bassMute })) : key === 'gtr' ? setBeat((b) => ({ ...b, gtrMute: !b.gtrMute })) : key === 'keys' ? setBeat((b) => ({ ...b, keysMute: !b.keysMute })) : setPad(key, { mute: !beat.pads[key].mute }));
-  const GORD = ['', 'D', 'U', 'X', 'S'], cycleGtr = (k, tk = 'gtr') => setBeat((b) => { const g = b[tk] || new Array(16).fill(''); return { ...grTouch(b, tk), [tk]: g.map((v, j) => (j === k ? GORD[(GORD.indexOf(v) + 1) % 5] : v)) }; });
-  const tapCell = (key, k) => { if (key === 'keys') { cycleGtr(k, 'keys'); return; } if (key !== sel) setSel(key); if (key === 'gtr') { cycleGtr(k); return; } if (key === 'bass') { const order = ['', 'R', '3', '5', '8']; setBeat((b) => ({ ...grTouch(b, 'bass'), bass: b.bass.map((v, j) => (j === k ? order[(order.indexOf(v) + 1) % 5] : v)) })); return; } const pd = beat.pads[key]; setBeat((b) => grRowEdit(b, pd.id, b.rows[pd.id].map((v, j) => (j === k ? [2, 0, 1][v] : v)))); if (!playing && !beat.rows[pd.id][k]) { engine.init(); playPad(pd, engine.ctx.currentTime + 0.005, 1); } };
-  const pickSound = (key) => { setSel(key); if (key !== 'bass' && key !== 'gtr') { engine.init(); playPad(beat.pads[key], engine.ctx.currentTime + 0.005, 1); } };
-  const MuteBtn = (r) => html`<button type="button" className=${'bs-mute' + (r.mute ? ' off' : '')} aria-pressed=${!r.mute} aria-label=${(r.mute ? 'Slå på ' : 'Stäng av ') + r.name} onClick=${() => toggleMute(r.key)}>${r.mute ? 'Av' : 'På'}</button>`;
-
-  return html`<div className=${'bs' + (bsMode === 'snabbt' ? ' bs-quick' : '')}>
-    <div className="bs-col">
-    <div className="seg bs-modeseg" role="group" aria-label="Läge">${[['snabbt', 'Snabbt'], ['bygg', 'Bygg själv']].map(([id, l]) => html`<button key=${id} aria-pressed=${bsMode === id} onClick=${() => setBsMode(id)}>${l}</button>`)}</div>
-    <section className="card bs-top">
-      <div className="bs-transport">
-        <button className=${'play' + (playing ? ' stop' : '')} onClick=${() => (playing ? stop() : play())}>${playing ? I.stop : I.play}${playing ? 'Stopp' : 'Spela'}</button>
-        <div className="bs-tempo"><${Bpm} value=${beat.bpm} set=${(v) => setBeat((b) => ({ ...b, bpm: v }))} min=${50} max=${180} /></div>
+  // ---------------------------------------------------------------- välj stil
+  if (view === 'pick') return html`<div className="bsx bsx-pick" ref=${root}>
+    ${hadDraft ? html`<button type="button" className="bsx-resume" onClick=${() => setView('play')}>
+      <span><span className="bsx-k">Fortsätt med</span><b>${beat.name || 'Mitt beat'}</b></span><span className="bsx-arrow" aria-hidden="true">›</span></button>` : null}
+    <section className="bsx-sup" aria-label="Överraska mig">
+      <button type="button" className="bsx-supbtn" onClick=${surprise}>${BS_DICE}Överraska mig</button>
+      <div className="bsx-supopts">
+        <label className="bsx-field"><span className="bsx-k">Stil</span>
+          <select className="bs-select" value=${supGenre} onChange=${(e) => setSupGenre(e.target.value)}><option value="valfri">Valfri</option>${genres.map((g) => html`<option key=${g.id} value=${g.id}>${g.name}</option>`)}</select></label>
+        <div className="seg" role="group" aria-label="Tempo">${Object.entries(Groove.tempi()).map(([id, [lo, hi, l]]) => html`<button key=${id} aria-pressed=${supTempo === id} onClick=${() => setSupTempo(supTempo === id ? null : id)} title=${lo + '–' + hi + ' BPM'}>${l}</button>`)}</div>
       </div>
-      <details className="more bs-feel"><summary>Känsla: trumset, gung och mänskligt</summary><div className="bs-feel-in">
-      <div className="bs-line"><span className="label" style=${{ margin: 0 }}>Trumset</span>
-        <div className="seg" role="group" aria-label="Trumset">${[['riktig', 'Riktiga trummor'], ['elektronisk', 'Elektroniska']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.kit || 'riktig') === id} onClick=${() => setBeat((b) => ({ ...b, kit: id }))}>${l}</button>`)}</div></div>
-      <label className="slider bs-swing" title="0 = rakt (50 %), triol = 67 %"><span>Gung</span><input type="range" min="0" max=${(beat.swingUnit || 16) === 8 ? 1.3 : 1.05} step="0.01" value=${beat.swing || 0} onInput=${(e) => setBeat((b) => ({ ...b, swing: +e.target.value }))} onChange=${() => {}} /><span>${Math.round(50 + (beat.swing || 0) * 50 / 3)}%</span></label>
-      <label className="slider bs-swing" title="Gör slagen lite ojämna i tid och styrka, som en riktig trummis"><span>Mänskligt</span><input type="range" min="0" max="1" step="0.01" value=${beat.human || 0} onInput=${(e) => setBeat((b) => ({ ...b, human: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.human || 0) * 100)}</span></label>
-      </div></details>
-      <div className="bs-surprise">
-        <div className="bs-line" style=${{ flexWrap: 'wrap' }}>
-          <select className="bs-select" aria-label="Genre för Överraska mig" value=${supGenre} onChange=${(e) => setSupGenre(e.target.value)}><option value="valfri">Valfri genre</option>${Groove.genres().map((g) => html`<option key=${g.id} value=${g.id}>${g.name}</option>`)}</select>
-          <div className="seg" role="group" aria-label="Tempo för Överraska mig">${Object.entries(GROOVE_TEMPI).map(([id, [lo, hi, l]]) => html`<button key=${id} aria-pressed=${supTempo === id} onClick=${() => setSupTempo(supTempo === id ? null : id)} title=${lo + '–' + hi + ' BPM'}>${l}</button>`)}</div>
-          <button className="btn primary" onClick=${() => { setBeat((b) => Groove.surprise(supGenre, supTempo, b)); setTipStyle(null); }}>✦ Överraska mig</button>
-        </div>
-        <small className="muted">${beat.genre && GROOVE_GENRES[beat.genre] ? GROOVE_GENRES[beat.genre].desc + ' Kod: ' + (beat.code || '') : 'Soul, reggae, jazz, bossa, funk och mer, med äkta swing, ghost notes och fills.'}</small>
-      </div>
-      <div className="label">Eller ta ett färdigt komp</div>
-      <div className="bs-presets" role="group" aria-label="Färdiga komp">${BEAT_PRESETS.map((pr, i) => html`<button key=${pr.name} className=${'chip' + (beat.name === pr.name ? ' on' : '')} onClick=${() => loadPreset(i)}>${pr.name}</button>`)}</div>
     </section>
+    <section className="bsx-sec" aria-labelledby="bsx-gh">
+      <h3 id="bsx-gh" className="bsx-h3">Välj stil</h3>
+      <ul className="bsx-genres">${genres.map((g) => { const mini = bsMini(g.id); return html`<li key=${g.id}><button type="button" className=${'bsx-g' + (beat.genre === g.id && hadDraft ? ' on' : '')} onClick=${() => pickGenre(g.id)}>
+        <span className="bsx-mini" aria-hidden="true">${mini.map((row, ri) => html`<span key=${ri} className="bsx-mrow">${[0, 1, 2, 3].map((q) => html`<span key=${q}>${[0, 1, 2, 3].map((j) => { const v = row[q * 4 + j]; return html`<i key=${j} style=${{ opacity: v ? 0.25 + v * 0.75 : 0.08 }}></i>`; })}</span>`)}</span>`)}</span>
+        <b>${g.name}</b><span>${GENRE_SHORT[g.id] || ''}</span><small>${g.bpm[0] + '–' + g.bpm[1] + ' BPM'}</small></button></li>`; })}</ul>
+    </section>
+    <div className="band-div" aria-hidden="true"></div>
+    <section className="bsx-sec bsx-minesec" aria-labelledby="bsx-mh">
+      <h3 id="bsx-mh" className="bsx-h3">Mina beats</h3>
+      ${saved.length ? html`<ul className="bsx-mine">${saved.map((b) => { const g = bsGenre(b); return html`<li key=${b.id}>
+        <button type="button" className="bsx-mopen" onClick=${() => openBeat(b)}><b>${b.name}</b><span>${g ? g.name : 'Eget'}${' · ' + b.bpm + ' BPM'}</span></button>
+        <button type="button" className=${'bsx-del' + (askDel === b.id ? ' ask' : '')} aria-label=${'Ta bort ' + b.name} onClick=${() => remove(b.id)} onBlur=${() => askDel === b.id && setTimeout(() => setAskDel(null), 200)}>${askDel === b.id ? 'Ta bort' : '×'}</button></li>`; })}</ul>`
+        : html`<p className="bsx-empty">Spara ett beat så hamnar det här. Sparade beats kan också väljas som kompband i låtvyn.</p>`}
+      <form className="bsx-imp" onSubmit=${(e) => { e.preventDefault(); doImport(); }}>
+        <label className="bsx-k" htmlFor="bsx-code">Öppna med en kod</label>
+        <div className="bsx-namerow"><input id="bsx-code" className="bsx-in" type="text" autoComplete="off" autoCapitalize="off" spellCheck="false" placeholder="reggae.onedrop.74.k3x9q" value=${imp} onInput=${(e) => { setImp(e.target.value); setImpErr(false); }} onChange=${() => {}} aria-invalid=${impErr} aria-describedby=${impErr ? 'bsx-imperr' : null} />
+          <button type="submit" className="bsx-btn" disabled=${!imp.trim()}>Öppna</button></div>
+        ${impErr ? html`<p id="bsx-imperr" className="bsx-err" role="alert">Koden känns inte igen. Den ska se ut som reggae.onedrop.74.k3x9q.</p>` : null}
+      </form>
+    </section>
+  </div>`;
 
-    <section className="card bs-card">
-      <div className="bs-h"><b>1</b>Välj ljud</div>
-      <div className="bs-presets" role="group" aria-label="Ljud">${rowsAll.map((r) => html`<button key=${r.id} type="button" className=${'chip bs-snd' + (sel === r.key ? ' on' : '') + (r.mute ? ' bs-muted' : '')} style=${{ '--pc': r.col }} onClick=${() => pickSound(r.key)}><i className="bs-dot"></i>${r.name}</button>`)}</div>
-      ${sel === 'gtr' ? html`<div className="bs-opts">
-        <div className="seg" role="group" aria-label="Gitarrljud">${[['nylon', 'Nylon'], ['ren', 'Elgitarr ren'], ['crunch', 'Elgitarr crunch'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['orgel', 'Orgel']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.gtrTone || 'nylon') === id} onClick=${() => { setBeat((b) => ({ ...b, gtrTone: id })); engine.init(); if (id === 'piano' || id === 'rhodes') engine.want('piano'); const k0 = beatChords(beat)[0], fr = voicing(grBaseKey(k0) || 'C', false).frets; if (id === 'nylon') engine.strum(fr, engine.ctx.currentTime + 0.02, 'D', { vel: 0.8 }); else if (id === 'ren' || id === 'crunch') engine.strumEl(fr, engine.ctx.currentTime + 0.02, 'D', { vel: 0.8, tone: id }); else grComp(engine, id, 'D', engine.ctx.currentTime + 0.02, 0.15, 6, k0, grChordInfo(k0), 0.8, {}, 0); }}>${l}</button>`)}</div>
-        <div className="label">Färdiga gitarrkomp</div>
-        <div className="bs-presets">${Object.entries(GTR_PATTERNS).map(([id, [pat, l]]) => html`<button key=${id} className="chip" onClick=${() => setBeat((b) => ({ ...grTouch(b, 'gtr'), gtr: [...pat].map((c) => (c === '.' ? '' : c)), gtrMute: false }))}>${l}</button>`)}</div>
-        <div className="label">Ackord, en takt var</div>
-        <div className="bs-presets">${beat.chords ? html`<button className="chip on">${beat.chords.map((k) => (CHORD_DB[k] ? CHORD_DB[k].name : k)).join(' ')}</button>` : null}${BEAT_PROGS.map((pg, i) => html`<button key=${i} className=${'chip' + (!beat.chords && (beat.prog || 0) === i ? ' on' : '')} onClick=${() => setBeat((b) => ({ ...b, prog: i, chords: null }))}>${pg.map((k) => CHORD_DB[k].name).join(' ')}</button>`)}</div>
-        <div className="bs-line"><label className="slider"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${beat.gtrVol ?? 0.7} onInput=${(e) => setBeat((b) => ({ ...b, gtrVol: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.gtrVol ?? 0.7) * 100)}</span></label>${MuteBtn(selRow)}</div>
-      </div>` : sel === 'bass' ? html`<div className="bs-opts">
-        <div className="bs-presets" role="group" aria-label="Basljud">${BASS_CH.map(([id, l]) => html`<button key=${id} className=${'chip' + (beat.bassCh === id ? ' on' : '')} onClick=${() => { setBeat((b) => ({ ...b, bassCh: id })); engine.init(); engine.bassAs(grChordInfo(beatChords(beat)[0]).hz, engine.ctx.currentTime + 0.01, 0.4, beat.bassVol ?? 0.9, id); }}>${l}</button>`)}</div>
-        <div className="seg" role="group" aria-label="Tonlängd">${[['kort', 'Korta toner'], ['lang', 'Långa toner']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.bassLen || 'lang') === id} onClick=${() => setBeat((b) => ({ ...b, bassLen: id }))}>${l}</button>`)}</div>
-        <div className="label">Ackord, en takt var</div>
-        <div className="bs-presets">${beat.chords ? html`<button className="chip on">${beat.chords.map((k) => (CHORD_DB[k] ? CHORD_DB[k].name : k)).join(' ')}</button>` : null}${BEAT_PROGS.map((pg, i) => html`<button key=${i} className=${'chip' + (!beat.chords && (beat.prog || 0) === i ? ' on' : '')} onClick=${() => setBeat((b) => ({ ...b, prog: i, chords: null }))}>${pg.map((k) => CHORD_DB[k].name).join(' ')}</button>`)}</div>
-        <div className="bs-line"><label className="slider"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${beat.bassVol ?? 0.9} onInput=${(e) => setBeat((b) => ({ ...b, bassVol: +e.target.value }))} onChange=${() => {}} /><span>${Math.round((beat.bassVol ?? 0.9) * 100)}</span></label>${MuteBtn(selRow)}</div>
-      </div>` : html`<div className="bs-opts">
-        ${kind.ch ? html`<div className="seg" role="group" aria-label="Hur det låter">${kind.ch.map(([id, l]) => html`<button key=${id} aria-pressed=${p.ch === id} onClick=${() => { setPad(sel, { ch: id }); engine.init(); engine.drum(p.kind, engine.ctx.currentTime + 0.005, p.vol ?? 0.85, id); }}>${l}</button>`)}</div>` : null}
-        ${p.kind === 'sample' ? html`<div className="bs-sample">
-          <button className=${'btn' + (smpRec ? ' primary' : '')} onClick=${() => recordSample(sel)}>${smpRec ? '■ Stoppa inspelningen' : p.rec ? '● Spela in ett nytt ljud' : '● Spela in ett ljud'}</button>
-          <small className="muted">Knacka på gitarren, spela en kort slinga eller säg något. Högst 3 sekunder, tystnaden klipps bort.</small>
-          <label className="slider"><span>Tonhöjd</span><input type="range" min="-12" max="12" step="1" value=${p.semi || 0} onInput=${(e) => setPad(sel, { semi: +e.target.value })} onChange=${() => {}} /><span>${(p.semi > 0 ? '+' : '') + (p.semi || 0)}</span></label>
-          <div className="seg" role="group" aria-label="Längd">${['Hela', 'Mellan', 'Kort'].map((l, k) => html`<button key=${l} aria-pressed=${(p.lenI || 0) === k} onClick=${() => setPad(sel, { lenI: k })}>${l}</button>`)}</div>
-        </div>` : null}
-        <div className="bs-line"><label className="slider"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${p.vol ?? 0.85} onInput=${(e) => setPad(sel, { vol: +e.target.value })} onChange=${() => {}} /><span>${Math.round((p.vol ?? 0.85) * 100)}</span></label>${MuteBtn(selRow)}</div>
-        <details className="bs-swap"><summary>Byt till ett annat ljud, till exempel conga, 808 eller tamburin</summary>
-          <select className="bs-select" aria-label="Ljud" value=${p.kind} onChange=${(e) => setPad(sel, { kind: e.target.value, ch: (PAD_KINDS[e.target.value].ch || [[]])[0][0] })}>${Object.entries(PAD_KINDS).map(([id, k]) => html`<option key=${id} value=${id}>${k.name.replace('­', '')}</option>`)}</select></details>
-      </div>`}
-    </section>
-
-    <section className="card bs-card">
-      <div className="bs-h"><b>2</b>Placera ${selRow.name.replace('­', '').toLowerCase()}</div>
-      <div className="bs-tip">
-        <div className="bs-tip-top"><span className="bs-tip-k">Tips</span>
-          <div className="seg" role="group" aria-label="Stil för tipsen">${[['pop', 'Pop/rock'], ['reggae', 'Reggae']].map(([id, l]) => html`<button key=${id} aria-pressed=${genre === id} onClick=${() => setTipStyle(id)}>${l}</button>`)}</div></div>
-        <p>${tip[1]}</p>
-        <div className="row" style=${{ gap: 8, flexWrap: 'wrap' }}><button className="btn" onClick=${applyTip}>Lägg in förslaget</button><span className="muted" style=${{ fontSize: 12.5 }}>Rutorna med streckad ram passar.</span></div>
+  // ---------------------------------------------------------------- spelvyn
+  const sw = Math.round(50 + ((beat.swing || 0) * 50) / 3);
+  return html`<div className="bsx bsx-play" ref=${root}>
+    <div className="bsx-main">
+      <header className="bsx-head">
+        <button type="button" className="sub-back" onClick=${back}>${BACK_ICON}Stilar</button>
+        <div className="bsx-title"><h2>${G ? G.name : beat.name || 'Mitt beat'}</h2>${G ? html`<span>${GENRE_SHORT[beat.genre]}</span>` : null}</div>
+        ${gInfo && gInfo.variants.length > 1 ? html`<div className="bsx-chips" role="group" aria-label="Variant">${gInfo.variants.map((v) => html`<button key=${v.id} type="button" className=${'chip' + (beat.variant === v.id ? ' on' : '')} aria-pressed=${beat.variant === v.id} onClick=${() => pickVariant(v.id)}>${v.name}</button>`)}</div>` : null}
+      </header>
+      ${practice ? html`<div className="bsx-pa"><${PlayAlong} bars=${paBars} startBar=${0} playing=${playing} easy=${easy} />
+        <label className="sw-row"><input type="checkbox" checked=${!beat.gtrMute} onChange=${(e) => setBeat((b) => ({ ...b, gtrMute: !e.target.checked }))} />Appens komp spelar med</label></div>`
+      : html`<${BsLive} beat=${beat} bar=${bar} playing=${playing} />`}
+      <div className="bsx-transport">
+        <button type="button" className=${'play' + (playing ? ' stop' : '')} onClick=${() => (playing ? stop() : play())}>${playing ? I.stop : I.play}${playing ? 'Stoppa' : 'Spela'}</button>
+        <${Bpm} value=${beat.bpm} set=${(v) => setBeat((b) => ({ ...b, bpm: v }))} min=${50} max=${200} />
       </div>
-      <p className="bs-hint">${sel === 'gtr' ? 'Tryck i en ruta för nedslag (↓), uppslag (↑), dämpat slag (×), reggae-skank (S) eller tyst. Gitarren följer ackorden.' : sel === 'bass' ? 'Tryck i en ruta för grundton (R), ters (3), kvint (5), oktav (8) eller tyst. Basen följer ackorden.' : 'Tryck i en ruta för ett slag, igen för ett svagare slag, en tredje gång för att ta bort.'}
-        <button type="button" className="bs-how-btn" onClick=${() => setShowHow(!showHow)}>${showHow ? 'Dölj' : 'Hur funkar en takt?'}</button></p>
-      ${showHow ? html`<div className="bs-how">
-        <p><b>En takt har fyra slag:</b> 1, 2, 3 och 4. Räkna högt i tempot: ett, två, tre, fyra, ett, två …</p>
-        <p><b>Mellan slagen</b> finns tre rutor till: e, & och a. Säg ”ett-e-och-a, två-e-och-a” så hamnar du på rätt ruta.</p>
-        <p><b>Grundregeln:</b> bastrumman på 1 och 3, virveln på 2 och 4 och hi-hatten på alla siffror och &. Reggae vänder på det: allt tungt landar på 3.</p>
-      </div>` : null}
-      <div className="bs-bar">${[0, 1, 2, 3].map((g) => html`<div key=${g} className="bs-grp">${[0, 1, 2, 3].map((j) => { const k = g * 4 + j, v = steps[k]; return html`<div key=${k} className="bs-nc">
-        <button type="button" className=${'bs-step' + (v ? ' bs-on' : '') + (v === 1 ? ' bs-ghost' : '') + (k === cur ? ' bs-now' : '') + (tipSteps.includes(k) ? ' bs-tipc' : '')} style=${{ '--pc': selRow.col }} aria-pressed=${!!v} aria-label=${'Slag ' + LBL[k] + ', ruta ' + (k + 1)} onClick=${() => tapStep(k)}>${stepLbl(v)}</button>
-        <span className=${j === 0 ? 'bs-b' : ''}>${LBL[k]}</span></div>`; })}</div>`)}</div>
-      ${sel === 'bass' && playing ? html`<span className="muted" style=${{ fontSize: 13 }}>Ackord nu: ${CHORD_DB[prog[bar % prog.length]].name}</span>` : null}
-    </section>
+      <div className="bsx-acts">
+        <button type="button" className="bsx-btn" onClick=${surprise}>${BS_DICE}Överraska mig</button>
+        <button type="button" className="bsx-btn" aria-pressed=${practice} onClick=${togglePractice}>${practice ? 'Visa takten' : 'Spela gitarr till det här'}</button>
+      </div>
     </div>
 
-    <div className="bs-col">
-    <section className="card bs-over" aria-label="Hela kompet">
-      <div className="bs-h"><b>3</b>Hela kompet</div>
-      <p className="bs-hint">Tryck på ett namn för att välja det, i en ruta för att ändra den, eller På/Av för att stänga av en del.</p>
-      ${rowsAll.map((r) => html`<div key=${r.id} className=${'bs-orow' + (sel === r.key ? ' bs-sel' : '') + (r.mute ? ' bs-muted' : '')}>
-        ${MuteBtn(r)}
-        <button type="button" className="bs-oname" onClick=${() => r.key !== 'keys' && setSel(r.key)}>${r.name.replace('­', '')}</button>
-        <span className="bs-ocells">${r.cells.map((v, k) => html`<button type="button" key=${k} aria-label=${r.name.replace('­', '') + ', ruta ' + (k + 1)} className=${'bs-c' + (v ? ' bs-on' : '') + (v === 1 ? ' bs-ghost' : '') + (k === cur ? ' bs-now' : '') + (k % 4 === 0 ? ' bs-beat' : '')} style=${{ '--pc': r.col }} onClick=${() => tapCell(r.key, k)}></button>`)}</span></div>`)}
-      <div className="row" style=${{ gap: 8 }}><button className="btn" onClick=${clear}>Rensa takten</button></div>
-    </section>
+    <div className="bsx-side">
+      <section className="bsx-sec" aria-labelledby="bsx-kh">
+        <h3 id="bsx-kh" className="bsx-h3">Känsla</h3>
+        <label className="bsx-sl"><span>Gung</span><input type="range" min="0" max=${swMax} step="0.01" value=${beat.swing || 0} onInput=${(e) => setBeat((b) => ({ ...b, swing: +e.target.value }))} onChange=${() => {}} /><output>${sw + ' %'}</output></label>
+        <label className="bsx-sl"><span>Känsla</span><input type="range" min="0" max="1" step="0.01" value=${beat.human ?? 0.3} onInput=${(e) => setBeat((b) => ({ ...b, human: +e.target.value }))} onChange=${() => {}} /><output>${bsFeel(beat.human ?? 0.3)}</output></label>
+        ${fillsOn ? html`<div className="bsx-sl"><span>Fills</span><div className="seg" role="group" aria-label="Fills">${[[0, 'Av'], [8, 'Ibland'], [4, 'Ofta']].map(([n, l]) => html`<button key=${n} aria-pressed=${fillMode === n} onClick=${() => setBeat((b) => ({ ...b, fillEvery: n, fillsMute: !n }))}>${l}</button>`)}</div></div>` : null}
+      </section>
 
-    <details className="card bs-live">
-      <summary className="bs-h">Spela live med padsen</summary>
-      <div className="bs-modebar">
-        <div className="seg" role="group" aria-label="Vad padsen spelar">${[['drums', 'Trummor'], ['tones', 'Toner']].map(([id, l]) => html`<button key=${id} aria-pressed=${padMode === id} onClick=${() => setPadMode(id)}>${l}</button>`)}</div>
-        ${padMode === 'tones' ? html`<div className="seg" role="group" aria-label="Instrument">${[['gitarr', 'Nylon'], ['el', 'Elgitarr'], ['bas', 'Bas']].map(([id, l]) => html`<button key=${id} aria-pressed=${toneInst === id} onClick=${() => setToneInst(id)}>${l}</button>`)}</div>`
-          : html`<button className=${'chip' + (recMode ? ' on' : '')} onClick=${() => setRecMode(!recMode)} title="Slå på padsen medan kompet spelar, så hamnar slagen i takten">● Spela in i takten</button>`}
-      </div>
-      ${padMode === 'tones' ? html`<section className="bs-pads" aria-label="Tonpads">${scale.map((semi, i) => { const pc = (keyPc + semi) % 12, inCh = nowPcs.has(pc); return html`<button key=${i} type="button"
-        className=${'bs-pad bs-tone' + (inCh ? ' bs-inch' : '')} style=${{ '--pc': PAD_COLORS[i] }}
-        onPointerDown=${(e) => { e.preventDefault(); hitTone(i); }} onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hitTone(i); } }}>
-        <span key=${flash['t' + i] || 0} className="bs-glow"></span><b>${NOTE_N[pc]}${i === 7 ? '′' : ''}</b><small>${inCh ? 'i ' + CHORD_DB[nowChord].name : ''}</small></button>`; })}</section>
-      <small className="muted">${(/^[A-G][#b]?/.exec(keyName) || ['C'])[0]}-${minor ? 'moll' : 'dur'}. Tonerna som passar ackordet just nu är markerade.</small>`
-      : html`<section className="bs-pads" aria-label="Pads">${beat.pads.map((pd, i) => html`<button key=${pd.id} type="button"
-        className=${'bs-pad' + (sel === i ? ' bs-sel' : '') + (playing && beat.rows[pd.id][cur] && !pd.mute ? ' bs-hit' : '')}
-        style=${{ '--pc': PAD_COLORS[i] }} onPointerDown=${(e) => { e.preventDefault(); hitPad(i); }}
-        onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hitPad(i); } }}>
-        <span key=${flash[pd.id] || 0} className="bs-glow"></span><b>${PAD_KINDS[pd.kind].name}</b></button>`)}</section>`}
-    </details>
+      <section className="bsx-sec" aria-labelledby="bsx-lh">
+        <h3 id="bsx-lh" className="bsx-h3">Ljud</h3>
+        <div className="bsx-inst"><span className="bsx-k">Komp</span><div className="seg" role="group" aria-label="Komp">${COMP_INST.map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.gtrTone || 'nylon') === id} onClick=${() => setComp(id)}>${l}</button>`)}</div></div>
+        <div className="bsx-inst"><span className="bsx-k">Bas</span><div className="seg" role="group" aria-label="Bas">${BASS_CH.map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.bassCh || 'rund') === id} onClick=${() => setBassCh(id)}>${l}</button>`)}</div></div>
+        ${beat.keys ? html`<div className="bsx-inst"><span className="bsx-k">Klaviatur</span><div className="seg" role="group" aria-label="Klaviatur">${KEYS_INST.map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.keysInst || 'orgel') === id} onClick=${() => setKeys(id)}>${l}</button>`)}</div></div>` : null}
+      </section>
 
-    <section className="card bs-save">
-      <div className="label">Spara kompet</div>
-      <div className="row" style=${{ gap: 8 }}>
-        <input type="text" className="jam-name" aria-label="Namn på kompet" value=${beat.name || ''} onInput=${(e) => setBeat((b) => ({ ...b, name: e.target.value }))} onChange=${() => {}} />
-        <button className="btn primary" onClick=${save}>Spara</button>
-      </div>
-      ${onJam ? html`<button className="btn" onClick=${() => { stop(); const known = MY_BEATS.some((x) => x.id === beat.id); try { localStorage.setItem('ng-jam-comp', known ? beat.id : 'draft'); } catch (e) {} onJam(); }}>🎙 Jamma till kompet och spela in</button>` : null}
-      ${saved.length ? html`<div className="bs-presets">${saved.map((b) => html`<span key=${b.id} className="bs-saved"><button className=${'chip' + (b.id === beat.id ? ' on' : '')} onClick=${() => open(b)}>${b.name}</button><button className="bs-del" aria-label=${'Ta bort ' + b.name} onClick=${() => remove(b)}>×</button></span>`)}</div>` : html`<small className="muted">Sparade komp kan du välja som kompband under Låtar.</small>`}
-    </section>
+      <section className="bsx-sec" aria-labelledby="bsx-th">
+        <h3 id="bsx-th" className="bsx-h3">Spår</h3>
+        <ul className="bsx-tracks">${tracks.map((t) => html`<li key=${t.id} className=${'bsx-tr' + (t.off ? ' off' : '')}>
+          <label className="sw-row"><input type="checkbox" checked=${!t.off} onChange=${(e) => t.tog(e.target.checked)} />${t.name}</label>
+          <input type="range" aria-label=${'Nivå, ' + t.name} min=${t.min} max=${t.max} step="0.01" value=${t.lvl} onInput=${(e) => t.set(+e.target.value)} onChange=${() => {}} /></li>`)}</ul>
+      </section>
+
+      <div className="band-div" aria-hidden="true"></div>
+
+      <section className="bsx-sec" aria-labelledby="bsx-sh">
+        <h3 id="bsx-sh" className="bsx-h3">Spara och dela</h3>
+        <form className="bsx-namerow" onSubmit=${(e) => { e.preventDefault(); save(); }}>
+          <input className="bsx-in" type="text" aria-label="Namn på beatet" value=${beat.name || ''} onInput=${(e) => setBeat((b) => ({ ...b, name: e.target.value }))} onChange=${() => {}} />
+          <button type="submit" className="bsx-btn main">Spara</button>
+        </form>
+        <div className="bsx-acts">
+          ${code ? html`<button type="button" className="bsx-btn" onClick=${share}>Dela koden</button>` : null}
+          <button type="button" className="bsx-btn" onClick=${exportWav} disabled=${wav === 'busy'} aria-live="polite">${wav === 'busy' ? 'Gör ljudfilen …' : wav === 'done' ? '✓ Ljudfilen är sparad' : wav === 'err' ? 'Försök igen: spara som ljudfil' : 'Spara som ljudfil'}</button>
+          ${onJam ? html`<button type="button" className="bsx-btn" onClick=${() => { stop(); const kn = MY_BEATS.some((x) => x.id === beat.id); try { localStorage.setItem('ng-jam-comp', kn ? beat.id : 'draft'); } catch (e) {} onJam(); }}>Jamma och spela in</button>` : null}
+        </div>
+        ${code ? html`<p className="bsx-code"><span>Kod </span><b>${code}</b><span className="bsx-note"> ger samma grundbeat igen, utan egna ändringar i Avancerat.</span></p>` : null}
+      </section>
+
+      <details className="more bsx-adv">
+        <summary>Avancerat: ackord, längd och trummor</summary>
+        <div className="bsx-advin">
+          <section className="bsx-sec" aria-label="Ackord">
+            <span className="bsx-k">Ackord, en takt var</span>
+            <div className="bsx-prog" role="group" aria-label="Ackordschema">${chords.map((k, i) => html`<button key=${i} type="button" className="bsx-pc" aria-pressed=${barSel === i} onClick=${() => setBarSel(barSel === i ? null : i)}><small>${i + 1}</small>${CHORD_DB[k] ? CHORD_DB[k].name : k}</button>`)}</div>
+            ${barSel != null && barSel < chords.length ? html`<div className="bsx-palette" role="group" aria-label=${'Ackord i takt ' + (barSel + 1)}>${palette.map((k) => html`<button key=${k} type="button" className=${'chip' + (chords[barSel] === k ? ' on' : '')} onClick=${() => setChords(chords.map((c, i) => (i === barSel ? k : c)))}>${CHORD_DB[k].name}</button>`)}</div>` : null}
+            <div className="bsx-inst"><span className="bsx-k">Längd</span><div className="seg" role="group" aria-label="Längd i takter">${[2, 4, 8, 12].map((n) => html`<button key=${n} aria-pressed=${chords.length === n} onClick=${() => { setLen(n); setBarSel(null); }}>${n + ' takter'}</button>`)}</div></div>
+            ${keys.length > 1 ? html`<div className="bsx-inst"><span className="bsx-k">Tonart</span><div className="bsx-chips" role="group" aria-label="Tonart">${keys.map((o) => html`<button key=${o.n} type="button" className=${'chip' + (o.n === 0 ? ' on' : '')} aria-pressed=${o.n === 0} onClick=${() => o.n && setChords(o.t)}>${o.name}</button>`)}</div></div>` : null}
+            ${songs.length ? html`<label className="bsx-inst"><span className="bsx-k">Ackord från en låt</span>
+              <select className="bs-select" value="" onChange=${(e) => { const s = songs.find((x) => x.id === e.target.value); if (s) { setChords(s.c.slice()); setBarSel(null); } }}><option value="">Välj en låt …</option>${songs.map((s) => html`<option key=${s.id} value=${s.id}>${s.title + ' · ' + s.c.map((k) => CHORD_DB[k].name).join(' ')}</option>`)}</select></label>` : null}
+          </section>
+
+          <section className="bsx-sec" aria-label="Stegsekvensern">
+            <span className="bsx-k">Trummor, bas och komp</span>
+            <div className="bsx-ov">${rowsAll.map((r) => html`<button key=${r.key} type="button" className=${'bsx-orow' + (sel === r.key ? ' sel' : '') + (r.mute ? ' off' : '')} aria-pressed=${sel === r.key} onClick=${() => { setSel(r.key); if (r.pad && !run.current) { engine.init(); playPad(r.pad, engine.ctx.currentTime + 0.005, 1); } }}>
+              <span className="bsx-oname">${r.name}</span><span className="bsx-ocells" aria-hidden="true">${r.cells.map((v, k) => html`<i key=${k} data-st=${k} className=${(v ? 'on' : '') + (v === 1 ? ' gh' : '') + (k % 4 === 0 ? ' b' : '')}></i>`)}</span></button>`)}</div>
+            <div className="bsx-ed">
+              <div className="bsx-edh"><b>${selRow.name}</b><span>${selRow.key === 'bass' ? 'R grundton · 3 ters · 5 kvint · 8 oktav' : selRow.key === 'gtr' || selRow.key === 'keys' ? '↓ ner · ↑ upp · × dämpat · S skank' : 'Tryck en gång för slag, två för svagt slag, tre för tyst'}</span></div>
+              <div className="bsx-cells">${[0, 1, 2, 3].map((g) => html`<div key=${g} className="bsx-cg">${[0, 1, 2, 3].map((j) => { const k = g * 4 + j, v = selRow.cells[k]; return html`<div key=${k} className="bsx-cc">
+                <button type="button" data-st=${k} className=${'bsx-c' + (v ? ' on' : '') + (v === 1 ? ' gh' : '')} aria-pressed=${!!v} aria-label=${selRow.name + ', slag ' + BS_LBL[k] + ', ruta ' + (k + 1)} onClick=${() => tapStep(k)}>${stepTxt(v)}</button>
+                <span className=${j === 0 ? 'b' : ''}>${BS_LBL[k]}</span></div>`; })}</div>`)}</div>
+              ${selRow.pad ? html`<div className="bsx-padopt">
+                ${PAD_KINDS[selRow.pad.kind] && PAD_KINDS[selRow.pad.kind].ch ? html`<div className="seg" role="group" aria-label="Hur det låter">${PAD_KINDS[selRow.pad.kind].ch.map(([id, l]) => html`<button key=${id} aria-pressed=${selRow.pad.ch === id} onClick=${() => { setPad(selRow.pad.id, { ch: id }); preview((t) => engine.drum(selRow.pad.kind, t, selRow.pad.vol ?? 0.85, id, beat.kit || 'riktig')); }}>${l}</button>`)}</div>` : null}
+                <label className="bsx-sl"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${selRow.pad.vol ?? 0.85} onInput=${(e) => setPad(selRow.pad.id, { vol: +e.target.value })} onChange=${() => {}} /><output>${Math.round((selRow.pad.vol ?? 0.85) * 100)}</output></label>
+                <label className="sw-row"><input type="checkbox" checked=${!selRow.pad.mute} onChange=${(e) => setPad(selRow.pad.id, { mute: !e.target.checked })} />Spelar</label>
+                <label className="bsx-inst"><span className="bsx-k">Byt ljud</span><select className="bs-select" value=${selRow.pad.kind} onChange=${(e) => setPad(selRow.pad.id, { kind: e.target.value, ch: ((PAD_KINDS[e.target.value].ch || [[]])[0] || [])[0] || '' })}>${Object.entries(PAD_KINDS).map(([id, k]) => html`<option key=${id} value=${id}>${k.name.replace(/­/g, '')}</option>`)}</select></label>
+                ${selRow.pad.kind === 'sample' ? html`<button type="button" className=${'bsx-btn' + (smpRec ? ' main' : '')} onClick=${() => recordSample(selRow.pad.id)}>${smpRec ? '■ Stoppa inspelningen' : selRow.pad.rec ? '● Spela in ett nytt ljud' : '● Spela in ett ljud (högst 3 sekunder)'}</button>` : null}
+              </div>` : selRow.key === 'bass' ? html`<div className="seg" role="group" aria-label="Tonlängd">${[['kort', 'Korta toner'], ['lang', 'Långa toner']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.bassLen || 'lang') === id} onClick=${() => setBeat((b) => ({ ...b, bassLen: id }))}>${l}</button>`)}</div>` : null}
+            </div>
+            <div className="bsx-acts">
+              <div className="seg" role="group" aria-label="Trumset">${[['riktig', 'Riktiga trummor'], ['elektronisk', 'Elektroniska']].map(([id, l]) => html`<button key=${id} aria-pressed=${(beat.kit || 'riktig') === id} onClick=${() => setBeat((b) => ({ ...b, kit: id }))}>${l}</button>`)}</div>
+              <button type="button" className="bsx-btn" onClick=${clearDrums}>Rensa trummorna</button>
+            </div>
+          </section>
+
+          <section className="bsx-sec" aria-label="Slå själv">
+            <div className="bsx-inst"><span className="bsx-k">Slå själv på trummorna</span>
+              <label className="sw-row"><input type="checkbox" checked=${recMode} onChange=${(e) => setRecMode(e.target.checked)} />Spela in i takten medan beatet spelar</label></div>
+            <div className="bs-pads">${beat.pads.map((pd) => html`<button key=${pd.id} type="button" className="bs-pad" onPointerDown=${(e) => { e.preventDefault(); hitPad(pd); }} onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hitPad(pd); } }}>
+              <span key=${flash[pd.id] || 0} className="bs-glow"></span><b>${PAD_KINDS[pd.kind] ? PAD_KINDS[pd.kind].name : pd.kind}</b></button>`)}</div>
+          </section>
+        </div>
+      </details>
     </div>
   </div>`;
 }
-
