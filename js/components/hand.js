@@ -6,8 +6,6 @@ const HAND_SET = new Set(HAND_PAIRS.map((p) => p.join('>')));
 const HAND_MOVE = 12 / 24; // sekunder från lyft till landning i klippet
 const hk = (k) => k.replace('/', '_').replace('#', 's');
 const handClip = (a, b) => 'hand/' + hk(a) + '__' + hk(b) + '.webm';
-// Ett vilande grepp visas som första bilden i ett klipp som börjar i det ackordet.
-const restPair = (k, prefer) => (prefer && HAND_SET.has(k + '>' + prefer) ? [k, prefer] : HAND_PAIRS.find((p) => p[0] === k) || null);
 /* ---------------------------------------------------------------- Bytescoachen: så byter du ackord */
 // Visar steg för steg hur fingrarna rör sig mellan två grepp: ankare stannar, glidfingrar glider,
 // basfingret landar först och resten följer som en form.
@@ -224,12 +222,20 @@ function Hand3D({ cur, next, upcoming, playing, stepSec, chords, pulse, easy, mi
   }, [chords.join()]);
   const vids = useRef({});
   const [active, setActive] = useState(null);
+  // Viloklipp bland låtens egna klipp: helst ett som börjar i greppet (första bilden),
+  // annars ett som slutar i det (sista bilden). Bara klipp som faktiskt finns på sidan.
+  const rest = (k, prefer) => {
+    if (!k) return null;
+    if (prefer && prefer !== k && pairs.some((p) => p[0] === k && p[1] === prefer)) return [k, prefer];
+    const a = pairs.find((p) => p[0] === k); if (a) return a;
+    const b = pairs.find((p) => p[1] === k); return b ? [b[0], b[1], 'end'] : null;
+  };
   const show = (pair, play) => {
     if (!pair) return;
-    const id = pair.join('>'), v = vids.current[id]; if (!v) return;
+    const id = pair[0] + '>' + pair[1], v = vids.current[id]; if (!v) return;
     setActive(id);
     try {
-      v.pause(); v.currentTime = 0;
+      v.pause(); v.currentTime = pair[2] === 'end' && v.duration ? Math.max(0, v.duration - 0.05) : 0;
       if (play) { v.playbackRate = Math.min(3, Math.max(0.5, HAND_MOVE / Math.max(0.12, stepSec))); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
     } catch (e) {}
   };
@@ -237,14 +243,14 @@ function Hand3D({ cur, next, upcoming, playing, stepSec, chords, pulse, easy, mi
   useEffect(() => {
     if (!cur) return;
     if (playing && next && next !== cur && HAND_SET.has(cur + '>' + next)) { show([cur, next], true); return; }
-    if (!playing || !active || active.split('>')[1] !== cur) show(restPair(cur, next), false);
-  }, [cur, next, playing, pairs]);
+    if (!playing || !active || active.split('>')[1] !== cur) show(rest(cur, next || upcoming), false);
+  }, [cur, next, upcoming, playing, pairs]);
   if (!pairs.length) return null;
   return html`<section className="card hand3d" aria-label="Handen på greppbrädan">
     <div className="h3-stage">
       ${pairs.map((p) => { const id = p.join('>'); return html`<video key=${id} ref=${(el) => { if (el) vids.current[id] = el; }} src=${handClip(p[0], p[1])}
         muted playsInline preload="auto" disablePictureInPicture className=${active === id ? 'on' : ''}
-        onLoadedData=${() => { if (!active && cur && restPair(cur, next) && restPair(cur, next).join('>') === id) show(restPair(cur, next), false); }} />`; })}
+        onLoadedData=${() => { const r = rest(cur, next || upcoming); if (r && (!active || active === id) && r[0] + '>' + r[1] === id) show(r, false); }} />`; })}
     </div>
     ${!minis ? (pulse ? html`<div className="h3-cap only-pulse"><div className="h3-gauge">${pulse}</div></div>` : null) : html`<div className="h3-cap">
       ${cur && CHORD_DB[cur] ? html`<div className="h3-mini cur"><b>${CHORD_DB[cur].name}</b><${Diagram} k=${cur} easy=${easy} onClick=${() => engine.playChord(voicing(cur, easy).frets)} /></div>` : null}

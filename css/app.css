@@ -1249,6 +1249,7 @@ details.tp-grid>.mixer{margin-top:14px}
    ===================================================================== */
 :root{--ds-r:20px;--ds-r-ctl:14px;--ds-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 28px -20px rgba(60,30,10,.45)}
 .ds-page{display:grid;gap:24px}
+.ds-page>*{min-width:0}
 .ds-eyebrow{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 h2.page{font-family:var(--f-display);font-size:clamp(28px,3.4vw,38px);font-weight:800;line-height:1.08;letter-spacing:-.01em}
 h2.page + .lead,.page + .lead{margin-top:6px}
@@ -1352,7 +1353,7 @@ details.card.more{padding:18px 0 0}
 /* Spela in + övningsläge: knappar i låtraden */
 
 .spot-link{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:var(--text);text-decoration:none;padding:2px 9px 2px 3px;border-radius:999px;background:var(--surface-2);vertical-align:middle}.spot-link svg{width:18px;height:18px}
-.rs-levels{flex-wrap:wrap}
+.rs-levels{flex-wrap:wrap;width:auto}
 .rs-list{display:grid;gap:8px}
 .rs-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line,rgba(0,0,0,.08));background:var(--surface);text-align:left;color:var(--text);font:inherit;cursor:pointer}
 .rs-it{display:grid;gap:2px}.rs-it span{font-size:13px;color:var(--muted)}
@@ -1639,6 +1640,8 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 .ladder-b.nu .ladder-st{color:var(--ember)}
 .ladder-b.klar{border-top-color:var(--leaf)}
 .ladder-b.klar b{color:var(--muted)}
+.ladder-b.flytt{border-top-style:dashed;border-top-color:color-mix(in oklab,var(--leaf) 55%,var(--line))}
+.ladder-b.flytt .ladder-st{color:var(--muted)}
 .ladder-sec .ls-link{justify-self:start;padding-left:0}
 /* Låtvyn: huvud på en rad, segmentval, handen som scen */
 .sv{gap:14px;width:100%}
@@ -1698,6 +1701,8 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
   .mbar.song-bar .play{min-width:240px;justify-content:center;height:52px}
   .mbar.song-bar .song-prog{flex:1;flex-basis:auto;order:3}
 }
+/* ultrabred: låtlistan ligger till vänster i låtvyn, så spelpanelen börjar efter den */
+@media (min-width:2400px) and (min-height:1100px){.mbar.song-bar{margin-left:322px;width:calc(100% - 322px);max-width:none}}
 /* dator och ultrabred: två spalter, handen och greppet till vänster, ackordlinje, komp och delar till höger */
 @media (min-width:1000px){
   .sv{max-width:1240px;margin:0 auto}
