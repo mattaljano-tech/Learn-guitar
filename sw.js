@@ -1,10 +1,12 @@
 /* NylonGitarr Studio – service worker
    Höj VERSION när appen uppdateras, så hämtar telefonen den nya versionen. */
-const VERSION = 'v179';
+const VERSION = 'v180';
 const CACHE = 'nylongitarr-' + VERSION;
 // Handens klipp (hand/*.webm) sparas när de spelas första gången, i en egen cache som får ligga kvar när VERSION höjs
 const MEDIA = 'nylongitarr-media-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo.png', 'icons/logo-dark.png',
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/i18n-en.js',
+  'js/base.js', 'js/data-chords.js', 'js/data-songs.js', 'js/components/song-library.js', 'js/engine.js', 'js/components/ui.js', 'js/components/rhythm.js', 'js/data-course.js', 'js/components/practice.js', 'js/components/riffs.js', 'js/components/jam.js', 'js/components/beats.js', 'js/components/play-along.js', 'js/components/hand.js', 'js/components/mic.js', 'js/components/recordings.js', 'js/components/settings.js', 'js/components/new-song.js', 'js/app.js',
+  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo.png', 'icons/logo-dark.png',
   ...['clap','cowbell','crash','hat-semi','hat','kick-deep','kick-tight','kick','ohat','ride-bell','ride','rim','shaker','snare-brush','snare-tight','snare','tamb','tom-hi','tom-lo','wood-hi','wood-lo'].map((n) => 'audio/drums/' + n + '.mp3'),
   ...['A2','A3','A4','A5','As5','B1','B2','B3','B4','Cs3','Cs4','Cs5','D2','D3','D5','Ds4','E2','E3','E4','E5','Fs2','Fs3','Fs4','Fs5','G3','G5','Gs2','Gs4','Gs5'].map((n) => 'audio/nylon/' + n + '.mp3'),
   ...['As1','As2','As3','Cs2','Cs3','E1','E2','E3','G1','G2','G3'].map((n) => 'audio/bass/' + n + '.mp3'),
@@ -34,6 +36,14 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('index.html', copy)); return res; })
       .catch(() => caches.match('index.html')));
+    return;
+  }
+
+  // Appens kod (css/ och js/): som sidan, ny version om nätet finns, annars den sparade.
+  // Då gäller en ändring nästa gång appen öppnas, precis som när allt låg i index.html.
+  if (url.origin === self.location.origin && /\/(css|js)\/.+\.(css|js)$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
+      .catch(() => caches.match(req)));
     return;
   }
 
