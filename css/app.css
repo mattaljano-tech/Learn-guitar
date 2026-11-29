@@ -1640,6 +1640,8 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 .ladder-b.nu .ladder-st{color:var(--ember)}
 .ladder-b.klar{border-top-color:var(--leaf)}
 .ladder-b.klar b{color:var(--muted)}
+.ladder-b.flytt{border-top-style:dashed;border-top-color:color-mix(in oklab,var(--leaf) 55%,var(--line))}
+.ladder-b.flytt .ladder-st{color:var(--muted)}
 .ladder-sec .ls-link{justify-self:start;padding-left:0}
 /* Låtvyn: huvud på en rad, segmentval, handen som scen */
 .sv{gap:14px;width:100%}

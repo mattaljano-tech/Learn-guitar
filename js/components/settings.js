@@ -196,6 +196,7 @@ function mergeProgress(a, b) {
   const paA = a.planAt || '', paB = b.planAt || '', paMax = paA > paB ? paA : paB;
   if ((a.planDay || 0) !== (b.planDay || 0)) o.planAt = ((a.planDay || 0) > (b.planDay || 0) ? paA : paB) || paMax;
   else o.planAt = paMax;
+  o.planMoved = Math.max(a.planMoved || 0, b.planMoved || 0);
   o.planStars = { ...(b.planStars || {}) }; Object.entries(a.planStars || {}).forEach(([d, v]) => { o.planStars[d] = Math.max(o.planStars[d] || 0, v); });
   o.planSkip = { ...(b.planSkip || {}) }; Object.entries(a.planSkip || {}).forEach(([d, l]) => { o.planSkip[d] = uniq([...(o.planSkip[d] || []), ...l]); });
   o.rate = { ...(b.rate || {}) }; Object.entries(a.rate || {}).forEach(([id, l]) => { const seen = new Set((o.rate[id] || []).map((r) => r.d + r.r + r.pct)); o.rate[id] = [...(o.rate[id] || []), ...l.filter((r) => !seen.has(r.d + r.r + r.pct))].sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0)).slice(-12); });

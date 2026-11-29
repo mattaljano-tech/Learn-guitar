@@ -1342,7 +1342,7 @@ function App() {
           <div className="plan-dots" aria-hidden="true" style=${{ gridTemplateColumns: 'repeat(' + n + ', minmax(0, 1fr))' }}>${c.days.map((_, i) => { const day = from + i; return html`<i key=${i} className=${day <= (prog.planDay || 0) ? 'done' + (((prog.planSkip || {})[day] || []).length ? ' part' : '') : day === curDay && !allDone ? 'cur' : ''}></i>`; })}</div>
           ${open || done ? html`<ol className="course-days">${c.days.map((d, i) => { const day = from + i, ok = day <= (prog.planDay || 0);
             return open || ok ? html`<li key=${i} className=${ok ? 'done' : day === curDay ? 'cur' : ''}><span className="cd">Dag ${i + 1}</span><span className="tx">${d.t}</span>
-              ${ok ? (starsOf(day) ? html`<${Stars} n=${starsOf(day)} />` : html`<span className="muted course-old">klar</span>`) : day === curDay ? html`<button className="chip" onClick=${() => goTab('vag')}>${locked ? 'Imorgon' : 'Idag'}</button>` : null}</li>` : null; })}</ol>` : null}
+              ${ok ? (starsOf(day) ? html`<${Stars} n=${starsOf(day)} />` : html`<span className="muted course-old">${dayMoved(prog, day, (d.steps.find((x) => x.k === 'song') || {}).s) ? 'överförd' : 'klar'}</span>`) : day === curDay ? html`<button className="chip" onClick=${() => goTab('vag')}>${locked ? 'Imorgon' : 'Idag'}</button>` : null}</li>` : null; })}</ol>` : null}
         </li>`; })}</ol>
       <p className="muted" style=${{ fontSize: 12 }}>Tre stjärnor: allt gjort. Två: något hoppades över eller låten gick nästan. En: låten hoppades över. En ny dag öppnas varje kalenderdag.</p>
     </section>

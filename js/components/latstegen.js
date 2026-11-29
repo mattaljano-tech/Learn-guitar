@@ -36,10 +36,11 @@ function ladderOf(songs, prog, ch) {
   const cur = planDayNow(prog), list = LADDER.filter((x) => ch == null || x.ch === ch).map((x) => ({ ...x, s: songs.find((o) => o.id === x.id) })).filter((x) => x.s);
   return list.map((x) => {
     const klar = x.day <= (prog.planDay || 0), skip = ((prog.planSkip || {})[x.day] || []).includes('song:' + x.id), r = lastRate(prog, x.id);
-    return { ...x, st: klar ? 'klar' : x.day === cur ? 'nu' : 'nasta', stars: klar ? (prog.planStars || {})[x.day] || 0 : 0, skip, rate: r ? r.r : null };
+    const moved = klar && dayMoved(prog, x.day, x.id);
+    return { ...x, st: moved ? 'flytt' : klar ? 'klar' : x.day === cur ? 'nu' : 'nasta', stars: klar ? (prog.planStars || {})[x.day] || 0 : 0, skip, rate: r ? r.r : null };
   });
 }
-const LADDER_ST = { klar: 'Klar', nu: 'Nu', nasta: 'Sedan' };
+const LADDER_ST = { klar: 'Klar', nu: 'Nu', nasta: 'Sedan', flytt: 'Ej spelad än' };
 const STAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>`;
 // Tre stjärnor där de tända visar hur dagen gick (3 = allt gjort, 2 = något överhoppat eller "nästan", 1 = låten överhoppad)
 const Stars = ({ n, size = 'sm' }) => html`<span className=${'stars ' + size} role="img" aria-label=${n + ' av 3 stjärnor'}>${[1, 2, 3].map((i) => html`<i key=${i} className=${i <= n ? 'on' : ''}>${STAR}</i>`)}</span>`;
@@ -51,7 +52,7 @@ function LadderRow({ list, onPick }) {
     <button className=${'ladder-b ' + x.st} onClick=${() => onPick(x.s)} aria-current=${x.st === 'nu' ? 'step' : null}>
       <span className="ladder-st">${x.st === 'klar' ? (x.stars ? html`<${Stars} n=${x.stars} />` : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>`) : null}${x.st === 'klar' && x.skip ? 'Hoppad' : x.st === 'klar' && x.stars ? '' : LADDER_ST[x.st]}</span>
       <b>${x.s.title}</b>
-      <span className="ladder-ch">${x.nya.length && x.st !== 'klar' ? html`Nytt: <em>${x.nya.map((k) => CHORD_DB[k].name).join(', ')}</em>` : songChordNames(x.s)}</span>
+      <span className="ladder-ch">${x.nya.length && (x.st === 'nu' || x.st === 'nasta') ? html`Nytt: <em>${x.nya.map((k) => CHORD_DB[k].name).join(', ')}</em>` : songChordNames(x.s)}</span>
     </button></li>`)}</ol>`;
 }
 // Låtar att ta igen: där du sa "Nästan" eller "Inte än", eller hoppade över låten, minst två dagar sedan

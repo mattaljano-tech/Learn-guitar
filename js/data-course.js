@@ -103,6 +103,9 @@ const dayShift = (d, k) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDa
 // Dagen som pågår (1-baserad), PLAN.length + 1 när allt är klart
 const planDayNow = (n) => Math.min(PLAN.length + 1, (n.planDay || 0) + 1);
 // Dagens pass är klart och nästa dag öppnas först nästa kalenderdag
+// En överförd dag (från gamla planen) vars låt du aldrig spelat: räknas som passerad men inte som klar
+const songPlayed = (n, id) => (n.songs || []).includes(id) || ((n.rate || {})[id] || []).length > 0;
+const dayMoved = (n, day, songId) => day <= (n.planMoved || 0) && !(n.planStars || {})[day] && !(songId && songPlayed(n, songId));
 const planLocked = (n) => (n.planDay || 0) > 0 && !!n.planAt && n.planAt >= today();
 // Allt du gjort sedan förra dagen i planen blev klar (steg sparas över dagar, inte bara samma kalenderdag)
 const tagsSince = (n, after) => { const out = new Set(); Object.entries(n.daily || {}).forEach(([d, t]) => { if (!after || d > after) (t || []).forEach((x) => out.add(x)); }); return out; };
@@ -175,9 +178,10 @@ const streakOf = (days) => {
 const bestPair = (p, a, b) => Math.max(p.best[a + '-' + b] || 0, p.best[b + '-' + a] || 0);
 // v: 3 = planen i kapitel (Låtstegen). Äldre sparad data flyttas i progFrom.
 const EMPTY = { v: 3, xp: 0, days: [], dayXp: {}, missions: [], badges: [], best: {}, songs: [], tuned: [], quizCombo: 0, quizRight: 0, skank8: false, solo: false, ghBest: {}, ghStars: {},
-  planDay: 0, planAt: '', planSkip: {}, planStars: {}, rate: {}, seen: {} };
+  planDay: 0, planAt: '', planMoved: 0, planSkip: {}, planStars: {}, rate: {}, seen: {} };
 /* Flytta gammal data (tvåveckorsplanen, v2) till Låtstegen (v3) utan att något går förlorat:
-   - klara dagar behålls som klara dagar (planDay), utan stjärnor eftersom de inte mättes ärligt
+   - klara dagar behålls som klara dagar (planDay), utan stjärnor eftersom de inte mättes ärligt.
+     De är överförda (planMoved): du fortsätter på rätt dag, men nya låtar i de dagarna som du aldrig spelat visas inte som klara
    - det du gjort sedan din senaste övningsdag räknas in i dagen som pågår, så du fortsätter där du var
    - grepp du kan men inte repeterat än kommer tillbaka i uppvärmningen
    - genomspelade låtar (songs), XP, märken, rekord och dagbok rörs inte */
@@ -186,7 +190,7 @@ function progFrom(raw) {
   ['dayXp', 'best', 'planSkip', 'planStars', 'rate', 'seen'].forEach((k) => { p[k] = { ...(p[k] || {}) }; });
   if ((raw && raw.v) >= 3) return p;
   const old = Math.max(0, Math.min(PLAN.length, +(raw && raw.planDay) || 0));
-  p.planDay = old;
+  p.planDay = old; p.planMoved = old;
   // fönstret börjar dagen före senaste övningsdagen före idag, så att både den och dagens övning räknas
   const td = today(), act = [...new Set([...(p.days || []), ...Object.keys(p.daily || {})])].sort(), prev = act.filter((d) => d < td), last = prev[prev.length - 1] || act[act.length - 1];
   p.planAt = old > 0 && last ? dayShift(last, -1) : '';
