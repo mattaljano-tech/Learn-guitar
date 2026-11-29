@@ -103,12 +103,13 @@ function RiffNeck({ n }) {
     ${n ? (n.f === 0 ? html`<circle cx="12" cy=${sy(n.s)} r="8" className="rs-target open" />` : html`<circle cx=${fx(n.f) - 21} cy=${sy(n.s)} r="10" className="rs-target" /><text x=${fx(n.f) - 21} y=${sy(n.s) + 4} className="rs-tt">${n.f}</text>`) : null}
   </svg>`;
 }
-function RiffSchool({ award }) {
-  const [sel, setSel] = useState(null), [mode, setMode] = useState('idle'), [bpm, setBpm] = useState(70), [cur, setCur] = useState(-1), [done, setDone] = useState(null);
+function RiffSchool({ award, start }) {
+  const [sel, setSel] = useState(start || null), [mode, setMode] = useState('idle'), [bpm, setBpm] = useState(70), [cur, setCur] = useState(-1), [done, setDone] = useState(null);
   const [msg, setMsg] = useState(''), [score, setScore] = useState(null), [prog, setProg] = useState(riffProg), [lv, setLv] = useState(0), [micErr, setMicErr] = useState(false);
   const R = useRef(null), riff = sel ? RIFF_LIB.find((r) => r.id === sel) : null, P = useMemo(() => (riff ? riffParse(riff.tab) : null), [sel]);
   const stop = () => { const r = R.current; R.current = null; if (r) { cancelAnimationFrame(r.raf); clearTimeout(r.to); if (r.m) { r.m.stop(); window.__ngMicOn = false; } } setMode('idle'); setCur(-1); };
   useEffect(() => () => stop(), []);
+  useEffect(() => { if (start && RIFF_LIB.some((x) => x.id === start)) open(start); }, []); // öppnad från dagens pass
   const save = (id, patch) => { const p = { ...riffProg() }; p[id] = { ...(p[id] || {}), ...patch }; ngPut('ng-riffs', p); setProg(p); };
   const open = (id) => { stop(); setSel(id); const r = RIFF_LIB.find((x) => x.id === id); setBpm(Math.max(40, Math.round((r.bpm * 0.7) / 5) * 5)); setDone(null); setScore(null); setMsg(''); window.scrollTo({ top: 0 }); };
   const E = () => 30 / bpm; // åttondel i sekunder
@@ -139,7 +140,7 @@ function RiffSchool({ award }) {
       if (!r.armed) { r.hit = 0; return; }
       if (Math.abs(md - n.m) < 0.5) { if (++r.hit >= 3) {
         r.hit = 0; r.armed = false; r.lastOk = n.m; r.ok[r.i] = true; r.i++;
-        if (r.i >= P.notes.length) { r.laps++; const secs = (performance.now() - r.t0) / 1000; setMsg(tr('Varv') + ' ' + r.laps + ' ' + tr('klart') + ' · ' + secs.toFixed(1) + ' s'); if (r.laps === 3) { save(riff.id, { steps: true }); award && award(10, 'Riff inlärt: ' + riff.name); } r.i = 0; r.t0 = performance.now(); r.ok = r.ok.map(() => false); }
+        if (r.i >= P.notes.length) { r.laps++; const secs = (performance.now() - r.t0) / 1000; setMsg(tr('Varv') + ' ' + r.laps + ' ' + tr('klart') + ' · ' + secs.toFixed(1) + ' s'); if (r.laps === 3) { save(riff.id, { steps: true }); award && award(10, 'Riff inlärt: ' + riff.name, (n) => addTag(n, 'riff:' + riff.id)); } r.i = 0; r.t0 = performance.now(); r.ok = r.ok.map(() => false); }
         setCur(r.i); setDone(r.ok.slice()); } }
       else if (Math.abs(md - n.m) >= 0.5 && r.hit === 0 && Math.abs(md - Math.round(md)) < 0.25) { const wr = Math.round(md); if (wr !== r.lastWrong) { r.lastWrong = wr; setMsg(wr < n.m ? tr('För lågt, prova en annan sträng eller ett högre band') : tr('För högt, prova en tjockare sträng eller ett lägre band')); } }
     };
@@ -173,7 +174,8 @@ function RiffSchool({ award }) {
       if (r.res.every((x) => x !== null)) {
         const pts = r.res.reduce((s, x) => s + (x === 'perfekt' ? 1 : x === 'bra' ? 0.7 : 0), 0), pct = Math.round((pts / total) * 100);
         const best = (riffProg()[riff.id] || {}).bpm || 0, clear = pct >= 75;
-        if (clear && bpm > best) { save(riff.id, { bpm }); award && award(bpm >= riff.bpm ? 20 : 10, 'Riff i takt: ' + riff.name + ' ' + bpm + ' BPM'); }
+        if (clear && bpm > best) { save(riff.id, { bpm }); award && award(bpm >= riff.bpm ? 20 : 10, 'Riff i takt: ' + riff.name + ' ' + bpm + ' BPM', (n) => addTag(n, 'riff:' + riff.id)); }
+        else if (clear) award && award(0, '', (n) => addTag(n, 'riff:' + riff.id), true);
         setScore({ pct, clear, n: r.res.filter((x) => x === 'perfekt').length, b: r.res.filter((x) => x === 'bra').length, w: r.res.filter((x) => x === 'fel ton').length, mi: r.res.filter((x) => x === 'miss').length });
         stop(); setMsg(''); }
     };

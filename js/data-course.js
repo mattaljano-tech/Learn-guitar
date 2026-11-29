@@ -1,5 +1,9 @@
 /* ---------------------------------------------------------------- gamification */
-const TITLES = ['Nybörjare', 'Strängletare', 'Lägereldsspelare', 'Ackordsamlare', 'Groovebyggare', 'Skankare', 'Riddim-kapten', 'Studiomästare'];
+// En titel per nivå hela vägen till nivå 24 (ca 18 000 XP), så att titeln inte står still efter några veckor
+const TITLES = ['Nybörjare', 'Strängletare', 'Lägereldsspelare', 'Ackordsamlare', 'Groovebyggare', 'Låtbyggare', 'Kompkung', 'Fingerplockare', 'Nylonpoet', 'Tempohållare',
+  'Bytesmästare', 'Riffsnickare', 'Barrébrytare', 'Kvällsspelare', 'Gatumusikant', 'Scenvan', 'Låtskattare', 'Repertoarbyggare', 'Studiomusiker', 'Turnéspelare',
+  'Studiomästare', 'Gitarrhjälte', 'Mästerspelare', 'Legend'];
+const titleOf = (lvl) => TITLES[Math.min(lvl - 1, TITLES.length - 1)];
 const clip = (t) => (t.length > 18 ? t.slice(0, 17) + '…' : t);
 const GROOVES = Array.from({ length: 12 }, (_, i) => 60 + i * 4);
 const RAYS = Array.from({ length: 13 }, (_, i) => i * 0.2417);
@@ -40,32 +44,127 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const DAILY_GOAL = 60;
 // Dagens övningar loggas som taggar per dag (stämt, ackord rätt, byten, skank, låt)
 const addTag = (n, t) => { n.daily = n.daily || {}; const d = today(); n.daily[d] = [...new Set([...(n.daily[d] || []), t])]; };
-// Tvåveckorsplanen: från första ackordet till hela låtar. Varje dag 3–4 steg.
-const PLAN = [
-  { t: 'Första ackorden', steps: [{ k: 'tune' }, { k: 'chord', c: 'Em' }, { k: 'chord', c: 'Am' }, { k: 'chal', p: ['Am', 'Em'], n: 8 }, { k: 'song', s: 'get-up-stand-up' }] },
-  { t: 'C-dur och Eleanor Rigby', steps: [{ k: 'tune' }, { k: 'chord', c: 'C' }, { k: 'chal', p: ['Em', 'C'], n: 8 }, { k: 'song', s: 'eleanor-rigby' }] },
-  { t: 'G-dur och What\'s Up', steps: [{ k: 'chord', c: 'G' }, { k: 'chal', p: ['G', 'Am'], n: 8 }, { k: 'chal', p: ['C', 'G'], n: 8 }, { k: 'song', s: 'whats-up' }, { k: 'skank' }] },
-  { t: 'D-dur och Dylan', steps: [{ k: 'chord', c: 'D' }, { k: 'chal', p: ['G', 'D'], n: 10 }, { k: 'chal', p: ['D', 'Am'], n: 8 }, { k: 'chal', p: ['C', 'D'], n: 8 }, { k: 'song', s: 'knockin' }] },
-  { t: 'Fyra ackord i följd', steps: [{ k: 'tune' }, { k: 'chord', c: 'D/F#' }, { k: 'chal', p: ['G', 'D/F#'], n: 10 }, { k: 'chal', p: ['D/F#', 'Em'], n: 10 }, { k: 'song', s: 'zombie' }, { k: 'song', s: 'ca-reste-la' }] },
-  { t: 'F utan barré', steps: [{ k: 'chord', c: 'Fmaj7' }, { k: 'chord', c: 'G/B' }, { k: 'chal', p: ['C', 'Fmaj7'], n: 8 }, { k: 'chal', p: ['Am', 'Fmaj7'], n: 8 }, { k: 'song', s: 'no-woman-no-cry' }] },
-  { t: 'Lugnt akustiskt', steps: [{ k: 'chord', c: 'Dm' }, { k: 'chal', p: ['Am', 'Dm'], n: 10 }, { k: 'chal', p: ['Fmaj7', 'G'], n: 10 }, { k: 'song', s: 'july' }, { k: 'skank' }] },
-  { t: 'A och E', steps: [{ k: 'tune' }, { k: 'chord', c: 'A' }, { k: 'chord', c: 'E' }, { k: 'chal', p: ['A', 'D'], n: 8 }, { k: 'chal', p: ['A', 'E'], n: 8 }, { k: 'song', s: 'three-little-birds' }] },
-  { t: 'Snabbare byten', steps: [{ k: 'chal', p: ['G', 'Em'], n: 15 }, { k: 'chal', p: ['C', 'D'], n: 15 }, { k: 'song', s: 'stand-by-me' }] },
-  { t: 'Rockgreppen', steps: [{ k: 'chord', c: 'Em7' }, { k: 'chord', c: 'G_rock' }, { k: 'chord', c: 'Dsus4' }, { k: 'chord', c: 'A7sus4' }, { k: 'chord', c: 'Cadd9' }, { k: 'chal', p: ['Em7', 'G_rock'], n: 12 }, { k: 'song', s: 'wonderwall' }] },
-  { t: 'Byten mitt i takten', steps: [{ k: 'tune' }, { k: 'chal', p: ['G', 'Em'], n: 15 }, { k: 'chal', p: ['C', 'D'], n: 15 }, { k: 'song', s: 'redemption-song' }] },
-  { t: 'Litet barré', steps: [{ k: 'chord', c: 'F' }, { k: 'chal', p: ['F', 'C'], n: 8 }, { k: 'chal', p: ['F', 'G'], n: 8 }, { k: 'song', s: 'red-red-wine' }, { k: 'song', s: 'jag-ar-storre-nu' }] },
-  { t: 'Wonderwall på riktigt', steps: [{ k: 'chal', p: ['Cadd9', 'Dsus4'], n: 15 }, { k: 'chal', p: ['Dsus4', 'A7sus4'], n: 15 }, { k: 'song', s: 'wonderwall' }] },
-  { t: 'Spela själv', steps: [{ k: 'tune' }, { k: 'solo' }] },
+/* Låtstegen: en enda väg i kapitel. Kapitel 1 tar dig från två ackord till hela låtar på 14 dagar,
+   kapitel 2–4 fortsätter med plock, tempo och barré. Varje dag slutar med en låt.
+   Stegtyper: tune, chord {c, easy}, chal {p, n}, tj {lv} (Tjack-vägen), skank, riff {r}, takt {p, bpm} (byten mot metronom),
+   song {s, komp, nocapo, easy, orig, solo} (blir "Öva delen" + "Spela hela" i passet), solo. */
+const COURSE = [
+  { t: 'Från två ackord till hela låtar', days: [
+    { t: 'Två fingrar räcker', tip: 'Em och Am är samma form, flyttad en sträng. I dag slår du bara nedåt.', steps: [{ k: 'tune' }, { k: 'chord', c: 'Em' }, { k: 'chord', c: 'Am' }, { k: 'tj', lv: 1 }, { k: 'chal', p: ['Am', 'Em'], n: 8 }, { k: 'song', s: 'get-up-stand-up', komp: 'ner', nocapo: true }] },
+    { t: 'E-dur och G-dur', tip: 'E är Em med ett finger till. G är dagens stora grepp, så ta det lugnt.', steps: [{ k: 'chord', c: 'E' }, { k: 'chal', p: ['Em', 'E'], n: 10 }, { k: 'chord', c: 'G' }, { k: 'chal', p: ['Em', 'G'], n: 8 }, { k: 'tj', lv: 2 }, { k: 'song', s: 'om-stromstedt', komp: 'nu', nocapo: true }] },
+    { t: 'C-dur och What\'s Up', tip: 'Från Am till C flyttar bara ringfingret. Luft-kompet är samma rörelse som ner och upp, men handen missar strängarna med flit.', steps: [{ k: 'chord', c: 'C' }, { k: 'chal', p: ['Am', 'C'], n: 10 }, { k: 'chal', p: ['G', 'C'], n: 8 }, { k: 'tj', lv: 3 }, { k: 'song', s: 'whats-up', nocapo: true }] },
+    { t: 'A och D: Mad World', tip: 'A är tre fingrar i rad, D är en liten triangel. Båda tar bara de fyra eller fem tunnaste strängarna.', steps: [{ k: 'tune' }, { k: 'chord', c: 'A' }, { k: 'chord', c: 'D' }, { k: 'chal', p: ['A', 'D'], n: 8 }, { k: 'chal', p: ['G', 'D'], n: 10 }, { k: 'song', s: 'mad-world', nocapo: true }] },
+    { t: 'Första reggaeskanket', tip: 'Nu när kompet sitter: i reggae slår du bara på &, korta slag som tystnar direkt.', steps: [{ k: 'chal', p: ['A', 'E'], n: 10 }, { k: 'chal', p: ['D', 'E'], n: 10 }, { k: 'skank' }, { k: 'song', s: 'three-little-birds' }] },
+    { t: 'Dm och ditt första riff', tip: 'Dm är en upp-och-ner-triangel. Riffet tar du på den tjockaste strängen, en ton i taget.', steps: [{ k: 'chord', c: 'Dm' }, { k: 'chal', p: ['Am', 'Dm'], n: 10 }, { k: 'riff', r: 'forsta' }, { k: 'song', s: 'lat-du-henne' }] },
+    { t: 'F utan barré', tip: 'Fmaj7 är F utan barré. Med Förenklat på blir varje F i en låt ett Fmaj7.', steps: [{ k: 'chord', c: 'Fmaj7' }, { k: 'chal', p: ['C', 'Fmaj7'], n: 8 }, { k: 'chal', p: ['Am', 'Fmaj7'], n: 8 }, { k: 'song', s: 'save-tonight', easy: true }] },
+    { t: 'Byten i lugnt tempo', tip: 'En lång låt i lugnt tempo. Öva en del i taget, tempot höjs när det sitter.', steps: [{ k: 'chal', p: ['G', 'D'], n: 12 }, { k: 'chal', p: ['C', 'D'], n: 10 }, { k: 'song', s: 'knockin' }] },
+    { t: 'Rockgreppen, del 1', tip: 'Ring- och lillfingret ligger kvar på B- och e-strängen i alla tre greppen. De kallas ankarfingrar.', steps: [{ k: 'chord', c: 'Em7' }, { k: 'chord', c: 'G_rock' }, { k: 'chord', c: 'Cadd9' }, { k: 'chal', p: ['Em7', 'G_rock'], n: 12 }, { k: 'song', s: 'good-riddance' }] },
+    { t: 'Rockgreppen, del 2', tip: 'Samma ankarfingrar. Bara pek- och långfingret flyttar.', steps: [{ k: 'chord', c: 'Dsus4' }, { k: 'chord', c: 'A7sus4' }, { k: 'chal', p: ['Cadd9', 'Dsus4'], n: 12 }, { k: 'chal', p: ['Dsus4', 'A7sus4'], n: 12 }, { k: 'song', s: 'wonderwall' }] },
+    { t: 'Basgång med D/F#', tip: 'D/F# är ett D med tummen eller långfingret på F# i basen. Basen går G, F#, E.', steps: [{ k: 'chord', c: 'D/F#' }, { k: 'chal', p: ['G', 'D/F#'], n: 10 }, { k: 'chal', p: ['D/F#', 'Em'], n: 10 }, { k: 'song', s: 'zombie' }] },
+    { t: 'Litet barré: F', tip: 'Pekfingret trycker ner både B- och e-strängen på band 1. Let It Be har F i varje varv.', steps: [{ k: 'chord', c: 'F' }, { k: 'chal', p: ['F', 'C'], n: 8 }, { k: 'chal', p: ['F', 'G'], n: 8 }, { k: 'song', s: 'let-it-be' }] },
+    { t: 'Riff och byten', tip: 'Ökenrock är ett riff på den tjockaste strängen. Stand By Me har få byten, så du hinner med i högre tempo.', steps: [{ k: 'riff', r: 'okenrock' }, { k: 'chal', p: ['G', 'Em'], n: 15 }, { k: 'song', s: 'stand-by-me' }] },
+    { t: 'Spela själv', tip: 'Välj en låt från Låtstegen och stäng av Appen spelar gitarren. Nu är det bara du och bandet.', steps: [{ k: 'tune' }, { k: 'solo' }] },
+  ] },
+  { t: 'Fingrar och plock', days: [
+    { t: 'Tummen på basen', tip: 'Tummen (p) tar basen. Pek-, lång- och ringfingret (i, m, a) nyper G-, B- och e-strängen samtidigt. Plockläget i låten visar var.', steps: [{ k: 'riff', r: 'am-plock' }, { k: 'song', s: 'under-loven', komp: 'nyp' }] },
+    { t: 'p, i, m, a uppåt', tip: 'Ett finger per sträng: tummen, sedan i, m och a uppåt. Håll greppet hela takten.', steps: [{ k: 'riff', r: 'em-plock' }, { k: 'chal', p: ['Am', 'C'], n: 15 }, { k: 'song', s: 'jolene', komp: 'arp' }] },
+    { t: 'Plocka genom bytena', tip: 'Byt grepp medan a-fingret tar sista tonen, då hörs inget glapp.', steps: [{ k: 'riff', r: 'c-plock' }, { k: 'song', s: 'jet-plane', komp: 'arp' }] },
+    { t: 'Växelbas', tip: 'Tummen växlar mellan två bassträngar på slag 1 och 3, fingrarna plockar mellan.', steps: [{ k: 'riff', r: 'g-plock' }, { k: 'song', s: 'wonderful-tonight', komp: 'travis' }] },
+    { t: 'Plock i tretakt', tip: 'Tre slag per takt: tummen på ettan, sedan i, m, a och tillbaka.', steps: [{ k: 'chal', p: ['F', 'G'], n: 12 }, { k: 'song', s: 'ff-home', komp: 'arp' }] },
+    { t: 'Plocka July', tip: 'Originalet plockas. Am och C delar takten, så tummen byter sträng mitt i.', steps: [{ k: 'riff', r: 'd-plock' }, { k: 'song', s: 'july', komp: 'arp' }] },
+    { t: 'Kapitlets låt: Fast Car', tip: 'Cmaj7 är C utan pekfingret. Låten har en riffslinga som växelbasen passar till.', steps: [{ k: 'chord', c: 'Cmaj7' }, { k: 'chal', p: ['Cmaj7', 'G'], n: 12 }, { k: 'song', s: 'fast-car', komp: 'travis' }] },
+  ] },
+  { t: 'Tempo och byten', days: [
+    { t: 'Byten mot metronomen', tip: 'Byt på ettan. Börja på 60 slag per minut och höj först när bytet är tyst och rent.', steps: [{ k: 'takt', p: ['G', 'C'], bpm: 60 }, { k: 'takt', p: ['Em', 'D'], bpm: 60 }, { k: 'chord', c: 'D7' }, { k: 'song', s: 'brown-eyed-girl' }] },
+    { t: '80 slag per minut', tip: 'Samma byten, högre tempo. Börja greppet i luften innan ettan kommer.', steps: [{ k: 'takt', p: ['G', 'D'], bpm: 80 }, { k: 'takt', p: ['C', 'G'], bpm: 80 }, { k: 'song', s: 'wagon-wheel' }] },
+    { t: 'Snabba låtar, lugna byten', tip: 'Bad Moon Rising går fort men byter sällan. Håll handen i rörelse hela tiden.', steps: [{ k: 'takt', p: ['D', 'A'], bpm: 80 }, { k: 'song', s: 'bad-moon' }] },
+    { t: 'Fler ackord per varv', tip: 'Fem ackord i samma låt. Öva det svåraste bytet först.', steps: [{ k: 'chal', p: ['G', 'Em'], n: 20 }, { k: 'chal', p: ['C', 'D'], n: 20 }, { k: 'song', s: 'free-world' }] },
+    { t: '100 slag per minut', tip: 'Nu i originaltempo. Steget är klart när du spelat hela låten i minst 95 % av tempot.', steps: [{ k: 'takt', p: ['G', 'C'], bpm: 100 }, { k: 'takt', p: ['D', 'G'], bpm: 100 }, { k: 'song', s: 'ring-of-fire', orig: true }] },
+    { t: 'Hela låten själv', tip: 'Stäng av Appen spelar gitarren. Bas och trummor hjälper dig att hålla takten.', steps: [{ k: 'chal', p: ['Em', 'C'], n: 20 }, { k: 'song', s: 'im-yours', solo: true }] },
+    { t: 'Kapitlets låt: Country Roads', tip: 'En lång låt med F i refrängen. Spela den hela vägen i originaltempo.', steps: [{ k: 'takt', p: ['C', 'F'], bpm: 80 }, { k: 'song', s: 'country-roads', orig: true }] },
+  ] },
+  { t: 'Barré och riff', days: [
+    { t: 'Litet Bm', tip: 'Bm på fyra strängar, utan barré. Med Förenklat på spelas varje Bm så här.', steps: [{ k: 'chord', c: 'Bm', easy: true }, { k: 'chal', p: ['D', 'Bm'], n: 8 }, { k: 'chal', p: ['Bm', 'G'], n: 8 }, { k: 'song', s: 'with-or-without', easy: true }] },
+    { t: 'Bluesriffet', tip: 'Två riff som hör ihop: först huvudriffet, sedan nedgången tillbaka till E.', steps: [{ k: 'riff', r: 'blues-huvud' }, { k: 'riff', r: 'blues-ned' }, { k: 'song', s: 'someone-like-you', easy: true }] },
+    { t: 'Helt Bm', tip: 'Pekfingret över fem strängar på band 2. Rulla det lite mot tummen så låter alla strängar.', steps: [{ k: 'chord', c: 'Bm', hard: true }, { k: 'chal', p: ['Bm', 'G'], n: 10 }, { k: 'song', s: 'hello-adele' }] },
+    { t: 'Riff mellan ackorden', tip: 'Promenaden går från G till C på bassträngarna. Garagerocken spelas hårt och rakt.', steps: [{ k: 'riff', r: 'promenad' }, { k: 'riff', r: 'garage' }, { k: 'song', s: 'viva-la-vida' }] },
+    { t: 'Helt F-barré', tip: 'Pekfingret som en klämma över alla sex strängar. Prova F-barré i låtar där det står F.', steps: [{ k: 'chord', c: 'F_barre', hard: true }, { k: 'chal', p: ['F_barre', 'C'], n: 8 }, { k: 'song', s: 'losing-religion' }] },
+    { t: 'Bb och spansk känsla', tip: 'Bb är A-formen med barré på band 1. Det spanska riffet klingar extra fint på nylon.', steps: [{ k: 'chord', c: 'Bb' }, { k: 'chal', p: ['F', 'Bb'], n: 8 }, { k: 'riff', r: 'spansk' }, { k: 'song', s: 'summer-69' }] },
+    { t: 'Kapitlets låt: Hotel California', tip: 'Åtta ackord per varv, plockat. E7 är E utan ringfingret.', steps: [{ k: 'chord', c: 'E7' }, { k: 'chal', p: ['Am', 'E7'], n: 12 }, { k: 'song', s: 'hotel-california', komp: 'arp' }] },
+  ] },
 ];
-function stepDone(n, st) {
-  const tags = (n.daily || {})[today()] || [];
-  if (st.k === 'tune') return tags.includes('tune');
-  if (st.k === 'chord') return tags.includes('chord:' + st.c);
-  if (st.k === 'chal') { const k1 = st.p.join('-'), k2 = [...st.p].reverse().join('-'); return tags.some((t) => { const m = /^chal:(.+):(\d+)$/.exec(t); return m && (m[1] === k1 || m[1] === k2) && +m[2] >= st.n; }); }
-  if (st.k === 'skank') return tags.includes('skank');
-  if (st.k === 'song') return tags.includes('song:' + st.s);
-  if (st.k === 'solo') return tags.includes('solo');
-  return false;
+// Alla dagar i följd (dag 1–35). ch = kapitlets index, cd = dagen i kapitlet.
+const PLAN = COURSE.flatMap((c, ci) => c.days.map((d, i) => ({ ...d, ch: ci, cd: i + 1 })));
+const chapterOf = (day) => { const d = PLAN[Math.max(0, Math.min(PLAN.length, day) - 1)]; return { ch: d.ch, cd: d.cd, len: COURSE[d.ch].days.length, t: COURSE[d.ch].t }; };
+const dayName = (day) => { const c = chapterOf(day); return c.ch === 0 ? 'Dag ' + c.cd + ' av ' + c.len : 'Kapitel ' + (c.ch + 1) + ' · dag ' + c.cd + ' av ' + c.len; };
+const stepId = (st) => st.k + (st.c ? ':' + st.c : st.s ? ':' + st.s : st.p ? ':' + st.p.join('-') : st.lv ? ':' + st.lv : st.r ? ':' + st.r : '');
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const dayShift = (d, k) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+// Dagen som pågår (1-baserad), PLAN.length + 1 när allt är klart
+const planDayNow = (n) => Math.min(PLAN.length + 1, (n.planDay || 0) + 1);
+// Dagens pass är klart och nästa dag öppnas först nästa kalenderdag
+const planLocked = (n) => (n.planDay || 0) > 0 && !!n.planAt && n.planAt >= today();
+// Allt du gjort sedan förra dagen i planen blev klar (steg sparas över dagar, inte bara samma kalenderdag)
+const tagsSince = (n, after) => { const out = new Set(); Object.entries(n.daily || {}).forEach(([d, t]) => { if (!after || d > after) (t || []).forEach((x) => out.add(x)); }); return out; };
+const RATE_OK = { ja: 1, nastan: 1 };
+const lastRate = (n, id) => { const l = (n.rate || {})[id] || []; return l[l.length - 1] || null; };
+function stepDone(n, st, day) {
+  if (day != null && ((n.planSkip || {})[day] || []).includes(st.id || stepId(st))) return 'skip';
+  if (day != null && day <= (n.planDay || 0)) return 'ok';
+  const at = n.planAt || '', tags = tagsSince(n, at), has = (t) => tags.has(t);
+  const ok = (() => {
+    if (st.k === 'tune') return has('tune');
+    if (st.k === 'warm') return has('warm');
+    if (st.k === 'chord') return has('chord:' + st.c);
+    if (st.k === 'chal') { const k1 = st.p.join('-'), k2 = [...st.p].reverse().join('-'); return [...tags].some((t) => { const m = /^chal:(.+):(\d+)$/.exec(t); return m && (m[1] === k1 || m[1] === k2) && +m[2] >= st.n; }); }
+    if (st.k === 'takt') { const k = [...st.p].sort().join('-'); return [...tags].some((t) => { const m = /^takt:(.+):(\d+)$/.exec(t); return m && m[1] === k && +m[2] >= st.bpm; }); }
+    if (st.k === 'tj') return has('tj:' + st.lv);
+    if (st.k === 'skank') return has('skank');
+    if (st.k === 'riff') return has('riff:' + st.r);
+    if (st.k === 'solo') return has('solo');
+    if (st.k === 'song') return ((n.rate || {})[st.s] || []).some((r) => r.d > at && RATE_OK[r.r] && (!st.orig || r.pct >= 95) && (!st.solo || r.solo));
+    if (st.k === 'part') return [...tags].some((t) => t.startsWith('loop:' + st.s + ':')) || stepDone(n, { ...st, k: 'song' });
+    return false;
+  })();
+  return ok ? 'ok' : false;
+}
+// Repetition med glesare mellanrum: ett grepp kommer tillbaka efter 1, 2, 4, 8 och sedan 16 dagar
+const SEEN_GAPS = [1, 2, 4, 8, 16];
+const seenChord = (n, k) => { n.seen = n.seen || {}; const s = n.seen[k], d = today(); n.seen[k] = { d, n: s ? (s.d !== d ? Math.min(SEEN_GAPS.length - 1, s.n + 1) : s.n) : 0 }; };
+const planChordsBefore = (day) => PLAN.slice(0, Math.max(0, day - 1)).flatMap((d) => d.steps.filter((s) => s.k === 'chord').map((s) => s.c));
+// Dagens uppvärmning: ett gammalt grepp som är dags att repetera och ditt svagaste byte (eller ett du hoppade över)
+function warmFor(n, day) {
+  const td = today(), pd = PLAN[day - 1], todayNew = pd ? pd.steps.filter((s) => s.k === 'chord').map((s) => s.c) : [];
+  const before = planChordsBefore(day), ok = new Set(n.chordsOk || []);
+  let chord = null, over = -1;
+  [...new Set([...before, ...ok])].filter((k) => CHORD_DB[k] && !todayNew.includes(k)).forEach((k) => {
+    const s = (n.seen || {})[k];
+    const o = s ? dayDiff(s.d, td) - SEEN_GAPS[Math.min(s.n, SEEN_GAPS.length - 1)] : ok.has(k) ? 20 : 40; // aldrig repeterat (eller hoppat över) går först
+    if (o >= 0 && o > over) { over = o; chord = k; }
+  });
+  let pair = null;
+  for (let d = 1; d < day && !pair; d++) (PLAN[d - 1].steps || []).forEach((s) => { if (!pair && s.k === 'chal' && ((n.planSkip || {})[d] || []).includes(stepId(s)) && bestPair(n, ...s.p) < s.n) pair = { p: s.p, n: s.n }; });
+  if (!pair && typeof weakPair === 'function') { const wp = weakPair(n); if (wp) pair = { p: wp.p, n: Math.max(8, wp.best + 2) }; }
+  if (!chord && !pair) return null;
+  return { k: 'warm', id: 'warm', c: chord, p: pair ? pair.p : null, n: pair ? pair.n : 0 };
+}
+// Dagens pass: uppvärmning, dagens steg och låten i två delar (öva en del, spela hela och säg hur det gick)
+function dayItems(n, day) {
+  const pd = PLAN[day - 1]; if (!pd) return [];
+  const out = [];
+  const w = day > 1 ? (n.warmDay === day && n.warmFix ? n.warmFix : warmFor(n, day)) : null;
+  if (w) out.push(w);
+  pd.steps.forEach((st) => {
+    if (st.k === 'song') out.push({ ...st, k: 'part', id: 'part:' + st.s }, { ...st, id: stepId(st) });
+    else out.push({ ...st, id: stepId(st) });
+  });
+  return out.map((st) => ({ ...st, st: stepDone(n, st, day) }));
+}
+function dayResult(n, day) {
+  const items = dayItems(n, day), skipped = items.filter((x) => x.st === 'skip').map((x) => x.id);
+  const song = items.find((x) => x.k === 'song'), r0 = song ? lastRate(n, song.s) : null, r = r0 && r0.d > (n.planAt || '') ? r0 : null;
+  const stars = song && song.st === 'skip' ? 1 : skipped.length || (r && r.r === 'nastan') ? 2 : 3;
+  return { done: items.length > 0 && items.every((x) => x.st), skipped, stars, items };
 }
 const streakOf = (days) => {
   const set = new Set(days); let n = 0; const d = new Date();
@@ -74,38 +173,46 @@ const streakOf = (days) => {
   return n;
 };
 const bestPair = (p, a, b) => Math.max(p.best[a + '-' + b] || 0, p.best[b + '-' + a] || 0);
-const EMPTY = { xp: 0, days: [], dayXp: {}, missions: [], badges: [], best: {}, songs: [], tuned: [], quizCombo: 0, quizRight: 0, skank8: false, solo: false, ghBest: {}, ghStars: {} };
-function loadProg() { try { return { ...EMPTY, ...JSON.parse(localStorage.getItem('ng-progress') || '{}') }; } catch (e) { return { ...EMPTY }; } }
+// v: 3 = planen i kapitel (Låtstegen). Äldre sparad data flyttas i progFrom.
+const EMPTY = { v: 3, xp: 0, days: [], dayXp: {}, missions: [], badges: [], best: {}, songs: [], tuned: [], quizCombo: 0, quizRight: 0, skank8: false, solo: false, ghBest: {}, ghStars: {},
+  planDay: 0, planAt: '', planSkip: {}, planStars: {}, rate: {}, seen: {} };
+/* Flytta gammal data (tvåveckorsplanen, v2) till Låtstegen (v3) utan att något går förlorat:
+   - klara dagar behålls som klara dagar (planDay), utan stjärnor eftersom de inte mättes ärligt
+   - det du gjort sedan din senaste övningsdag räknas in i dagen som pågår, så du fortsätter där du var
+   - grepp du kan men inte repeterat än kommer tillbaka i uppvärmningen
+   - genomspelade låtar (songs), XP, märken, rekord och dagbok rörs inte */
+function progFrom(raw) {
+  const p = { ...EMPTY, ...(raw || {}) };
+  ['dayXp', 'best', 'planSkip', 'planStars', 'rate', 'seen'].forEach((k) => { p[k] = { ...(p[k] || {}) }; });
+  if ((raw && raw.v) >= 3) return p;
+  const old = Math.max(0, Math.min(PLAN.length, +(raw && raw.planDay) || 0));
+  p.planDay = old;
+  // fönstret börjar dagen före senaste övningsdagen före idag, så att både den och dagens övning räknas
+  const td = today(), act = [...new Set([...(p.days || []), ...Object.keys(p.daily || {})])].sort(), prev = act.filter((d) => d < td), last = prev[prev.length - 1] || act[act.length - 1];
+  p.planAt = old > 0 && last ? dayShift(last, -1) : '';
+  for (let d = 1; d <= old; d++) if (p.planStars[d] == null) p.planStars[d] = 0;
+  p.v = 3;
+  return p;
+}
+// Flyttad data sparas direkt, så att fönstret för dagen som pågår inte flyttar sig nästa gång appen öppnas
+function loadProg() {
+  try { const raw = JSON.parse(localStorage.getItem('ng-progress') || '{}'), p = progFrom(raw); if (Object.keys(raw).length && !(raw.v >= 3)) saveProg(p); return p; } catch (e) { return progFrom({}); }
+}
 function saveProg(p) { try { localStorage.setItem('ng-progress', JSON.stringify(p)); } catch (e) {} }
 
-const MISSIONS = [
-  { id: 'tune', title: 'Stäm gitarren', desc: 'Lyssna på alla sex strängarna i Stämmaren.', xp: 40, auto: (p) => p.tuned.length >= 6, go: { tab: 'stam' } },
-  { id: 'em', title: 'Ditt första ackord: Em', desc: 'Två fingrar, alla sex strängar. Låt appen lyssna under Gör jag rätt?, eller klarmarkera själv.', xp: 50, go: { tab: 'ackord', chord: 'Em' } },
-  { id: 'am', title: 'Lär dig Am', desc: 'Samma form som Em fast en sträng ner och ett finger till.', xp: 50, go: { tab: 'ackord', chord: 'Am' } },
-  { id: 'ch-am-em', title: '1-minutsbyte Am ↔ Em', desc: 'Klara minst 12 byten på en minut.', xp: 80, auto: (p) => bestPair(p, 'Am', 'Em') >= 12, go: { tab: 'spel', game: 'chal', pair: ['Am', 'Em'] } },
-  { id: 'quiz5', title: 'Ackordquiz: 5 rätt i rad', desc: 'Känn igen greppen på bild eller ljud.', xp: 60, auto: (p) => p.quizCombo >= 5, go: { tab: 'spel', game: 'quiz' } },
-  { id: 'song-getup', title: 'Spela Get Up, Stand Up', desc: 'Spela med kompet genom hela ackordschemat.', xp: 100, auto: (p) => p.songs.includes('get-up-stand-up'), go: { tab: 'spela', song: 'get-up-stand-up' } },
-  { id: 'skank', title: 'Skanka 8 takter', desc: 'Kör Skank-skolan i åtta takter utan att stoppa.', xp: 80, auto: (p) => p.skank8, go: { tab: 'skank' } },
-  { id: 'cg', title: 'Lär dig C och G', desc: 'Två av de vanligaste ackorden i pop och reggae.', xp: 60, go: { tab: 'ackord', chord: 'C' } },
-  { id: 'ch-c-g', title: '1-minutsbyte C ↔ G', desc: 'Klara minst 15 byten på en minut.', xp: 100, auto: (p) => bestPair(p, 'C', 'G') >= 15, go: { tab: 'spel', game: 'chal', pair: ['C', 'G'] } },
-  { id: 'song-rivers', title: 'Spela Rivers of Babylon', desc: 'G, C och D med långa pauser mellan bytena.', xp: 120, auto: (p) => p.songs.includes('rivers-of-babylon'), go: { tab: 'spela', song: 'rivers-of-babylon' } },
-  { id: 'song-birds', title: 'Spela Three Little Birds', desc: 'A, D och E. Nu börjar det likna riktig reggae.', xp: 120, auto: (p) => p.songs.includes('three-little-birds'), go: { tab: 'spela', song: 'three-little-birds' } },
-  { id: 'solo', title: 'Spela utan hjälp', desc: 'Stäng av "Appen spelar gitarren" och spela en hel låt själv med bandet.', xp: 150, auto: (p) => p.solo, go: { tab: 'spela' } },
-  { id: 'song-zombie', title: 'Spela Zombie', desc: 'Samma fyra ackord men i drivande tempo. Nästa steg-nivån börjar här.', xp: 150, auto: (p) => p.songs.includes('zombie'), go: { tab: 'spela', song: 'zombie' } },
-  { id: 'ch-em7-g', title: '1-minutsbyte Em7 ↔ Cadd9', desc: 'Lär dig ankarfingrarna. Klara minst 20 byten på en minut.', xp: 120, auto: (p) => bestPair(p, 'Em7', 'Cadd9') >= 20, go: { tab: 'spel', game: 'chal', pair: ['Em7', 'Cadd9'] } },
-  { id: 'song-wonderwall', title: 'Spela Wonderwall', desc: 'Fem rockgrepp med samma ankare. Spela hela formen med kompet.', xp: 200, auto: (p) => p.songs.includes('wonderwall'), go: { tab: 'spela', song: 'wonderwall' } },
-  { id: 'song-hotel', title: 'Spela Hotel California', desc: 'Åtta olika ackord per varv. Slutprovet.', xp: 250, auto: (p) => p.songs.includes('hotel-california'), go: { tab: 'spela', song: 'hotel-california' } },
-];
 const BADGES = [
-  { id: 'first', ch: '1', title: 'Första steget', desc: 'Klara ditt första uppdrag', got: (p) => p.missions.length >= 1 },
+  { id: 'first', ch: '1', title: 'Första steget', desc: 'Ta ditt första grepp rätt', got: (p) => (p.chordsOk || []).length >= 1 || (p.planDay || 0) >= 1 },
   { id: 'tuned', ch: 'Hz', title: 'Rent stämd', desc: 'Lyssna på alla sex strängar', got: (p) => p.tuned.length >= 6 },
   { id: 'quiz10', ch: '10', title: 'Pricksäker', desc: '10 rätt i rad i quizet', got: (p) => p.quizCombo >= 10 },
   { id: 'fast', ch: '30', title: 'Snabbfingrar', desc: '30 byten på en minut', got: (p) => Object.values(p.best).some((v) => v >= 30) },
   { id: 'song1', ch: '♪', title: 'Första låten', desc: 'Spela en låt hela vägen', got: (p) => p.songs.length >= 1 },
   { id: 'song3', ch: '♫', title: 'Låtsamlare', desc: 'Spela tre olika låtar', got: (p) => p.songs.length >= 3 },
   { id: 'reggae5', ch: 'JA', title: 'Reggaeresenär', desc: 'Spela tre reggaelåtar som inte är Bob Marley', got: (p) => ['tide-is-high', 'red-red-wine', 'what-i-got', 'many-rivers', 'i-can-see-clearly', 'rivers-of-babylon'].filter((x) => p.songs.includes(x)).length >= 3 },
-  { id: 'plan1', ch: 'D1', title: 'Igång!', desc: 'Klara dag 1 i tvåveckorsplanen', got: (p) => (p.planDay || 0) >= 1 },
-  { id: 'plan14', ch: '14', title: 'Två veckor', desc: 'Klara hela tvåveckorsplanen', got: (p) => (p.planDay || 0) >= 14 },
+  { id: 'plan1', ch: 'D1', title: 'Igång!', desc: 'Klara dag 1 i Låtstegen', got: (p) => (p.planDay || 0) >= 1 },
+  { id: 'plan14', ch: '14', title: 'Två veckor', desc: 'Klara kapitel 1 i Låtstegen', got: (p) => (p.planDay || 0) >= 14 },
+  { id: 'kap2', ch: 'K2', title: 'Fingerplock', desc: 'Klara kapitel 2: Fingrar och plock', got: (p) => (p.planDay || 0) >= 21 },
+  { id: 'kap3', ch: 'K3', title: 'Taktfast', desc: 'Klara kapitel 3: Tempo och byten', got: (p) => (p.planDay || 0) >= 28 },
+  { id: 'kap4', ch: 'K4', title: 'Barrébrytare', desc: 'Klara kapitel 4: Barré och riff', got: (p) => (p.planDay || 0) >= 35 },
   { id: 'rock', ch: 'W', title: 'Ankarmästare', desc: 'Spela Wonderwall hela vägen', got: (p) => p.songs.includes('wonderwall') },
   { id: 'all', ch: 'Alla', title: 'Hela repertoaren', desc: 'Spela alla färdiga låtar i appen', got: (p) => INITIAL_SONGS.every((x) => p.songs.includes(x.id)) },
   { id: 'skank', ch: '&', title: 'Off-beat', desc: 'Skanka åtta takter', got: (p) => p.skank8 },

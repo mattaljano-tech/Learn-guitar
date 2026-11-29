@@ -1,7 +1,7 @@
 const { useState, useEffect, useRef, useMemo } = React;
 /* Datalagring: allt sparas under nycklar som börjar med ng- (inspelningar och samplingar i IndexedDB 'ng-rec').
    Lagringen är versionsmärkt, så att en framtida ändring av formatet kan flytta gammal data utan att något går förlorat. */
-const NG_SCHEMA = 2;
+const NG_SCHEMA = 3;
 // Körs appen som riktig Android-app (Capacitor)? Då sparas och delas filer via appens egna funktioner.
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const blobB64 = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(b); });
@@ -50,6 +50,8 @@ async function saveFile(blob, name, title) {
   try {
     const v = +(localStorage.getItem('ng-schema') || 1);
     if (v < 2) { /* v1 → v2: samma format, bara versionsmärkning */ }
+    // v2 → v3: ng-progress får Låtstegen i kapitel. Själva flytten görs i progFrom (data-course.js) varje gång framstegen läses,
+    // så att även data från synk, säkerhetskopia eller en flyttkod med gammalt format följer med.
     localStorage.setItem('ng-schema', String(NG_SCHEMA));
   } catch (e) {}
   // be webbläsaren att inte rensa appens data automatiskt när telefonen får ont om plats

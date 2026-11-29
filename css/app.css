@@ -1756,3 +1756,55 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
   .h2-main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:40px}
   .h2-extra{margin-top:0;align-self:start}
 }
+
+/* ===== Låtstegen: framsteg som håller (stjärnor, Gick det?, överhoppade steg, kapitel, komp och plock) ===== */
+.stars{display:inline-flex;gap:2px;vertical-align:middle}
+.stars i{display:block;width:14px;height:14px;color:color-mix(in oklab,var(--muted) 35%,transparent)}
+.stars i svg{display:block;width:100%;height:100%;fill:currentColor}
+.stars i.on{color:#e9a92a}
+.stars.lg{gap:10px;margin-top:20px}
+.stars.lg i{width:56px;height:56px}
+.stars.lg i:nth-child(2){width:68px;height:68px;margin-top:-10px}
+.pass-h .stars{margin-left:2px}
+.pass-day{margin:-4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+.pass-day b{color:var(--text);font-weight:700}
+.pass-steps .skip .n{background:var(--surface-2);color:var(--brass)}
+.pass-steps .skip .t b{color:var(--muted)}
+.pass-locked .ls-next{margin:2px 0 4px}
+.ls-prog i.skip{background:color-mix(in oklab,var(--brass) 55%,var(--surface-2))}
+.ls-skipped{width:100%;box-sizing:border-box;text-align:left}
+.ls-dg.sm .dg{width:min(200px,60vw);padding:10px}
+.ls-back.ok{background:var(--leaf);color:var(--leaf-ink)}
+.rate-card{display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:color-mix(in oklab,var(--leaf) 10%,var(--surface));border:1px solid color-mix(in oklab,var(--leaf) 35%,transparent)}
+.rate-card b{font-size:16px}
+.rate-card .ls-link{padding:4px 0}
+.rate-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate-btns .ls-btn{height:48px;padding:0 10px;font-size:16px}
+.sv-rate{margin:10px 0 0}
+.sv-pass{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.sv-pass .ls-link{font-size:13px;padding:2px 4px}
+.komp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.komp-row>span{font-weight:700}
+.komp-row select{font:inherit;font-size:14px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:36px}
+.komp-row small{flex-basis:100%;font-size:12px}
+.beats.picks .pk-f{font-family:var(--f-mono);font-size:15px;font-weight:800;color:var(--text)}
+.beats.picks .beat.th .pk-f{color:var(--ember)}
+.again{display:grid;gap:4px}
+.again-h{font-size:20px;font-weight:800;margin:0}
+.ladder-sec .row{gap:4px}
+.course{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
+.course-ch{display:grid;gap:8px}
+.course-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.course-h b{font-size:15px}
+.course-h span{font-size:13px;color:var(--muted);white-space:nowrap}
+.course-ch .plan-dots i.part{background:linear-gradient(90deg,var(--leaf),var(--brass))}
+.course-days{list-style:none;margin:0;padding:0;display:grid}
+.course-days li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;font-size:14px;border-top:1px solid color-mix(in oklab,var(--line) 60%,transparent)}
+.course-days .cd{color:var(--muted);font-variant-numeric:tabular-nums}
+.course-days li.cur .tx{font-weight:700}
+.course-days li.done .tx{color:var(--muted)}
+.course-old{font-size:12px}
+/* Knappen tillbaka till passet ska aldrig ligga över sidans sista rad */
+.app.away main.wrap{padding-bottom:96px}
+@media (max-width:760px){.app.away main.wrap{padding-bottom:84px}}
+.ls-actions.col .ls-btn{flex:none}

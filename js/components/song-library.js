@@ -2,13 +2,16 @@
 const LIB_CHIPS = [['alla', 'Alla'], ['kan', 'Kan spela'], ['sv', 'Svenska'], ['klass', 'Klassiker'], ['nya', '90-tal och framåt'], ['reggae', 'Reggae'], ['bas', 'Nybörjare'], ['egna', 'Egna']];
 const LIB_COL = { 'Svenska favoriter': '#4b6478', 'Gamla sköna klassiker': '#9a3f2a', 'Från 90-talet och framåt': '#b5652e', 'Mer reggae': '#2e7d5b', Egna: '#6b4fa0' };
 const libInit = (t) => { const w = String(t).replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/); return (((w[0] || '')[0] || '') + ((w[1] || '')[0] || (w[0] || '')[1] || '')).toUpperCase(); };
+// "Kan spela": samma räkning överallt (Idag, biblioteket). Ett ackord räknas som känt om du tagit det rätt,
+// eller om dess förenklade grepp är känt. Med Förenklat på räknas låtens förenklade ackord.
+const songMissing = (s, known, easy) => [...new Set(s.form.flatMap((p) => p.bars.flat()).map((k) => (easy ? simpler(k) : k)))].filter((k) => !known.has(k) && !known.has(simpler(k)));
+const canPlaySong = (s, known, easy) => known.size >= 2 && !songMissing(s, known, easy).length;
 function SongLibrary({ songs, cur, known, easy, onPick, onResume, onDel }) {
   const [q, setQ] = useState('');
   const [chip, setChipS] = useState(() => { try { return localStorage.getItem('ng-lib-chip') || 'alla'; } catch (e) { return 'alla'; } });
   const setChip = (c) => { setChipS(c); try { localStorage.setItem('ng-lib-chip', c); } catch (e) {} };
   const chordsOf = (s) => [...new Set(s.form.flatMap((p) => p.bars.flat()).map((k) => (easy ? simpler(k) : k)))];
-  const has = (k) => known.has(k) || known.has(simpler(k));
-  const info = useMemo(() => songs.map((s) => { const ch = chordsOf(s), miss = ch.filter((k) => !has(k)); return { s, ch, miss, tier: TIER_OF(s) }; }), [songs, known, easy]);
+  const info = useMemo(() => songs.map((s) => ({ s, ch: chordsOf(s), miss: songMissing(s, known, easy), tier: TIER_OF(s) })), [songs, known, easy]);
   const learned = known.size >= 2;
   const inChip = (x) => chip === 'alla' ? true : chip === 'kan' ? learned && !x.miss.length : chip === 'sv' ? x.tier === 'Svenska favoriter' : chip === 'klass' ? x.tier === 'Gamla sköna klassiker'
     : chip === 'nya' ? x.tier === 'Från 90-talet och framåt' : chip === 'reggae' ? x.s.feel === 'reggae' : chip === 'bas' ? ['Kom igång', 'Nästa steg', 'Utmaning'].includes(x.tier) : chip === 'egna' ? !!x.s.custom : true;
