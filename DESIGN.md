@@ -19,8 +19,8 @@ Uppdaterad: 2026-11-29
 
 | Plattform | Fil | Namn |
 | --- | --- | --- |
-| Webb + Android (Capacitor) | `index.html`, `:root` och `:root[data-skin=…]` | `--bg`, `--surface`, `--text`, `--ember` … |
-| Rörelse | `index.html`, `<style id="bd-system">` | `--m-press-down`, `--m-spring-pop` … |
+| Webb + Android (Capacitor) | `css/app.css`, `:root` och `:root[data-skin=…]` | `--bg`, `--surface`, `--text`, `--ember` … |
+| Rörelse | `css/app.css`, sista avsnittet ("better-design: systemlager", förr `<style id="bd-system">`) | `--m-press-down`, `--m-spring-pop` … |
 
 Teman: `ceder` (standard, ljust), `valnot` (mörkt, används vid `auto` + mörkt läge), `sol` (mörkt). Grundvärdena i `:root` utan tema är en äldre neonpalett som bara syns innan temat satts.
 
@@ -97,12 +97,13 @@ Skuggor: inga på knappar i teman (borttagna medvetet).
 | `--m-focus` | 160 ms | fokusringen glider in |
 | `--m-spring-snap` | ≈3 % överslag | indikatorer, reglage |
 
-- Alla knappar, `summary` och länkar får tryckrespons från skriptet i `index.html` (better-design-blocket): djup ≈ 4 px oavsett storlek (`1 − 8/(b+h)`, 0.90–0.985), ljusa ytor mörknar till 0.9, fyllda knappar ljusnar till 1.12, minst 90 ms. Det använder Web Animations, så komponenternas egna `transition` behöver inte röras.
+- Alla knappar, `summary` och länkar får tryckrespons från skriptet i `<head>` i `index.html` (better-design-blocket): djup ≈ 4 px oavsett storlek (`1 − 8/(b+h)`, 0.90–0.985), ljusa ytor mörknar till 0.9, fyllda knappar ljusnar till 1.12, minst 90 ms. Det använder Web Animations, så komponenternas egna `transition` behöver inte röras.
 - Minskad rörelse: ingen skalning, fyllningssteget finns kvar.
 - Aldrig `transition: all`.
 
 ## CSS-struktur
 
+- All CSS ligger i `css/app.css`, i samma ordning som förut: grund, layout och komponenter, sist systemlagret. Senare regler vinner, så lägg inte nya regler i slutet för att överrösta; ändra grunddefinitionen.
 - `.card`, `.play`, `.h2-hero`, `.h2-mission` och `.h2-go` har en grunddefinition var (sök efter klassnamnet följt av `{` i början av raden). Ändra där, lägg inte till ett nytt lager längre ner.
 - Använd inte `:root:is([data-skin=…])` eller `!important` för att vinna över en äldre regel; ändra den äldre regeln i stället.
 

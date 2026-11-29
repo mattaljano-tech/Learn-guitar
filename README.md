@@ -22,13 +22,24 @@ Mikrofonen (stämmaren och ackordkollen) fungerar här, eftersom appen ligger p�
 
 ## Uppdatera appen
 
-1. Ändra `index.html`.
-2. Höj `VERSION` i `sw.js` (till exempel `v1` → `v2`).
-3. Pusha till `main`. Telefonen hämtar den nya versionen nästa gång appen öppnas med nät.
+1. Ändra i `css/app.css` eller rätt fil under `js/` (se Filer nedan). `index.html` behöver bara ändras när en fil läggs till eller byter namn.
+2. Ny fil under `js/`: lägg en `<script src>` på rätt plats i `index.html` och lägg till den i `SHELL` i `sw.js`.
+3. Höj `VERSION` i `sw.js` (till exempel `v1` → `v2`).
+4. Pusha till `main`. Telefonen hämtar den nya versionen nästa gång appen öppnas med nät (sidan, `css/` och `js/` hämtas från nätet först, ljud och bilder från cachen). Android-appen byggs om när `index.html`, `css/` eller `js/` ändras.
 
 ## Filer
 
-- `index.html` – hela appen (React via CDN, inga byggsteg)
+- `index.html` – skalet: `<head>`, tryckresponsen, språkväljaren och `<script src>`-taggarna i rätt ordning (React via CDN, inga byggsteg)
+- `css/app.css` – all CSS (färgteman, layout, komponenter, rörelse)
+- `js/` – appens kod som vanliga skript utan moduler. Alla filer delar globalt scope (`const` och `function` på toppnivå syns i alla filer). **Ordningen i `index.html` är kontraktet:** kod som körs direkt när en fil laddas får bara använda namn från filer ovanför; inuti funktioner och komponenter går allt bra. Två filer får inte deklarera samma namn.
+  - `base.js` – React-krokar, `html`-mallen, lagring (`ng-`), `NATIVE`, spara/dela fil
+  - `data-chords.js` – strängar, `CHORD_DB`, grepp, kompmönster (`P_*`, `BEATS`)
+  - `data-songs.js` – `INITIAL_SONGS` och hjälpare för låtlistan
+  - `engine.js` – ljudmotorn (`Engine`, `engine`), samplingar
+  - `data-course.js` – XP, nivåer, `PLAN`, `MISSIONS`, `BADGES`
+  - `components/` – vyerna: `song-library`, `ui` (ackordruta, greppbräda, konfetti), `rhythm`, `practice` (quiz, ackordbyten), `riffs`, `jam` (fritt spel, Jamma, slaganalys), `beats` (Beatstudion), `play-along`, `hand` (3D-handen, Skank), `mic` (stämmare, ackordkoll), `recordings`, `settings` (Android, synk, backup), `new-song` (klistra in ackordblad, ljudanalys)
+  - `app.js` – `App` och uppstarten (laddas sist)
+  - `i18n-en.js` – engelska ordlistan, läses bara in när engelska är valt
 - `manifest.webmanifest` – namn, ikon och helskärmsläge
 - `sw.js` – offline-stöd
 - `icons/` – appikoner
