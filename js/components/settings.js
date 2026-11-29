@@ -192,8 +192,10 @@ function mergeProgress(a, b) {
   const tp = { ...(b.tempo || {}) }; Object.entries(a.tempo || {}).forEach(([id, l]) => { const s = new Set((tp[id] || []).map((e) => e.d + e.bpm)); tp[id] = [...(tp[id] || []), ...l.filter((e) => !s.has(e.d + e.bpm))].slice(-30); }); o.tempo = tp;
   ['skank8', 'solo'].forEach((k) => { o[k] = !!(a[k] || b[k]); });
   // Låtstegen (v3): planen följer den enhet som kommit längst, stjärnor och överhoppade steg slås ihop
-  if ((a.planDay || 0) !== (b.planDay || 0)) o.planAt = (a.planDay || 0) > (b.planDay || 0) ? a.planAt || '' : b.planAt || '';
-  else o.planAt = (a.planAt || '') > (b.planAt || '') ? a.planAt || '' : b.planAt || '';
+  // En gammal (cachad) version saknar planAt: behåll då det senaste kända datumet i stället för att tömma det.
+  const paA = a.planAt || '', paB = b.planAt || '', paMax = paA > paB ? paA : paB;
+  if ((a.planDay || 0) !== (b.planDay || 0)) o.planAt = ((a.planDay || 0) > (b.planDay || 0) ? paA : paB) || paMax;
+  else o.planAt = paMax;
   o.planStars = { ...(b.planStars || {}) }; Object.entries(a.planStars || {}).forEach(([d, v]) => { o.planStars[d] = Math.max(o.planStars[d] || 0, v); });
   o.planSkip = { ...(b.planSkip || {}) }; Object.entries(a.planSkip || {}).forEach(([d, l]) => { o.planSkip[d] = uniq([...(o.planSkip[d] || []), ...l]); });
   o.rate = { ...(b.rate || {}) }; Object.entries(a.rate || {}).forEach(([id, l]) => { const seen = new Set((o.rate[id] || []).map((r) => r.d + r.r + r.pct)); o.rate[id] = [...(o.rate[id] || []), ...l.filter((r) => !seen.has(r.d + r.r + r.pct))].sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0)).slice(-12); });
