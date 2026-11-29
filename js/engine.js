@@ -6,6 +6,8 @@ const NYLON_SAMPLES = [['B1', 35], ['D2', 38], ['E2', 40], ['Fs2', 42], ['Gs2', 
 const MY_STRUM_CHORDS = ['G', 'C', 'D', 'Em', 'Am', 'E', 'A', 'Dm', 'F', 'Bm', 'Cadd9', 'Fmaj7'];
 const MY_STRUM_TYPES = ['mjuk', 'hard', 'upp', 'dampat'];
 const BASS_SAMPLES = { bass: [['E1', 28], ['G1', 31], ['As1', 34], ['Cs2', 37], ['E2', 40], ['G2', 43], ['As2', 46], ['Cs3', 49], ['E3', 52], ['G3', 55], ['As3', 58]], kontrabas: [['Fs1', 30], ['G1', 31], ['As1', 34], ['C2', 36], ['D2', 38], ['E2', 40], ['Fs2', 42], ['Gs2', 44], ['A2', 45], ['Cs3', 49], ['E3', 52], ['Gs3', 56]], harmonium: [['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['F4', 65], ['A4', 69], ['C5', 72]], piano: [['A1', 33], ['C2', 36], ['Ds2', 39], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72], ['Ds5', 75], ['Fs5', 78], ['A5', 81], ['C6', 84]], violin: [['G3', 55], ['A3', 57], ['C4', 60], ['E4', 64], ['G4', 67], ['A4', 69], ['C5', 72], ['E5', 76], ['G5', 79], ['A5', 81]], cello: [['C2', 36], ['D2', 38], ['E2', 40], ['G2', 43], ['A2', 45], ['C3', 48], ['D3', 50], ['E3', 52], ['G3', 55], ['A3', 57], ['C4', 60]], elgitarr: [['E2', 40], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72]] };
+// några trumljud har lite tystnad före anslaget (sekunder), den hoppas över så att slaget hamnar på rätt ställe
+const DRUM_SKIP = { 'wood-lo': 0.042, shaker: 0.006, 'snare-tight': 0.004 };
 let SAMPLE_GAIN = 0.37;
 let MINE_GAIN = 0.62; // nivå för dina inspelade slag
 class Engine {
@@ -22,13 +24,16 @@ class Engine {
   // total fördröjning från att ljudet schemaläggs tills det hörs: det webbläsaren rapporterar + egen kalibrering (Bluetooth m.m.)
   lat() { return ((this.ctx && this.ctx.outputLatency) || 0) + this.userLat; }
   setLat(ms) { this.userLat = ms / 1000; try { localStorage.setItem('ng-lat', String(Math.round(ms))); } catch (e) {} }
+  // varje laddning sparas som ett löfte, så att ready() kan vänta tills allt som efterfrågats har laddats (behövs när kompet renderas till en fil)
+  track(p) { (this.pend = this.pend || []).push(p); return p; }
+  ready(sets = []) { sets.forEach((n) => this.want(n)); const n0 = (this.pend || []).length; return Promise.allSettled(this.pend || []).then(() => ((this.pend || []).length > n0 ? this.ready() : undefined)); }
   // Inspelade toner från en riktig nylongitarr (tonejs-instruments, CC-BY 3.0). Tills de laddats används den syntetiska strängen.
   loadSamples() {
     if (this.smp || !this.ctx) return;
     this.smp = [];
-    NYLON_SAMPLES.forEach(([n, m]) => fetch('audio/nylon/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    NYLON_SAMPLES.forEach(([n, m]) => this.track(fetch('audio/nylon/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
-      .then((buf) => { this.smp.push({ m, buf }); this.smp.sort((a, b) => a.m - b.m); }).catch(() => {}));
+      .then((buf) => { this.smp.push({ m, buf }); this.smp.sort((a, b) => a.m - b.m); }).catch(() => {})));
   }
   samplesReady() { return this.useSamples && this.smp && this.smp.length === NYLON_SAMPLES.length; }
   // Inspelade basar för kompbandet. Tills de laddats (eller om de saknas) spelas den syntetiska basen.
@@ -36,17 +41,17 @@ class Engine {
   want(name) {
     if (!this.ctx || !BASS_SAMPLES[name]) return; this.sets = this.sets || {}; if (this.sets[name]) return;
     const arr = (this.sets[name] = []);
-    BASS_SAMPLES[name].forEach(([n, m]) => fetch('audio/' + name + '/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    BASS_SAMPLES[name].forEach(([n, m]) => this.track(fetch('audio/' + name + '/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
-      .then((buf) => { arr.push({ m, buf }); arr.sort((a, b) => a.m - b.m); }).catch(() => {}));
+      .then((buf) => { arr.push({ m, buf }); arr.sort((a, b) => a.m - b.m); }).catch(() => {})));
   }
   loadMine() {
     if (this.myStrums || !this.ctx) return; this.myStrums = {};
     this.mineBus = this.ctx.createGain(); this.mineBus.gain.value = 1; this.mineBus.connect(this.bus.g);
     for (const ch of MY_STRUM_CHORDS) for (const ty of MY_STRUM_TYPES)
-      fetch('audio/strums/' + ch + '-' + ty + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      this.track(fetch('audio/strums/' + ch + '-' + ty + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
-        .then((buf) => { this.myStrums[ch + ':' + ty] = buf; }).catch(() => {});
+        .then((buf) => { this.myStrums[ch + ':' + ty] = buf; }).catch(() => {}));
   }
   mineReady() { return !!this.myStrums && Object.keys(this.myStrums).length === MY_STRUM_CHORDS.length * MY_STRUM_TYPES.length; }
   // vilket ackord är det här greppet? (byggs en gång från ackordtabellen)
@@ -118,10 +123,12 @@ class Engine {
     this.harm = { key, t, v };
   }
   setSound(real) { this.useSamples = real; try { localStorage.setItem('ng-snd', real ? 'real' : 'synth'); } catch (e) {} if (real) this.loadSamples(); }
-  init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+  // init(ctx): med en egen kontext (t.ex. OfflineAudioContext) byggs samma ljudkedja där, för att rendera ett komp till en fil
+  init(ctx) {
+    if (this.ctx) { if (this.ctx.state === 'suspended' && !this.offline) this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
-    const c = (this.ctx = new AC({ latencyHint: 'interactive' }));
+    this.offline = !!ctx;
+    const c = (this.ctx = ctx || new AC({ latencyHint: 'interactive' }));
     this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.9;
     // bort med muller under 35 Hz: det hörs inte i en telefon men får kompressorn att pumpa
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35; hp.Q.value = 0.7;
@@ -165,7 +172,7 @@ class Engine {
     if (this.mine) this.loadMine();
     setTimeout(() => { for (const s of STRINGS) for (let f = 0; f <= 5; f++) this.ks(fq(s.freq, f), s.wound); }, 20);
     const loop = () => { this.flush(); requestAnimationFrame(loop); };
-    requestAnimationFrame(loop);
+    if (!this.offline) requestAnimationFrame(loop);
   }
   // Rumsklang: några tidiga reflexer och en mjuk svans där diskanten dör ut först, olika i vänster och höger (stereo)
   makeIR(sec) {
@@ -392,8 +399,8 @@ class Engine {
   loadDrums() {
     if (this.drumReq || !this.ctx) return; this.drumReq = true; this.drumBufs = this.drumBufs || {};
     const names = new Set(); Object.values(DRUM_FILES).forEach((m) => Object.values(m).forEach((n) => n && names.add(n)));
-    names.forEach((n) => fetch('audio/drums/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
-      .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej))).then((buf) => { this.drumBufs[n] = buf; }).catch(() => {}));
+    names.forEach((n) => this.track(fetch('audio/drums/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej))).then((buf) => { this.drumBufs[n] = buf; }).catch(() => {})));
   }
   // Elgitarr: en ljusare sträng (Karplus–Strong med mindre dämpning) genom en liten förstärkare, ren eller med crunch
   ksEl(freq) {
@@ -437,6 +444,16 @@ class Engine {
     }
     this.queue.push({ t, type: 'pluck', strings: hit });
   }
+  // borstsvep (jazz, ballad): borsten dras i en cirkel över virvelns skinn, ett mjukt brus som sveper upp och ner i diskanten
+  sweep(t, len, vel = 1) {
+    const c = this.ctx, src = c.createBufferSource(); src.buffer = this.noise;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(2600, t); bp.frequency.linearRampToValueAtTime(4800, t + len * 0.5); bp.frequency.linearRampToValueAtTime(3000, t + len);
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1 * vel, t + len * 0.35); g.gain.linearRampToValueAtTime(0.06 * vel, t + len * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + len);
+    src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(this.dIn || this.bus.d); g.connect(this.dSend);
+    src.start(t, Math.random() * 1.2); src.stop(t + len + 0.05);
+  }
   // Beatstudion: trummor med valbar karaktär (djup, snärtig, tight …). Riktiga ljud om de finns, annars elektroniska.
   drum(kind, t, vel = 1, ch = '', kit = this.kit || 'riktig') {
     const c = this.ctx, d = this.dIn || this.bus.d;
@@ -444,12 +461,24 @@ class Engine {
       const m = DRUM_FILES[kind], f = m && (ch in m ? m[ch] : m._), buf = f && this.drumBufs && this.drumBufs[f];
       if (!this.drumReq) this.loadDrums();
       if (buf) {
-        const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.02;
-        g.gain.value = vel * (DRUM_GAIN[kind] || 1); src.connect(g); g.connect(d);
+        // ett slag i taget blir aldrig exakt likadant: lite olika tonhöjd, och hårdare slag är lite högre i tonen
+        const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.02 + (kind === 'kick' || kind === 'tom' ? (Math.min(1, vel) - 0.6) * 0.03 : 0);
+        g.gain.setValueAtTime(vel * (DRUM_GAIN[kind] || 1), t); let head = src;
+        // velocity-lager: ett mjukt slag på en riktig trumma låter mörkare, inte bara tystare (ghost notes, borstar, fjäderlätt bastrumma)
+        if (vel < 0.85 && kind !== 'shaker' && kind !== 'cowbell' && kind !== 'wood') {
+          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5;
+          lp.frequency.value = (kind === 'kick' ? 900 : 1800) + (kind === 'kick' ? 5000 : 17000) * Math.max(0.05, vel) * Math.max(0.05, vel);
+          src.connect(lp); head = lp;
+        }
+        head.connect(g); g.connect(d);
         if (['snare', 'rim', 'clap', 'tom', 'crash', 'ride'].includes(kind)) g.connect(this.dSend);
-        src.start(t); return;
+        // hi-hatten: en stängd hi-hat tystar den öppna, som när foten trampar ner pedalen
+        if (kind === 'ohat') this.ohatG = { g, t };
+        else if (kind === 'hat' && this.ohatG && this.ohatG.t < t - 0.01) { try { this.ohatG.g.gain.setTargetAtTime(0, t, 0.012); } catch (e) {} this.ohatG = null; }
+        src.start(t, DRUM_SKIP[f] || 0); return;
       }
     }
+    if (kind === 'sweep') { this.sweep(t, 0.42, vel); return; }
     const tone = (f0, f1, dec, a, type = 'sine') => {
       const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t);
       if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dec * 0.4);
@@ -564,7 +593,8 @@ class Engine {
   }
   band(style, step, t, sd, root, key, bar = 0) {
     this.activeAt = performance.now();
-    if (style && style.startsWith('beat:')) { const b = MY_BEATS.find((x) => x.id === style.slice(5)); if (b) this.kit = b.kit || 'riktig'; const mi = !!(key && CHORD_DB[key] && /^[A-G][#b]?m(?!aj)/.test(CHORD_DB[key].name)); if (b) for (const k of [0, 1]) beatStep(b, step * 2 + k, t + k * (sd / 2) * (1 + (b.swing || 0)), sd / 2, root, mi); return; }
+    // ett eget komp från Beatstudion: groovemotorn sköter swing, mikrotiming och fills, med låtens ackord
+    if (style && style.startsWith('beat:')) { const b = MY_BEATS.find((x) => x.id === style.slice(5)); if (b) { this.kit = b.kit || 'riktig'; this.grSt = this.grSt || {}; for (const k of [0, 1]) grooveStep(b, step * 2 + k, t + k * (sd / 2), sd / 2, { root, key, bar, E: this, st: this.grSt }); } return; }
     const r = root, fifth = r * 1.4983, oct = r * 2;
     // Låtkompen spelas med riktiga inspelade trummor, en varm bas och lite mänsklig ojämnhet, så att det känns som ett band
     const hum = (dt = 0.007) => t + Math.random() * dt, vv = (a, j = 0.16) => a * (1 - j / 2 + Math.random() * j);
