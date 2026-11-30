@@ -178,3 +178,88 @@ function BarLine({ bars, from, n, cur, start, off = 0, onPick }) {
     return html`<li key=${i}><button className=${'bl-bar' + (i === cur ? ' cur' : '') + (cur < 0 && i === start ? ' start' : '')} aria-current=${i === cur ? 'true' : null} onClick=${() => onPick(i, cc[0])}>
       <b>${cc.map((k) => CHORD_DB[k].name).join(' ')}</b><small>${i + 1 + off}</small></button></li>`; })}</ol>`;
 }
+
+/* ---------------------------------------------------------------- kompkartan
+   Hela delens komp på en gång: varje rad är ett slagmönster med takternas ackord ovanför, nuvarande takt och slag markerade.
+   Takter med samma mönster blir en rad med ×N. Går mönstret över flera takter (Wonderwall, La Bamba) blir det en rad per takt
+   i mönstret, med de takter som använder den. Visningen följer bara låtens eget gitarrkomp (bars[i].pat eller song.pattern):
+   bandets variationstakter och fills (groove-engine.js) påverkar aldrig det du ser. */
+const patKey = (p) => p.join('');
+// raderna i kartan: [{ pat, at: [takter i delen], reps }], cycle = hur många takter mönstret går över (1 = samma varje takt)
+function kompRows(pats) {
+  const n = pats.length; if (!n) return { rows: [], cycle: 1 };
+  for (let L = 1; L <= Math.min(8, Math.floor(n / 2)); L++) {
+    if (!pats.every((p, i) => patKey(p) === patKey(pats[i % L]))) continue;
+    if (L === 1) return { rows: [{ pat: pats[0], at: pats.map((p, i) => i), reps: n }], cycle: 1 };
+    // takter i mönstret som är lika slås ihop (Lärarens variant: takt 1 och 2 är samma)
+    const rows = [];
+    for (let j = 0; j < L; j++) { const at = pats.map((p, i) => i).filter((i) => i % L === j), r = rows.find((x) => patKey(x.pat) === patKey(pats[j]));
+      if (r) { r.at = [...r.at, ...at].sort((x, y) => x - y); r.pos.push(j + 1); } else rows.push({ pat: pats[j], at, pos: [j + 1] }); }
+    return { rows, cycle: L, reps: Math.ceil(n / L) };
+  }
+  // inget mönster som upprepas: en rad per följd av lika takter
+  const rows = []; pats.forEach((p, i) => { const r = rows[rows.length - 1]; if (r && patKey(r.pat) === patKey(p)) { r.at.push(i); r.reps++; } else rows.push({ pat: p, at: [i], reps: 1 }); });
+  return { rows, cycle: 1 };
+}
+// en delens mönster i kort form (för listan): rader i kortformen, en per takt i mönstret
+const kompCycle = (pats) => { const k = kompRows(pats); return k.cycle > 1 ? pats.slice(0, k.cycle) : k.rows.map((r) => r.pat); };
+const KOMP_SYM = { D: '↓', U: '↑', X: '×', '-': '·', p: 'p', q: 'p', i: 'i', m: 'm', a: 'a', n: 'p+a', f: 'nyp' };
+const KOMP_WORD = { D: 'ner', U: 'upp', X: 'tjack', '-': 'paus', p: 'tumme', q: 'tumme', i: 'i', m: 'm', a: 'a', n: 'tumme och a', f: 'nyp' };
+// ett mönster som slag: ['↓·', '↓↑', '·↑', '↓↑'] (ett slag utan anslag blir –)
+function patBeats(pat, meter = 4) {
+  const per = Math.max(1, Math.round(pat.length / meter)), out = [];
+  for (let i = 0; i < pat.length; i += per) { const g = pat.slice(i, i + per); out.push(g.every((d) => d === '-') ? '–' : g.map((d) => KOMP_SYM[d] || '·').join(g.some((d) => (KOMP_SYM[d] || '').length > 1) ? ' ' : '')); }
+  return out;
+}
+const patWords = (pat) => pat.map((d) => KOMP_WORD[d] || 'paus').join(', ');
+function KompMini({ pats, meter }) {
+  return html`<span className="km-mini" aria-label=${pats.map(patWords).join('; sedan ')}>${pats.map((p, k) => html`<span key=${k} className="km-mini-bar" aria-hidden="true">${patBeats(p, meter).map((b, j) => html`<i key=${j} className=${b === '–' ? 'r' : null}>${b}</i>`)}</span>`)}</span>`;
+}
+
+/* Kartan i låtvyn: delens takter (eller loopen). cur/start = takt i bars, step/half = slaget som spelas nu. */
+function KompMap({ bars, from, n, title, pattern, accents, meter, cur, start, step, half, count, legend, onPick }) {
+  const pats = Array.from({ length: n }, (x, j) => (bars[from + j] && bars[from + j].pat) || pattern);
+  const { rows, cycle, reps } = kompRows(pats);
+  const curJ = cur >= from && cur < from + n ? cur - from : -1, startJ = curJ < 0 && start >= from && start < from + n ? start - from : -1;
+  const actJ = curJ >= 0 ? curJ : startJ, nextJ = curJ >= 0 && curJ + 1 < n ? curJ + 1 : -1;
+  const name = (j) => barChords(bars[from + j]).map((k) => CHORD_DB[k].name).join(' ');
+  return html`<div className="kmap">
+    <p className="km-head"><b>${title}</b><span className="km-where">${curJ >= 0 ? 'Takt ' + (curJ + 1) + ' av ' + n : n + (n === 1 ? ' takt' : ' takter')}</span>
+      ${cycle > 1 ? html`<span className="km-cyc"><span>mönstret går över</span> <span>${cycle + ' takter'}</span><b className="km-x">${'×' + reps}</b></span>` : null}</p>
+    <div className="km-rows">${rows.map((r, ri) => { const on = r.at.includes(actJ), lab = legend ? legend(r.pat) : null;
+      return html`<div key=${ri} className=${'km-row' + (on ? ' on' : '')}>
+        <div className="km-bars">
+          ${lab || cycle > 1 ? html`<span className="km-pos">${lab || 'Takt ' + r.pos.join(' och ')}</span>` : null}
+          ${r.at.map((j) => html`<button key=${j} type="button" className=${'km-bar' + (j === curJ ? ' cur' : '') + (j === startJ ? ' start' : '') + (j === nextJ ? ' next' : '')}
+            aria-current=${j === curJ ? 'true' : null} title=${'Takt ' + (j + 1) + ', börja här'} onClick=${() => onPick(from + j, barChords(bars[from + j])[0])}>${name(j)}</button>`)}
+          ${cycle === 1 && r.reps > 1 ? html`<b className="km-x">${'×' + r.reps}</b>` : null}
+        </div>
+        <${BeatStrip} pattern=${r.pat} accents=${accents} cur=${on && curJ >= 0 ? step : -1} half=${half} count=${on ? count : null} />
+      </div>`; })}</div>
+  </div>`;
+}
+
+/* "Kompet i låten": låtens olika mönster och var de används. Tryck på en rad = loopa den delen (Öva delen). */
+function KompList({ allBars, parts, pattern, meter, open, onToggle, sel, now, onPick }) {
+  const seen = new Map(), rows = [];
+  parts.forEach((p) => {
+    if (rows.some((r) => r.name === p.name)) return;
+    const cyc = kompCycle(allBars.slice(p.from, p.from + p.n).map((b) => b.pat || pattern)), key = cyc.map(patKey).join('|');
+    const e = partEnergy(p.name), same = seen.get(key);
+    if (!seen.has(key)) seen.set(key, p.name);
+    rows.push({ name: p.name, pi: p.pi, cyc, same, feel: e > 1 ? 'kraftigare' : e < 0.88 ? 'mjukare' : null });
+  });
+  const kinds = seen.size;
+  return html`<div className=${'klist' + (open ? ' open' : '')}>
+    <button type="button" className="kl-sum" aria-expanded=${open} onClick=${onToggle}>
+      <span className="kl-t">Kompet i låten</span>
+      <span className="kl-n">${kinds === 1 ? 'samma komp i hela låten' : html`${kinds} <span>olika mönster</span>`}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+    ${open ? html`<ul className="kl-rows" aria-label="Tryck på en del för att loopa den">${rows.map((r) => html`<li key=${r.pi}>
+      <button type="button" className=${'kl-row' + (parts.some((p) => p.name === r.name && p.pi === now) ? ' now' : '')} aria-pressed=${parts.some((p) => p.name === r.name && p.pi === sel)} onClick=${() => onPick(r.pi)}>
+        <span className="kl-name">${r.name}</span>
+        <span className="kl-pat">${r.same ? html`<span className="kl-same"><span>samma som</span> <span>${r.same}</span></span>` : html`<${KompMini} pats=${r.cyc} meter=${meter} />`}
+          ${r.feel ? html`<span className="kl-feel">${r.same ? ', ' : ' · '}<span>${r.feel}</span></span>` : null}</span>
+      </button></li>`)}</ul>` : null}
+  </div>`;
+}

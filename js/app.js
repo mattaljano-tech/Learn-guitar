@@ -119,6 +119,10 @@ function App() {
   const [stepsOpen, setStepsOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false); // låtvyns ⋯-ark
+  // "Kompet i låten": öppen före start, hopfälld medan låten spelar, tills du själv fäller ut eller ihop den (per låt)
+  const [kListOpen, setKListOpen] = useState(null);
+  useEffect(() => { setKListOpen(null); }, [songId]);
+  const kListOn = kListOpen == null ? !playing : kListOpen;
   // Låtvyn: Lyssna (appen spelar allt), Öva delen (loopa en del med tempotrappa) eller Spela hela
   const [songMode, setSongModeS] = useState(() => { try { const v = localStorage.getItem('ng-songmode'); return ['lyssna', 'ova', 'hela'].includes(v) ? v : 'hela'; } catch (e) { return 'hela'; } });
   const setSongMode = (m) => { setSongModeS(m); try { localStorage.setItem('ng-songmode', m); } catch (e) {} };
@@ -796,11 +800,16 @@ function App() {
           </div>`; })() : null}
         </div>
         <div className="sv-right">
-          ${!origOn ? html`<${BarLine} bars=${bars} from=${lineFrom} n=${lineN} cur=${playingSong ? barIdx : -1} start=${startBar} off=${loop ? loop.from : 0} onPick=${jumpBar} />` : null}
+          ${!origOn && !(views.beat && !gameOpen) ? html`<${BarLine} bars=${bars} from=${lineFrom} n=${lineN} cur=${playingSong ? barIdx : -1} start=${startBar} off=${loop ? loop.from : 0} onPick=${jumpBar} />` : null}
           ${gameOpen && !origOn ? html`<${RhythmGame} song=${song} bars=${bars} bpm=${bpm} style=${style} easy=${easy} onBefore=${stopAll} onClose=${() => setGameOpen(false)} award=${award} />` : null}
           ${views.beat && !(gameOpen && !origOn) ? html`<section className="beatcard" aria-label="Komp">
-            ${altOn && !origOn ? html`<p className="alt-now"><b>${CHORD_DB[chordAt(bars[barIdx] || bars[0], 0)].name}</b> ${(() => { const b = bars[barIdx] || bars[0], L = song0.alt.legend.find(([, k]) => String(song0.alt.pats[k]) === String(b.pat)); return L ? L[0] : ''; })()}</p>` : null}
-            <${BeatStrip} pattern=${(!origOn && bars[barIdx] && bars[barIdx].pat) || song.pattern} accents=${song.accents} cur=${playing === 'song' ? pos.step : -1} half=${pos.half || 0} count=${playing === 'song' && counting ? 1 : null} />
+            ${origOn ? html`<${BeatStrip} pattern=${song.pattern} accents=${song.accents} cur=${playing === 'song' ? pos.step : -1} half=${pos.half || 0} count=${playing === 'song' && counting ? 1 : null} />` : html`
+            <${KompList} allBars=${allBars} parts=${parts} pattern=${song.pattern} meter=${song.meter || 4} open=${kListOn} onToggle=${() => setKListOpen(!kListOn)}
+              sel=${songMode === 'ova' && loop ? loop.pi : -1} now=${partNow} onPick=${(pi) => { setKListOpen(false); pickPart(pi); }} />
+            <${KompMap} bars=${bars} from=${lineFrom} n=${lineN} title=${loop ? (loop.pi >= 0 ? loop.part : loop.part.replace(/^takt/, 'Takt')) : linePart ? linePart.name : song.title}
+              pattern=${song.pattern} accents=${song.accents} meter=${song.meter || 4} cur=${playing === 'song' ? barIdx : -1} start=${startBar}
+              step=${playing === 'song' ? pos.step : -1} half=${pos.half || 0} count=${playing === 'song' && counting ? 1 : null} onPick=${jumpBar}
+              legend=${altOn ? (pt) => { const L = song0.alt.legend.find(([, k]) => patKey(song0.alt.pats[k]) === patKey(pt)); return L ? L[0] : null; } : null} />`}
             ${origOn ? null : html`<label className="komp-row"><span>Komp</span><select value=${komp} onChange=${(e) => { if (playing) stopAll(); pickKomp(e.target.value); }} aria-label="Komp">
               ${Object.entries(KOMP_NAME).map(([k, l]) => html`<option key=${k} value=${k}>${l}${k === 'orig' ? (song0.strumSrc === 'orig' ? ' (som skivan)' : '') : ''}</option>`)}</select>
               ${KOMP_PICK[komp] ? html`<small>p = tummen, i m a = pek-, lång- och ringfingret</small>` : null}</label>`}

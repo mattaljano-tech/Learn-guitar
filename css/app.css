@@ -1881,6 +1881,39 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 .komp-row small{flex-basis:100%;font-size:12px}
 .beats.picks .pk-f{font-family:var(--f-mono);font-size:15px;font-weight:800;color:var(--text)}
 .beats.picks .beat.th .pk-f{color:var(--ember)}
+/* kompkartan: hela delens komp, en rad per mönster med takternas ackord ovanför (KompMap i latstegen.js) */
+.kmap{display:grid;gap:10px}
+.km-head{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:var(--muted)}
+.km-head>b{font-size:15px;font-weight:800;color:var(--text)}
+.km-cyc{display:inline-flex;align-items:baseline;gap:4px}
+.km-rows{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.km-row{display:grid;gap:6px;min-width:0;padding-left:10px;border-left:2px solid color-mix(in oklab,var(--line) 60%,transparent);transition:border-color var(--m-hover) var(--m-ease-color)}
+.km-row.on{border-left-color:var(--ember)}
+.km-bars{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.km-bar{min-height:30px;min-width:30px;padding:2px 6px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;transition:background-color var(--m-hover) var(--m-ease-color),color var(--m-hover) var(--m-ease-color)}
+.km-bar.next{color:var(--text)}
+.km-bar.cur{color:var(--ember);background:var(--surface-2);box-shadow:inset 0 -2px 0 var(--ember)}
+.km-bar.start{color:var(--text);box-shadow:inset 0 -2px 0 var(--line)}
+.km-x{margin-left:6px;font-size:13px;font-weight:800;color:var(--text)}
+.km-pos{margin-right:4px;font-size:12px;font-weight:700;color:var(--faint)}
+/* Kompet i låten: låtens mönster i kort form, tryck = loopa delen */
+.klist{margin-bottom:12px;padding-bottom:4px;border-bottom:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
+.kl-sum{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 0;border:0;background:transparent;text-align:left;color:var(--text);font:inherit}
+.kl-t{font-size:15px;font-weight:700;white-space:nowrap}
+.kl-n{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.kl-sum svg{flex:none;width:18px;height:18px;color:var(--muted);transition:transform var(--m-hover) var(--m-ease-out)}
+.klist.open .kl-sum svg{transform:rotate(180deg)}
+.kl-rows{list-style:none;margin:0 0 6px;padding:0;display:grid}
+.kl-row{display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr);gap:4px 14px;align-items:baseline;width:100%;min-height:40px;padding:8px 0;border:0;border-top:1px solid color-mix(in oklab,var(--line) 40%,transparent);background:transparent;text-align:left;font:inherit;color:var(--text)}
+.kl-name{font-size:14px;font-weight:700}
+.kl-row.now .kl-name,.kl-row[aria-pressed="true"] .kl-name{color:var(--ember)}
+.kl-pat{font-size:14px;color:var(--muted)}
+.km-mini{display:inline-flex;flex-wrap:wrap;gap:4px 14px;color:var(--text)}
+.km-mini-bar{display:inline-flex;gap:9px;font-size:15px;font-weight:800}
+.km-mini-bar+.km-mini-bar{padding-left:14px;border-left:1px solid var(--line)}
+.km-mini i{font-style:normal}
+.km-mini i.r{color:var(--faint);font-weight:600}
+@media (prefers-reduced-motion:reduce){.kl-sum svg,.km-row,.km-bar{transition:none}}
 .again{display:grid;gap:4px}
 .again-h{font-size:20px;font-weight:800;margin:0}
 .ladder-sec .row{gap:4px}
