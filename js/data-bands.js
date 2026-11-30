@@ -275,6 +275,308 @@ const SONG_BANDS = {
   // Blowin' in the Wind (The Freewheelin' Bob Dylan, 1963). Wikipedia: inspelad 9 juli 1962 i Columbias studio i New York,
   // producerad av John H. Hammond. Dylan ensam med akustisk gitarr och munspel: bandet är tyst.
   blowin: { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null },
+
+  // --- Del 2 (songs-2) ---
+
+  // Ring of Fire (Johnny Cash, 1963). Wikipedia: Columbia i Nashville 25 mars 1963, Don Law och Frank Jones; Cash lade till
+  // "mariachi-style horns" (trumpeter) efter en dröm, och Carter-systrarna sjunger stämmor. Tennessee Three (Marshall Grant bas,
+  // Luther Perkins boom-chick-gitarr, W.S. Holland trummor) är kända uppgifter. Boom-chick med borstar, växelbas, trumpetstötar i introt.
+  'ring-of-fire': { genre: 'country', variant: 'train', seed: 11, swing: 0.05,
+    drums: { kick: 'X.......X.......', snare: 'g.g.X.g.g.g.X.g.' }, kit: { snare: 'borste' }, vol: { snare: 0.55, kick: 0.6 },
+    bass: { inst: 'akustisk', pat: 'R.......L.......', patB: 'R.......5.......', vol: 0.8 }, keys: null,
+    gtr: { inst: 'ren', pat: '..s...s...s...s.', vol: 0.26 },
+    parts: { Intro: { e: 0.95, horns: { inst: 'blas', pat: 'S..S..S.D.......', vol: 0.45 } }, Vers: { e: 0.85 },
+      Refräng: { e: 0.95, horns: { inst: 'blas', pat: 'D...............', vol: 0.26 } } } },
+
+  // Rockin' in the Free World (Freedom, 1989; den elektriska versionen). Wikipedia (Freedom): Chad Cromwell trummor, Rick Rosas bas,
+  // Frank Sampedro gitarr, Ben Keith klaviatur på just den här låten; "hard rock, heartland rock". Rakt, drivande rockkomp,
+  // bas i åttondelar, en distad kompgitarr och en orgel långt bak.
+  'free-world': { genre: 'rock', variant: 'rock', seed: 12, swing: 0,
+    drums: { kick: 'X.....x.X.x.....', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.2 },
+    gtr: { inst: 'crunch', pat: 'D.d.D.d.D.d.D.d.', vol: 0.28 },
+    parts: { Intro: { e: 0.95, off: ['keys'] }, Vers: { e: 0.92 }, Refräng: { e: 1.08, drums: { hat: '', ride: 'X.x.X.x.X.x.X.x.' } },
+      Mellanspel: { e: 1.1 } } },
+
+  // Dreams (Rumours, Fleetwood Mac, 1977). Wikipedia: Mick Fleetwood trummor och congas (lågt i mixen, in en bit in i första versen),
+  // John McVie bas, Christine McVie Rhodes, orgel och vibrafon, Buckingham gitarrer; "simple, precise bass-drums line", en
+  // åtta takters trumloop. Torr, exakt hi-hat i åttondelar, pulserande åttondelsbas, mjukt Rhodes.
+  dreams: { genre: 'rock', variant: 'pop', seed: 13, swing: 0, fills: 8,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.ox', clap: '', tamb: '' }, vol: { hat: 0.4 },
+    bass: { inst: 'rund', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: { inst: 'rhodes', pat: 'd.......d.......', vol: 0.3 },
+    parts: { 'Vers#1': { e: 0.9 }, Vers: { e: 0.92, perc: [{ kind: 'conga', ch: 'tumbao', pat: 'g.g.x.g.g.g.x.o.', vol: 0.22 }] },
+      Refräng: { e: 1.02, perc: [{ kind: 'conga', ch: 'tumbao', pat: 'g.g.x.g.g.g.x.o.', vol: 0.24 }] } } },
+
+  // Good Riddance (Time of Your Life) (Nimrod, 1997). Wikipedia: Billie Joe Armstrong akustisk gitarr och sång, stråkar arrangerade av
+  // David Campbell (Cavallo föreslog dem), ingen bas eller trummor. Din gitarr bär låten; stråkarna kommer i andra versen.
+  'good-riddance': { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null, fills: 0,
+    parts: { 'Vers#2': { keys: { inst: 'strak', pat: 'D.......D.......', vol: 0.32 } }, Refräng: { keys: { inst: 'strak', pat: 'D.......D.......', vol: 0.4 } },
+      Solo: { keys: { inst: 'strak', pat: 'D...d...D...d...', vol: 0.42 } }, 'Mellanspel#2': { keys: { inst: 'strak', pat: 'D.......D.......', vol: 0.34 } },
+      Avslut: { keys: { inst: 'strak', pat: 'D...............', vol: 0.36 } } } },
+
+  // Boulevard of Broken Dreams (American Idiot, 2004). Wikipedia: Mike Dirnt bas, Tré Cool trummor, Armstrong gitarr; "moderate midtempo",
+  // akustisk gitarr som driver, elgitarrens återkoppling från "Holiday". Introt är gitarren ensam, versen ett tungt men lugnt rockkomp,
+  // refrängen öppnar upp med distade gitarrer och crash/ride.
+  boulevard: { genre: 'rock', variant: 'rock', seed: 14, swing: 0,
+    drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, drumsB: { kick: 'X.....x.X.x.....' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, 'Vers#1': { e: 0.88 }, Vers: { e: 0.92 },
+      Refräng: { e: 1.1, drums: { hat: '', ride: 'X.x.X.x.X.x.X.x.' }, gtr: { inst: 'crunch', pat: 'D.......D.......', vol: 0.32 } } } },
+
+  // Mad World (Gary Jules och Michael Andrews, 2001). Wikipedia: "only a set of piano chords, a mellotron imitating a cello,
+  // very light touches of electric piano", lite vocoder i refrängen. Inga trummor: pianoackord, cello under, ett svagt Rhodes i refrängen.
+  'mad-world': { genre: 'rock', variant: 'rock', drumsOnly: true, fills: 0,
+    bass: { inst: 'cello', pat: 'R.......R.......', vol: 0.6 }, keys: { inst: 'piano', pat: 'D...d...d...d...', vol: 0.5 },
+    parts: { Intro: { off: ['bass'] }, Refräng: { horns: { inst: 'rhodes', pat: 'd.......d.......', vol: 0.18 } } } },
+
+  // Viva la Vida (2008). Wikipedia: byggd kring en loopad stråksektion (Davide Rossi) och ett bearbetat piano, sedan läggs lager på;
+  // Will Champion trummor och slagverk, Guy Berryman bas, Brian Eno kyrkklocka; 138 BPM. Stråkarna hugger på slagen, en djup
+  // bastrumma (som en puka) på alla slag i versen, i refrängen även virvel och åttondelsbas.
+  'viva-la-vida': { genre: 'rock', variant: 'rock', seed: 15, swing: 0, fills: 0,
+    drums: { kick: 'x...x...x...x...', snare: '', hat: '' }, kit: { kick: 'djup' },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.8 }, keys: { inst: 'strak', pat: 'S...S.s.S...S.s.', vol: 0.55 },
+    horns: { inst: 'piano', pat: 'd...d...d...d...', vol: 0.28 },
+    parts: { Intro: { off: ['drums', 'bass', 'horns'] }, 'Vers#1': { e: 0.9 },
+      Refräng: { e: 1.08, drums: { kick: 'X...X...X...X...', snare: '....x.......x...' }, bass: { pat: 'R.R.R.R.R.R.R.R.' } }, Avslut: { e: 0.9, off: ['drums'] } } },
+
+  // Chasing Cars (Eyes Open, 2006). Wikipedia: "sparse guitars" och ett "ever-building crescendo"; Nathan Connolly gitarr,
+  // Paul Wilson bas, Jonny Quinn trummor, Tom Simpson klaviatur. Elgitarren pulserar i åttondelar, basen kommer i första refrängen,
+  // trummorna i andra versen och hela bandet i sista refrängen.
+  'chasing-cars': { genre: 'rock', variant: 'rock', seed: 16, swing: 0, fills: 0,
+    drums: { kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.75, len: 'kort' }, keys: { inst: 'strak', pat: 'D.......D.......', vol: 0.26 },
+    gtr: { inst: 'ren', pat: 's.s.s.s.s.s.s.s.', vol: 0.26 },
+    parts: { Intro: { off: ['drums', 'bass', 'keys'] }, 'Vers#1': { off: ['drums', 'bass', 'keys'] }, 'Refräng#1': { off: ['drums'], e: 0.8, keys: { vol: 0.2 }, bass: { vol: 0.45 } },
+      'Vers#2': { off: ['snare', 'hat'], e: 0.95, bass: { vol: 0.6 } }, 'Refräng#2': { e: 1.15 } } },
+
+  // Fix You (X&Y, 2005). Wikipedia: börjar som en "hushed electric organ ballad", sedan akustisk gitarr och piano, stråkar i de första
+  // refrängerna; bryggan "expands into a blend of piano, electric and bass guitar, drums"; slutar med långsamma pianotoner; 69 BPM.
+  // Champion trummor, Berryman bas, Buckland gitarr. Orgeln bär, trummor, bas och elgitarr bara i mellandelen.
+  'fix-you': { genre: 'rock', variant: 'rock', seed: 17, swing: 0, drumsOnly: true, bass: null, fills: 0,
+    keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.42 },
+    parts: { 'Refräng#1': { horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.3 } }, 'Vers#2': { horns: { inst: 'piano', pat: 'd...d...d...d...', vol: 0.32 } },
+      'Refräng#2': { horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.34 } },
+      Mellandel: { e: 1.12, drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, fills: 'del',
+        bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85 }, horns: { inst: 'piano', pat: 'D...D...D...D...', vol: 0.36 },
+        gtr: { inst: 'crunch', pat: 'D.......D.......', vol: 0.26 } },
+      'Refräng#3': { e: 0.85, keys: { inst: 'piano', pat: 'd.......d.......', vol: 0.4 } } } },
+
+  // Losing My Religion (Out of Time, 1991). Wikipedia: Peter Buck mandolin (riffet), Peter Holsapple akustisk gitarr, Mike Mills bas,
+  // Bill Berry trummor och slagverk, stråkar arrangerade av Mark Bingham (Atlanta Symphony Orchestra). Stadigt, lätt komp, melodisk
+  // bas i åttondelar, stråkar som sveper in i refrängen och mellandelen.
+  'losing-religion': { genre: 'rock', variant: 'rock', seed: 18, swing: 0,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' }, vol: { hat: 0.38 },
+    perc: [{ kind: 'shaker', pat: 'o.x.o.x.o.x.o.x.', vol: 0.22 }],
+    bass: { inst: 'rund', pat: 'R.R.R...R.R.5...', vol: 0.85, len: 'kort' }, keys: null,
+    parts: { Intro: { e: 0.88, off: ['drums', 'perc'] }, Vers: { e: 0.92 }, Refräng: { e: 1.05, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.3 } },
+      Mellandel: { e: 1.08, horns: { inst: 'strak', pat: 'D...d...D...d...', vol: 0.36 } } } },
+
+  // More Than Words (Pornograffitti, Extreme, 1990). Wikipedia: "just two voices and a single acoustic guitar".
+  // Bandet är tyst – din gitarr är hela låten.
+  'more-than-words': { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null, fills: 0 },
+
+  // With or Without You (The Joshua Tree, 1987). Wikipedia: 110 BPM; en gles åttondelstakt (Enos DX7-trummor genom en förstärkare),
+  // Adam Claytons bas i åttondelar med bastrumman, Mullens riktiga trummor kommer senare, Infinite Guitar med långa toner; klimax med
+  // sextondelar på cymbaler och tamburin, sedan tillbaka till lugnt. Låg pulserande bas, hållen orgel som ersätter de ändlösa gitarrtonerna.
+  'with-or-without': { genre: 'rock', variant: 'rock', seed: 19, swing: 0, fills: 0,
+    drums: { kick: 'x.......x.......', snare: '', hat: 'o.o.o.o.o.o.o.o.' }, vol: { hat: 0.35 },
+    bass: { inst: 'rund', pat: 'R.R.R.R.R.R.R.R.', vol: 0.75, len: 'kort' }, keys: null,
+    parts: { Intro: { e: 0.75 }, 'Vers#1': { e: 0.82 }, 'Refräng#1': { e: 0.92, horns: { inst: 'orgel', pat: 'D...............', vol: 0.22 } },
+      'Vers#2': { e: 0.98, drums: { kick: 'X.......X.......', snare: '....x.......x...' }, horns: { inst: 'orgel', pat: 'D...............', vol: 0.22 } },
+      'Refräng#2': { e: 1.05, drums: { kick: 'X.......X.......', snare: '....X.......X...' }, horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.26 } },
+      Brygga: { e: 1.2, drums: { kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'xoxoxoxoxoxoxoxo' }, fills: 'del',
+        perc: [{ kind: 'tamb', pat: 'oxoxoxoxoxoxoxox', vol: 0.3 }], horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.3 } },
+      'Refräng#3': { e: 0.85, drums: { kick: 'x.......x.......' }, horns: { inst: 'orgel', pat: 'D...............', vol: 0.2 } } } },
+
+  // One (Achtung Baby, 1991). Wikipedia: rockballad i 4/4, 91 BPM, "builds with the stately grandeur of a Roy Orbison ballad";
+  // Eno skalade bort den akustiska gitarren. Clayton bas, Mullen trummor. Introt är the Edges gitarr ensam, sedan ett lugnt komp
+  // med mjuk virvel som växer mot mellandelen och sista refrängen.
+  'one-u2': { genre: 'rock', variant: 'rock', seed: 20, swing: 0.08,
+    drums: { kick: 'X.....x.X.......', snare: '....x.......x...', hat: 'x.o.x.o.x.o.x.o.' }, vol: { hat: 0.38 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, 'Vers#1': { e: 0.85, off: ['snare'] }, Refräng: { e: 1.02 },
+      Mellandel: { e: 1.1, drums: { snare: '....X.......X...' } }, 'Refräng#3': { e: 1.12, drums: { snare: '....X.......X...' } } } },
+
+  // Summer of '69 (Reckless, 1984). Wikipedia: Keith Scott lead, Dave Taylor bas, Pat Steward trummor, Jim Vallance slagverk,
+  // Tommy Mandel klaviatur; "high-energy", tjockt överdubbat gitarrljud. Gitarren ensam i introt, dämpade åttondelar i versen,
+  // rakt rockkomp och orgel under refrängen.
+  'summer-69': { genre: 'rock', variant: 'rock', seed: 21, swing: 0,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: null,
+    gtr: { inst: 'crunch', pat: 'd.d.d.d.d.d.d.d.', vol: 0.28 },
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.92 }, Förrefräng: { e: 1 },
+      Refräng: { e: 1.1, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.22 }, gtr: { pat: 'D.......D...D...' },
+        perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.28 }] },
+      Mellandel: { e: 0.98, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.22 } } } },
+
+  // Otherside (Californication, 1999). Wikipedia: Chad Smith trummor, shaker och koskälla, Flea bas, Frusciante gitarr.
+  // Rakt, lugnt komp med shaker, Fleas melodiska bas, en distad gitarr i mellandelen.
+  otherside: { genre: 'rock', variant: 'rock', seed: 22, swing: 0.05,
+    drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, vol: { hat: 0.4 },
+    perc: [{ kind: 'shaker', pat: 'o.x.o.x.o.x.o.x.', vol: 0.26 }],
+    bass: { inst: 'rund', pat: 'R...R.5.8...5.R.', vol: 0.9 }, keys: null,
+    parts: { Intro: { e: 0.9, off: ['perc'] }, Vers: { e: 0.92 }, Refräng: { e: 1.05 },
+      Mellandel: { e: 1.12, gtr: { inst: 'crunch', pat: 'D.......D.......', vol: 0.3 }, perc: [{ kind: 'cowbell', pat: 'x...x...x...x...', vol: 0.2 }] } } },
+
+  // Save Tonight (Desireless, Eagle-Eye Cherry, 1997). Wikipedia: Mattias Torell akustisk och elgitarr, Klas Åhlund elgitarr,
+  // Elias Modig bas, Magnus Persson trummor; Billboard: "strumming acoustic guitars and prickly electric licks". Rakt popkomp,
+  // bas som rör sig, tamburin; formen är en enda del, så fill var 8:e takt.
+  'save-tonight': { genre: 'rock', variant: 'rock', seed: 23, swing: 0, fills: 8,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    perc: [{ kind: 'tamb', pat: '..o...o...o...o.', vol: 0.24 }],
+    bass: { inst: 'mjuk', pat: 'R.....R.R...5...', vol: 0.85 }, keys: null,
+    parts: { 'Hela låten': { e: 1 } } },
+
+  // Don't Look Back in Anger ((What's the Story) Morning Glory?, Oasis, 1996). Wikipedia: Bonehead piano (introt liknar "Imagine"),
+  // kompgitarr, mellotron och Hammond, Guigsy bas, Alan White trummor, Liam tamburin, Noel lead och akustisk gitarr.
+  // Pianot ensamt i introt, sedan rakt komp med orgel; tamburin från förrefrängen, mellotronstråkar och elgitarr i refrängen.
+  'dont-look-back': { genre: 'rock', variant: 'rock', seed: 24, swing: 0,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.45 },
+    horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.24 },
+    parts: { Intro: { off: ['drums', 'bass', 'horns'] }, Vers: { e: 0.9 },
+      Förrefräng: { e: 1, perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.3 }] },
+      Refräng: { e: 1.1, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.36 }, gtr: { inst: 'crunch', pat: 'D.......D.......', vol: 0.26 },
+        perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.3 }] } } },
+
+  // Hey, Soul Sister (Save Me, San Francisco, Train, 2009). Wikipedia: byggd på Espen Linds ukulelemönster, "bouncy", folk rock-rötter;
+  // Martin Terefe med flera producerade (resten av sättningen står inte). Ukulelen = din gitarr. Introt bara den, sedan ett studsigt,
+  // lätt komp med handklapp, shaker och rund bas.
+  'hey-soul-sister': { genre: 'rock', variant: 'pop', seed: 25, swing: 0.15,
+    drums: { kick: 'X.......X.x.....', snare: '....x.......x...', clap: '....x.......x...', hat: 'o.x.o.x.o.x.o.x.', tamb: '' }, vol: { hat: 0.35 },
+    perc: [{ kind: 'shaker', pat: 'g.o.g.o.g.o.g.o.', vol: 0.26 }],
+    bass: { inst: 'rund', pat: 'R.....R.R.....5.', vol: 0.85 }, keys: null,
+    parts: { Intro: { off: ['drums', 'perc', 'bass'] }, 'Vers#1': { e: 0.88, off: ['snare', 'clap'] }, Refräng: { e: 1.08 }, Efterrefräng: { e: 1 } } },
+
+  // Counting Stars (Native, OneRepublic, 2013). Wikipedia: "folk pop", "indigenous folk sound", 107,6 → 122 BPM, harpa;
+  // Ryan Tedder och Noel Zancanella producerade. Akustisk gitarr först, sedan lätt hi-hat, bastrumma på alla slag i förrefrängen
+  // och full refräng med handklapp och tung bas.
+  'counting-stars': { genre: 'rock', variant: 'pop', seed: 26, swing: 0.05,
+    drums: { kick: 'X...X...X...X...', snare: '....X.......X...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tamb: '' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.9, len: 'kort' }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.88, off: ['snare', 'clap', 'kick'], perc: [{ kind: 'shaker', pat: 'o.x.o.x.o.x.o.x.', vol: 0.26 }],
+        bass: { pat: 'R.......R.......' } },
+      Förrefräng: { e: 0.98, off: ['snare', 'hat'] }, Refräng: { e: 1.15 }, Brygga: { e: 0.9, off: ['kick'] } } },
+
+  // Wake Me Up (True, Avicii, 2013). Wikipedia: Mike Einziger akustisk gitarr ("country-flecked guitar strums"), Peter Dyer klaviatur,
+  // folktronica, 124 BPM; låten började akustisk och blev en dansversion. Versen är gitarr med svag bastrumma och handklapp,
+  // refrängen fyra-på-golvet med öppen hi-hat på offbeat, pumpande syntbas och piano.
+  'wake-me-up': { genre: 'rock', variant: 'pop', seed: 27, swing: 0, fills: 0,
+    drums: { kick: 'X...X...X...X...', snare: '', clap: '....X.......X...', hat: '', ohat: '..x...x...x...x.', tamb: '' }, vol: { ohat: 0.4 },
+    bass: { inst: 'synt', pat: '..R...R...R...R.', vol: 0.8 }, keys: { inst: 'piano', pat: 'D...D...D...D...', vol: 0.32 },
+    parts: { Intro: { off: ['drums', 'bass', 'keys'] }, Vers: { e: 0.85, off: ['ohat', 'keys'], drums: { kick: 'x.......x.......' }, bass: { inst: 'mjuk', pat: 'R...............' } },
+      Refräng: { e: 1.12 } } },
+
+  // Riptide (Vance Joy, 2013). Wikipedia: Vance Joy skrev och producerade med trummisen Edwin White (John Castle extra produktion),
+  // 100 BPM. Ukulelen = din gitarr. Introt bara den, sedan ett studsigt komp med bastrumma och virvel, rund bas, tamburin i refrängen;
+  // bryggan glesare.
+  riptide: { genre: 'rock', variant: 'rock', seed: 28, swing: 0.1,
+    drums: { kick: 'X.......X.x.....', snare: '....x.......x...', hat: 'o.o.o.o.o.o.o.o.' }, vol: { hat: 0.35 },
+    bass: { inst: 'rund', pat: 'R.....R.R...5...', vol: 0.85 }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, 'Vers#1': { e: 0.85, off: ['hat'] }, Refräng: { e: 1.08, perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.28 }] },
+      Brygga: { e: 0.85, off: ['hat', 'snare'] } } },
+
+  // Island in the Sun (Weezer, 2001). Wikipedia: Patrick Wilson trummor, Mikey Welsh bas, Brian Bell gitarr, 114 BPM, "so laid back
+  // it's practically catatonic". Lugnt, avslappnat komp, en ren elgitarr på offbeat, handklapp i bryggan ("hip hip").
+  'island-in-the-sun': { genre: 'rock', variant: 'rock', seed: 29, swing: 0.1,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' }, vol: { hat: 0.38, snare: 0.75 },
+    bass: { inst: 'rund', pat: 'R.......R...5...', vol: 0.85 }, keys: null,
+    gtr: { inst: 'ren', pat: '..s...s...s...s.', vol: 0.26 },
+    parts: { Vers: { e: 0.92 }, Refräng: { e: 1.02 }, Brygga: { e: 1, drums: { clap: '....X.......X...' } } } },
+
+  // Fast Car (Tracy Chapman, 1988). Wikipedia: Chapman akustisk och elgitarr, Denny Fongheiser trummor, Larry Klein bas,
+  // Ed Black pedal steel; "subtle folk-rock". Gitarriffet ensamt i introt, sedan mjuk bastrumma och kantslag, rund bas,
+  // full virvel först i refrängen.
+  'fast-car': { genre: 'rock', variant: 'rock', seed: 30, swing: 0,
+    drums: { kick: 'X.......X.x.....', snare: '....x.......x...', hat: 'x.o.x.o.x.o.x.o.' }, kit: { snare: 'kant' }, vol: { hat: 0.35, kick: 0.8 },
+    bass: { inst: 'rund', pat: 'R.......R...5...', vol: 0.85 }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.88 }, Brygga: { e: 0.95 }, Refräng: { e: 1.08, kit: { snare: '' } } } },
+
+  // Times Like These (One by One, Foo Fighters, 2003). Wikipedia: Grohl sång och kompgitarr, Shiflett lead, Mendel bas, Hawkins trummor,
+  // 145 BPM, introt i 8/4 och 7/4 (här förenklat till 4/4). Gitarren ensam i introt, rakt rockkomp med åttondelsbas, ride i refrängen.
+  'times-like-these': { genre: 'rock', variant: 'rock', seed: 31, swing: 0,
+    drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: null,
+    gtr: { inst: 'crunch', pat: 'D.d.D.d.D.d.D.d.', vol: 0.26 },
+    parts: { Intro: { off: ['drums', 'bass', 'gtr'] }, Vers: { e: 0.92 },
+      Refräng: { e: 1.12, drums: { hat: '', ride: 'X.x.X.x.X.x.X.x.' } } } },
+
+  // Best of You (In Your Honor, Foo Fighters, 2005). Wikipedia: Grohl sång och kompgitarr, Shiflett lead, Mendel bas, Hawkins trummor;
+  // "a rhythm that we'd never really used", Grohl skriker hela vägen. Grohl ensam i första versen, sedan bastrumma på alla slag,
+  // virvel på 2 och 4, åttondelsbas och distade gitarrer.
+  'best-of-you': { genre: 'rock', variant: 'rock', seed: 32, swing: 0,
+    drums: { kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.9, len: 'kort' }, keys: null,
+    gtr: { inst: 'crunch', pat: 'D.d.D.d.D.d.D.d.', vol: 0.3 },
+    parts: { 'Vers#1': { off: ['drums', 'bass', 'gtr'] }, Förrefräng: { e: 1 }, Refräng: { e: 1.15, drums: { hat: '', ride: 'X.x.X.x.X.x.X.x.' } },
+      Mellandel: { e: 0.92, off: ['gtr'] } } },
+
+  // Home (Echoes, Silence, Patience & Grace, Foo Fighters, 2007). Wikipedia (albumet): Grohl spelar piano på "Home".
+  // Låten är i 3/4 och spelar tills vidare stilkompet (låtarnas band stöder bara 4/4), så den har inget band här.
+
+  // These Days (Wasting Light, Foo Fighters, 2011). Wikipedia: Butch Vig producerade; bandet Grohl, Hawkins, Mendel, Shiflett, Smear.
+  // (Sidan säger inget om sättningen på just den här låten; dynamiken är egen beskrivning.) Lugna verser med ren gitarr och
+  // sparsamma trummor, förrefrängen bygger, refrängen exploderar med ride, distade gitarrer och åttondelsbas.
+  'these-days': { genre: 'rock', variant: 'rock', seed: 33, swing: 0,
+    drums: { kick: 'X.......X.......', snare: '....x.......x...', hat: 'x.o.x.o.x.o.x.o.' }, vol: { hat: 0.38 },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.8 }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.85, off: ['snare'] },
+      Förrefräng: { e: 1, drums: { kick: 'X.....x.X.x.....', snare: '....X.......X...' }, bass: { pat: 'R.R.R.R.R.R.R.R.', len: 'kort' } },
+      Refräng: { e: 1.18, drums: { kick: 'X.....x.X.x.....', snare: '....X.......X...', hat: '', ride: 'X.x.X.x.X.x.X.x.' },
+        bass: { pat: 'R.R.R.R.R.R.R.R.', len: 'kort' }, gtr: { inst: 'crunch', pat: 'D.d.D.d.D.d.D.d.', vol: 0.32 } } } },
+
+  // Someone Like You (21, Adele, 2011). Wikipedia: "Accompanied only by a piano" (Dan Wilson), BBC: "just voice and piano", 67,5 BPM.
+  // Bara pianot, som bryter ackorden i åttondelar.
+  'someone-like-you': { genre: 'rock', variant: 'rock', drumsOnly: true, bass: null, fills: 0,
+    keys: { inst: 'piano', pat: 'D.d.d.d.D.d.d.d.', vol: 0.42 },
+    parts: { Vers: { e: 0.9 }, Refräng: { e: 1.05 }, Mellandel: { e: 1.08 } } },
+
+  // Hello (25, Adele, 2015). Wikipedia: soulig pianoballad, 79 BPM; Greg Kurstin piano, trummor, bas, gitarr och klaviatur
+  // (Adele trummor också); refrängen är "a very luscious wall of sound" med körer, piano och trummor. Pianot ensamt i versen,
+  // tunga trummor och bas i refrängen.
+  'hello-adele': { genre: 'rock', variant: 'rock', seed: 34, swing: 0, kit: { kick: 'djup' },
+    drums: { kick: 'X.......X..x....', snare: '....X.......X...', hat: 'o.o.o.o.o.o.o.o.' }, vol: { hat: 0.3 },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.9 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.5 },
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { off: ['drums', 'bass'], e: 0.9 },
+      Förrefräng: { e: 0.95, off: ['snare', 'hat'], drums: { kick: 'x.......x.......' } },
+      Refräng: { e: 1.15, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.22 } }, Mellandel: { e: 1.18 } } },
+
+  // Rolling in the Deep (21, Adele, 2011). Wikipedia: Neil Cowley piano, Leo Taylor trummor, Paul Epworth bas, gitarrer och slagverk;
+  // "stroked acoustic guitar" i början och "martial beats, pounding piano keys", "stomping, hand-clapping climax", 105 BPM.
+  // Gitarren ensam i introt, bastrumma på alla slag i versen, hamrande piano i förrefrängen, full refräng med handklapp.
+  'rolling-deep': { genre: 'rock', variant: 'rock', seed: 35, swing: 0, kit: { kick: 'djup' },
+    drums: { kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', clap: '....X.......X...' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.9, len: 'kort' }, keys: { inst: 'piano', pat: 'D.d.D.d.D.d.D.d.', vol: 0.42 },
+    parts: { Intro: { off: ['drums', 'bass', 'keys'] }, Vers: { e: 0.9, off: ['snare', 'hat', 'clap', 'keys', 'bass'] },
+      'Vers#2': { on: ['bass'] }, Förrefräng: { e: 1, off: ['clap'] }, Refräng: { e: 1.15 },
+      Brygga: { e: 0.92, off: ['hat', 'keys', 'snare'] } } },
+
+  // Californication (1999). Wikipedia: Frusciante gitarrer (plock och slag), Flea bas, Chad Smith trummor, Greg Kurstin klaviatur;
+  // huvudriffet är "a sparse combination of guitar and bass notes". Gitarr och bas i introt, lugnt, avslappnat komp, distad gitarr
+  // i refrängen.
+  californication: { genre: 'rock', variant: 'rock', seed: 36, swing: 0.05,
+    drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, vol: { hat: 0.38 },
+    bass: { inst: 'rund', pat: 'R.......R.5.....', vol: 0.85 }, keys: null,
+    parts: { Intro: { off: ['drums'] }, Vers: { e: 0.9 }, Förrefräng: { e: 1 },
+      Refräng: { e: 1.1, gtr: { inst: 'crunch', pat: 'D.......D.......', vol: 0.3 } }, Mellanspel: { e: 1 } } },
+
+  // Om (Om!, Niklas Strömstedt, 1990). Wikipedia: producerad och arrangerad av Strömstedt och Bernard Löhr; sättningen står inte.
+  // Egen beskrivning: svensk pop runt 1990 med trummor, elbas, piano och en klaviaturmatta (orgel är närmast). Formen är en enda del,
+  // så fill var 8:e takt.
+  'om-stromstedt': { genre: 'rock', variant: 'pop', seed: 37, swing: 0, fills: 8,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', clap: '', tamb: '' },
+    bass: { inst: 'rund', pat: 'R.....R.R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D.....d.D.......', vol: 0.36 },
+    horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.18 } },
+
+  // Jag kommer (Satan i gatan, Veronica Maggio, 2011). Wikipedia: Christian Walz producerade; "pop rock" med "guitars, drums,
+  // a distorted synthesizer melody and looped background vocals", distad beat. Drivande poprock: rak takt, åttondelsbas (syntbas),
+  // elgitarr i refrängen.
+  'jag-kommer': { genre: 'rock', variant: 'rock', seed: 38, swing: 0,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'synt', pat: 'R.R.R.R.R.R.R.R.', vol: 0.5 }, keys: null,
+    vol: { hat: 0.4, kick: 0.85 },
+    parts: { Vers: { e: 0.85, perc: [{ kind: 'tamb', pat: '..o...o...o...o.', vol: 0.22 }] },
+      Refräng: { e: 1, drums: { kick: 'X...X...X...X...' }, gtr: { inst: 'crunch', pat: 'D.d.D.d.D.d.D.d.', vol: 0.24 } } } },
 };
 
 // lägg banden på låtarna: song.band = { style: det gamla stilkompet, ...bandet }
