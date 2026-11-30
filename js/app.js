@@ -1477,7 +1477,10 @@ function App() {
           elbas, funkbas och kontrabas Karoryfer Samples (Swagbass, Growlybass, Meatbass, CC0) · flygel Salamander Grand Piano v3 av Alexander Holm (CC BY 3.0) ·
           elpiano jRhodes3d av Jeffrey Learman (CC BY 4.0, github.com/sfzinstruments/jlearman.jRhodes3d) · orgel och clavinet FluidR3_GM av Frank Wen (CC BY 3.0) ·
           trumpet, trombon och tenorsax Versilian Studios (VSCO 2 CE och VCSL, CC0) · nylongitarr, elgitarr, harmonium, fiol och cello tonejs-instruments av Nicholaus P. Brosowsky (CC BY 3.0) ·
-          trummor Pearl Master Studio av enoe (CC BY 3.0), AVL Drumkits av Glen MacArthur (CC BY-SA 3.0) och OLPC Berklee Sound Library (CC BY 3.0). Mer i README.</small></details>
+          orgel renderad med setBfree (Robin Gareus m.fl.; programmet GPL-2, tonerna fria) · Wurli Wurlitzer EP200 av Greg Sullivan (CC BY 3.0) · upright Yamaha upright ur VCSL, Versilian Studios (CC0) ·
+          barytonsax Karoryfer Bear Sax (CC0) · tenorsax MTG Solo Saxophones av kinwie, inspelningar MTG/UPF via Freesound (CC BY 4.0) ·
+          trummor Karoryfer Big Rusty Drums (CC0) och Virtuosity Drums av Versilian Studios (CC0) · slagverk Virtuosity Drums (CC0) och Dim Cabasa av kinwie, spelad av Dimas Syah (CC BY 4.0) ·
+          reservtrummor Pearl Master Studio av enoe (CC BY 3.0), AVL Drumkits av Glen MacArthur (CC BY-SA 3.0) och OLPC Berklee Sound Library (CC BY 3.0). Mer i README och LICENSER.md.</small></details>
       </div></div>` : null}
     ${modal ? html`<${NewSong} easy=${easy} onClose=${() => setModal(false)} onSave=${(s) => { const list = [...custom, s]; setCustom(list); saveCustom(list); setModal(false); pickSong(s); }} />` : null}
   </div>`;

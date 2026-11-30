@@ -32,7 +32,7 @@ const GROOVE_GENRES = {
         tracks: { kick: 'X.....x.X.....x.', snare: 'x...X...x...X...', hat: 'o.o.o.o.o.o.o.o.', tamb: 'o.o.X.o.o.o.X.o.' },
         comp: [{ inst: 'piano', pat: 'D...D...D...D...', vol: 0.5 }] },
       { id: 'stax', name: 'Stax', bpm: [88, 108], w: 3, micro: { snare: 16 },
-        tracks: { kick: 'X......xX.......', snare: '....X..g....X...', hat: 'X.x.X.x.X.x.X.x.' },
+        tracks: { kick: 'X......xX.......', snare: '....X..g....X...', hat: 'X.x.X.x.X.x.X.x.', tamb: '....x.......x...' },
         B: { kick: 'X......xX.x...?.' },
         keys: [{ inst: 'orgel', pat: 'D.......D.......', vol: 0.45 }] },
     ],
@@ -77,13 +77,13 @@ const GROOVE_GENRES = {
     // MusicRadar: "How to program a typical one drop reggae beat and add fills".
     bpm: [66, 88], swing: [0.25, 0.6], swingUnit: 16, human: 0.3,
     micro: { rim: 6, hat: -3, comp: 4 }, loose: { hat: 4 },
-    kit: { kick: 'djup', hat: 'tight', ohat: 'tight' }, vol: { kick: 0.95, rim: 0.85, hat: 0.5, ohat: 0.45 },
+    kit: { kick: 'djup', hat: 'tight', ohat: 'tight' }, vol: { kick: 0.95, rim: 0.85, hat: 0.5, ohat: 0.45, shaker: 0.35 },
     variants: [
       { id: 'onedrop', name: 'One drop', bpm: [66, 80], w: 4,
-        tracks: { kick: '........X.......', rim: '........X.......', hat: 'o.x?o.x.o.x?o.x.', ohat: '................' },
+        tracks: { kick: '........X.......', rim: '........X.......', hat: 'o.x?o.x.o.x?o.x.', ohat: '................', shaker: 'g.o.g.o.g.o.g.o.' },
         B: { ohat: '..............o.', hat: 'o.x?o.x.o.x?o...' } },
       { id: 'rockers', name: 'Rockers', bpm: [70, 84], w: 3,
-        tracks: { kick: 'X.......X.......', rim: '........X.......', hat: 'xgxgxgxgxgxgxgxg' },
+        tracks: { kick: 'X.......X.......', rim: '........X.......', hat: 'xgxgxgxgxgxgxgxg', shaker: '..o...o...o...o.' },
         B: { kick: 'X.......X.....o.' } },
       { id: 'steppers', name: 'Steppers', bpm: [72, 88], w: 2,
         tracks: { kick: 'X...X...X...X...', rim: '........X.......', hat: 'o.x.o...o.x.o...', ohat: '......o.......o.' },
@@ -109,12 +109,12 @@ const GROOVE_GENRES = {
     // swingen följer tempot: kvot (lång:kort) från ca 2,6:1 vid 90 BPM till ca 1,6:1 vid 180 BPM
     swingAt: (bpm) => { const r = Math.max(1.4, 2.6 - (bpm - 90) * (1.0 / 90)); return Math.max(0.45, Math.min(1.3, (r / (r + 1) - 0.5) * 6)); },
     micro: { ride: 0, hat: 3, snare: 8, kick: 0, comp: 12, bass: -6 }, loose: { snare: 6 },
-    kit: { kick: 'djup', snare: 'full', hat: 'tight', ride: 'vanlig' }, vol: { kick: 0.55, snare: 0.6, hat: 0.5, ride: 0.6, sweep: 0.8 },
+    kit: { kick: 'djup', snare: 'full', hat: 'fot', ride: 'jazz' }, vol: { kick: 0.55, snare: 0.6, hat: 0.5, ride: 0.6, sweep: 0.8 },
     variants: [
       { id: 'swing', name: 'Swing med stockar', w: 3,
         tracks: { ride: 'x...X.o.x...X.o.', hat: '....x.......x...', kick: 'g...g...g...g...', snare: '......?.....?.?.' },
         B: { snare: '..g.......g...?.' } },
-      { id: 'brushes', name: 'Borstar', bpm: [72, 140], w: 3, kit: { snare: 'borste' },
+      { id: 'brushes', name: 'Borstar', bpm: [72, 140], w: 3, kit: { snare: 'borste', hat: 'fot', ride: 'borste' },
         tracks: { snare: 'o...x.g.o...x.g.', sweep: 'x.......x.......', hat: '....x.......x...', kick: 'g.......g.......' } },
     ],
     bass: ['W...W...W...W...'], bassCh: ['akustisk'], bassLen: 'lang', bassVol: 0.85, bassMax: 4,
@@ -133,10 +133,10 @@ const GROOVE_GENRES = {
     // ghost-slag på bastrumman). Gitarren efter João Gilbertos batida.
     bpm: [112, 140], swing: [0, 0.08], swingUnit: 16, human: 0.3,
     micro: { shaker: -3, hat: -2 }, loose: { shaker: 4 },
-    kit: { kick: 'djup', hat: 'tight' }, vol: { kick: 0.7, rim: 0.7, hat: 0.4, shaker: 0.45 },
+    kit: { kick: 'djup', hat: 'borste' }, vol: { kick: 0.7, rim: 0.7, hat: 0.4, shaker: 0.45, cabasa: 0.35 },
     variants: [
       { id: 'classic', name: 'Klassisk', w: 3,
-        tracks: { kick: 'x.....o.X.....o.', rim: 'x.....x.....x...', hat: 'x.o.x.o.x.o.x.o.' },
+        tracks: { kick: 'x.....o.X.....o.', rim: 'x.....x.....x...', hat: 'x.o.x.o.x.o.x.o.', cabasa: 'xgogxgogxgogxgog' },
         B: { rim: '....x.....x.....' } },
       { id: 'praia', name: 'Med shaker', w: 2,
         tracks: { kick: 'x.....o.X.....o.', rim: 'x.....x.....x...', shaker: 'xgogxgogxgogxgog' },
@@ -156,16 +156,16 @@ const GROOVE_GENRES = {
     // synkoperad bastrumma, backbeat på 2 och 4 med ghost notes runt omkring, "the one" betonad. Mönstren är inspirerade, inte avskrifter.
     bpm: [90, 112], swing: [0.05, 0.25], swingUnit: 16, human: 0.3,
     micro: { snare: 4, hat: -2 }, loose: { hat: 3 },
-    kit: { kick: 'tight', snare: 'tight', hat: 'tight', ohat: 'tight' }, vol: { kick: 0.9, snare: 0.85, hat: 0.5, ohat: 0.45 },
+    kit: { kick: 'tight', snare: 'tight', hat: 'tight', ohat: 'tight', conga: 'tumbao' }, vol: { kick: 0.9, snare: 0.85, hat: 0.5, ohat: 0.45, conga: 0.45 },
     variants: [
       { id: 'drummer', name: 'Funky drummer', w: 3,
         tracks: { kick: 'X.x.......x..x..', snare: '....X..g.g..X..g', hat: 'xoxoxoxoxoxoxoxo', ohat: '................' },
         B: { hat: 'xoxoxoxoxoxox.xo', ohat: '.............o..' } },
       { id: 'meters', name: 'New Orleans', w: 2,
-        tracks: { kick: 'X..x..x...x.....', snare: '....X..g.g.gX...', hat: 'x.o.x.o.x.o.x.o.' },
+        tracks: { kick: 'X..x..x...x.....', snare: '....X..g.g.gX...', hat: 'x.o.x.o.x.o.x.o.', conga: 'g.g.x.g.g.g.X.o.' },
         B: { kick: 'X..x..x...x..x..' } },
       { id: 'one', name: 'On the one', w: 2,
-        tracks: { kick: 'X......x..X.....', snare: '....X..g.?..X.g.', hat: 'XoxoXoxoXoxoXoxo' } },
+        tracks: { kick: 'X......x..X.....', snare: '....X..g.?..X.g.', hat: 'XoxoXoxoXoxoXoxo', conga: 'g.g.x.g.g.g.X.X.' } },
     ],
     bass: ['R..8..R...5.R.8.', 'R.xR..8.x.7..5..', 'R...x.R.8..7.5..'], bassCh: ['snartig', 'mjuk'], bassLen: 'kort', bassVol: 0.85,
     comp: [{ inst: 'ren', pat: 'x.xSx.x.x.xSx.x.', vol: 0.55, w: 3 }, { inst: 'ren', pat: '....S..S......S.', vol: 0.6, w: 2 }],
@@ -263,7 +263,7 @@ const GROOVE_GENRES = {
     // two-step/boom-chick med växelbas (grundton och kvint under) och upptakter mellan ackorden.
     bpm: [96, 132], swing: [0, 0.15], swingUnit: 16, human: 0.3,
     micro: { snare: 2 }, loose: { snare: 4 },
-    kit: { kick: 'djup', snare: 'borste', hat: 'tight' }, vol: { kick: 0.75, snare: 0.85, rim: 0.7, hat: 0.4, shaker: 0.4 },
+    kit: { kick: 'djup', snare: 'borste', hat: 'borste' }, vol: { kick: 0.75, snare: 0.85, rim: 0.7, hat: 0.4, shaker: 0.4 },
     variants: [
       { id: 'train', name: 'Train beat', w: 3,
         tracks: { kick: 'X.......X.......', snare: 'ogggXgggogggXggg' } },
@@ -284,12 +284,12 @@ const GROOVE_GENRES = {
     // ibland; koskällan spelar son-klaven 3-2 (X..X..X...X.X...). Tony Allen & Michael Veal, "Tony Allen: Master Drummer of Afrobeat" (2013).
     bpm: [100, 124], swing: [0.05, 0.2], swingUnit: 16, human: 0.3,
     micro: { hat: -3, snare: 5, cowbell: 0 }, loose: { hat: 3 },
-    kit: { kick: 'tight', snare: 'tight', hat: 'tight', ohat: 'tight' }, vol: { kick: 0.85, snare: 0.75, hat: 0.45, ohat: 0.45, cowbell: 0.35, shaker: 0.4 },
+    kit: { kick: 'tight', snare: 'tight', hat: 'tight', ohat: 'tight', conga: 'tumbao', agogo: 'hog' }, vol: { kick: 0.85, snare: 0.75, hat: 0.45, ohat: 0.45, cowbell: 0.35, shaker: 0.4, conga: 0.5, shekere: 0.4, agogo: 0.3 },
     variants: [
       { id: 'allen', name: 'Tony Allen', w: 3,
-        tracks: { kick: 'X......x..X..x..', snare: '..g.X.g...g.X..g', hat: 'xgxgxg.gxgxgxg.g', ohat: '......o.......o.', cowbell: 'X..x..x...x.x...' } },
+        tracks: { kick: 'X......x..X..x..', snare: '..g.X.g...g.X..g', hat: 'xgxgxg.gxgxgxg.g', ohat: '......o.......o.', cowbell: 'X..x..x...x.x...', conga: 'g.x.o.g.g.x.X.X.', shekere: 'x.o.x.o.x.o.x.o.' } },
       { id: 'lagos', name: 'Lagos', w: 2,
-        tracks: { kick: 'X..x......X..x..', snare: '....X..g.g..X...', hat: 'xgxgxgxgxgxgxgxg', shaker: 'x.o.x.o.x.o.x.o.', cowbell: 'X..x..x...x.x...' } },
+        tracks: { kick: 'X..x......X..x..', snare: '....X..g.g..X...', hat: 'xgxgxgxgxgxgxgxg', shaker: 'x.o.x.o.x.o.x.o.', cowbell: 'X..x..x...x.x...', conga: 'g.g.x.g.g.g.X.o.', agogo: '..x...x...x.x...' } },
     ],
     bass: ['R.....R.5..8.7.5', 'R..R..7.R...5.7.'], bassCh: ['mjuk'], bassLen: 'kort', bassVol: 0.85,
     comp: [{ inst: 'ren', pat: '..x.S..x..x.S..x', vol: 0.55, w: 2 }, { inst: 'ren', pat: '..S...S...S...S.', vol: 0.55, w: 1 }],
@@ -302,9 +302,11 @@ const GROOVE_GENRES = {
   },
 };
 // ordningen på padsen i Beatstudion (högst åtta)
-const GROOVE_PAD_ORDER = ['kick', 'snare', 'rim', 'clap', 'hat', 'ohat', 'ride', 'sweep', 'tamb', 'shaker', 'cowbell', 'wood'];
+// (nya röster läggs till sist, så att padsens id i befintliga komp och Överraska mig-koder inte flyttas)
+const GROOVE_PAD_ORDER = ['kick', 'snare', 'rim', 'clap', 'hat', 'ohat', 'ride', 'sweep', 'tamb', 'shaker', 'cowbell', 'wood', 'conga', 'bongo', 'agogo', 'cabasa', 'shekere', 'guiro', 'timbal', 'clave'];
 // grundnivå per röst när genren inte säger något annat
-const GROOVE_VOL = { kick: 0.9, snare: 0.8, rim: 0.75, clap: 0.6, hat: 0.55, ohat: 0.5, ride: 0.55, sweep: 0.7, tamb: 0.5, shaker: 0.5, cowbell: 0.4, wood: 0.5 };
+const GROOVE_VOL = { kick: 0.9, snare: 0.8, rim: 0.75, clap: 0.6, hat: 0.55, ohat: 0.5, ride: 0.55, sweep: 0.7, tamb: 0.5, shaker: 0.5, cowbell: 0.4, wood: 0.5,
+  conga: 0.5, bongo: 0.5, agogo: 0.35, cabasa: 0.4, shekere: 0.4, guiro: 0.4, timbal: 0.55, clave: 0.45 };
 // hur hårt varje tecken i ett trummönster slås, och hur ofta tecken med frågetecken kommer
 const GROOVE_VEL = { g: 0.22, o: 0.45, x: 0.75, X: 1, '?': 0.22, '*': 0.5 };
 const GROOVE_PROB = { '?': 0.5, '*': 0.5 };

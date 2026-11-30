@@ -103,28 +103,33 @@ function grBassHz(c, info, next, root, st, seed, bar, s) {
 // klaviaturens ackord: nära läge kring E4 som glider mjukt mellan ackorden (röstföring); septimackord utan grundton, med nia
 function grVoicing(info, inst, st) {
   if (!info) return null;
-  const ivs = info.sev ? (inst === 'orgel' || inst === 'blas' ? [0, info.third, info.fifth, info.sev] : [info.third, info.fifth, info.sev, 14]) : [0, info.third, info.fifth];
+  const ivs = info.sev ? (inst === 'orgel' || inst === 'blas' || inst === 'sax' ? [0, info.third, info.fifth, info.sev] : [info.third, info.fifth, info.sev, 14]) : [0, info.third, info.fifth];
   const c = st.vc || 64;
   const notes = [...new Set(ivs.map((iv) => { const pc = (info.pc + iv) % 12; let m = 60 + pc; while (m > c + 6) m -= 12; while (m <= c - 6) m += 12; return m; }))].sort((a, b) => a - b);
   const avg = notes.reduce((a, b) => a + b, 0) / notes.length;
   st.vc = Math.max(58, Math.min(68, c + (avg - c) * 0.3 + (64 - c) * 0.2));
   return notes.map((m) => 440 * Math.pow(2, (m - 69) / 12));
 }
-// ett ackordslag på gitarr, piano (flygel), elpiano (Rhodes), orgel, clavinet eller blås – alla med inspelade toner
-const GR_KEYS = ['piano', 'rhodes', 'orgel', 'clav', 'blas'];
+// ett ackordslag på gitarr, piano (flygel), upright, elpiano (Rhodes), Wurli, orgel, clavinet, blås eller sax – alla med inspelade toner.
+// Klaviaturinstrumenten står i KEY_VOICES (engine.js); ett nytt eller lokalt instrument behöver bara en rad där.
+const GR_KEYS = ['piano', 'upright', 'rhodes', 'wurli', 'orgel', 'clav', 'blas', 'sax'];
+const grIsKeys = (inst) => GR_KEYS.includes(inst) || !!(typeof KEY_VOICES !== 'undefined' && KEY_VOICES[inst]);
 function grComp(E, inst, sym, t, sd16, n, key, info, vel, st, s) {
   const S = sym.toUpperCase(), soft = sym !== S, v = vel * (soft ? 0.6 : 1) * (s % 4 === 0 ? 1 : 0.9);
+  // hur hårt ackordet slås (utan spårets volym): väljer styrkelagret i de nya instrumenten
+  const hit = (soft ? 0.45 : 0.85) * (s % 4 === 0 ? 1 : 0.93), layer = hit + (grHash(st.n || 0, s, 3, 901) - 0.5) * 0.1 >= 0.66 ? 2 : 1;
   const long = n * sd16 * 0.95, short = Math.max(0.07, Math.min(n, 2) * sd16 * 0.55);
-  if (GR_KEYS.includes(inst)) {
+  if (grIsKeys(inst)) {
     const fr = grVoicing(info, inst, st); if (!fr) return;
     const dur = S === 'S' || S === 'K' || S === 'X' ? short : long;
-    if (inst === 'orgel') { E.organ(fr, t, dur, v * 1.1); return; }
-    if (inst === 'blas') { E.horns(fr, t, S === 'D' ? Math.min(long, 0.5) : short + 0.06, v * 1.1); return; }
-    const set = { piano: 'flygel', rhodes: 'rhodes', clav: 'clav' }[inst]; if (!E.setReady(set)) return;
+    if (inst === 'orgel') { E.organ(fr, t, dur, v * 1.1, layer); return; }
+    if (inst === 'blas') { E.horns(fr, t, S === 'D' ? Math.min(long, 0.5) : short + 0.06, v * 1.1, hit); return; }
+    if (inst === 'sax') { E.saxes(fr, t, S === 'D' ? long : short + 0.05, v * 1.1, hit, S === 'D'); return; }
+    const kv = KEY_VOICES[inst], set = kv.set; if (!E.setReady(set)) return;
     // ackordet bryts lite som av en hand (lägsta tonen först); mjuka slag tar det mjuka lagret
-    const rh = inst === 'rhodes', cl = inst === 'clav', dest = rh ? E.rhodesIn() : null;
-    fr.forEach((f, i) => E.setNote(set, f, t + i * (rh ? 0.006 : cl ? 0.003 : 0.009), cl ? Math.min(dur, short + 0.05) : dur, v * (i === 0 ? 0.85 : 0.75) * (0.95 + grHash(st.n = (st.n || 0) + 1, i, 7, 900) * 0.1),
-      { gain: KEYS_GAIN[set], rel: rh ? 0.22 : cl ? 0.03 : 0.14, pan: cl ? -0.18 : 0.16, send: rh ? 0 : cl ? 0.2 : 0.35, dest }));
+    const dest = kv.bus === 'rhodes' ? E.rhodesIn() : kv.bus === 'wurli' ? E.wurliIn() : null, nu = ['upright', 'wurli'].includes(inst) || kv.hitLayer;
+    fr.forEach((f, i) => E.setNote(set, f, t + i * kv.spread, kv.short ? Math.min(dur, short + 0.05) : dur, v * (i === 0 ? 0.85 : 0.75) * (0.95 + grHash(st.n = (st.n || 0) + 1, i, 7, 900) * 0.1),
+      { gain: kv.gain, rel: kv.rel, pan: kv.pan, send: kv.send, dest, ...(nu ? { layer } : {}) }));
     return;
   }
   const gk = grBaseKey(key); if (!gk) return;
@@ -170,15 +175,15 @@ function grooveStep(b0, s, t, sd16, ctx = {}) {
     v *= vh(300 + pi);
     const tt = at((micro[p.kind] || 0) + jit(p.kind, 400 + pi));
     if (p.kind === 'sample') { const buf = typeof SMP_BUF !== 'undefined' && SMP_BUF[p.rec]; if (buf) E.sampleHit(buf, tt, v * (p.vol ?? 0.9), { semi: p.semi || 0, len: [0, 0.45, 0.18][p.lenI || 0] }); return; }
-    if (p.kind === 'sweep') { E.sweep(tt, sd16 * 7.5, v * (p.vol ?? 0.7)); return; }
-    E.drum(p.kind, tt, v * (p.vol ?? 0.85), p.ch || '', kit);
+    if (p.kind === 'sweep') { if (kit === 'elektronisk' || !E.sweepRec(tt, sd16 * 7.5, v * (p.vol ?? 0.7))) E.sweep(tt, sd16 * 7.5, v * (p.vol ?? 0.7)); return; }
+    E.drum(p.kind, tt, v * (p.vol ?? 0.85), p.ch || '', kit, v);
   });
   if (fill) for (const [kind, fs, fv, fch] of fill.ev) if (fs === s) {
     const pad = b.pads.find((p) => p.kind === kind), vol = pad ? pad.vol ?? 0.85 : GROOVE_VOL[kind] || 0.8;
-    E.drum(kind, at((micro[kind] || 0) + jit(kind, 500)), fv * vol * vh(501), fch || (pad && pad.ch) || '', kit);
+    E.drum(kind, at((micro[kind] || 0) + jit(kind, 500)), fv * vol * vh(501), fch || (pad && pad.ch) || '', kit, fv * vh(501));
   }
   // crash på ettan efter en fill
-  if (s === 0 && fillOn && bar > 0 && bar % F === 0) { const pf = fills[Math.floor(grHash(seed, bar - 1, 0, 77) * fills.length)]; if (pf && pf.crash) E.drum('crash', at(jit('crash', 502)), 0.5 * vh(503), '', kit); }
+  if (s === 0 && fillOn && bar > 0 && bar % F === 0) { const pf = fills[Math.floor(grHash(seed, bar - 1, 0, 77) * fills.length)]; if (pf && pf.crash) E.drum('crash', at(jit('crash', 502)), 0.5 * vh(503), (b.pads.find((p) => p.kind === 'crash') || {}).ch || (b.pads.some((p) => p.ch === 'borste') ? 'borste' : ''), kit, 0.65); }
   // basen
   const BB = useB ? b.bars.B : null, bass = (BB && BB.bass) || b.bass || [], c = bass[s], root = ctx.root || (info && info.hz);
   if (c && c !== '-' && root && !b.bassMute && !b.bassOff) {
@@ -201,6 +206,12 @@ function grooveStep(b0, s, t, sd16, ctx = {}) {
 // ladda det kompet behöver (trummor, bas, klaviatur och blås, elgitarrskank, egna ljud)
 function grPrep(b, E = engine) {
   E.loadDrums();
+  // trummorna och slagverket med de karaktärer kompet använder (pads, fills, crash), så att de finns redan vid första slaget
+  if ((b.kit || 'riktig') !== 'elektronisk') {
+    (b.pads || []).forEach((p) => p.kind !== 'sample' && E.wantDrum(p.kind, p.ch || ''));
+    (b.fills || []).forEach((f) => (f.ev || []).forEach(([k, , , fch]) => E.wantDrum(k, fch || ((b.pads || []).find((p) => p.kind === k) || {}).ch || '')));
+    E.wantDrum('crash', ''); if ((b.pads || []).some((p) => p.ch === 'borste')) E.wantDrum('crash', 'borste');
+  }
   [b.gtrTone, b.keysInst, b.bassCh || 'rund'].forEach((x) => x && E.wantInst(x));
   if (b.gtrTone === 'nylon') E.want('elgitarr');
   if (typeof loadBeatSamples === 'function') loadBeatSamples(b);

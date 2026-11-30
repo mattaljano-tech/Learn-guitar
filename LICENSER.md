@@ -11,7 +11,7 @@ Regler för nya tillägg:
 
 | Mapp / ljud | Källa | Licens | Kommersiellt? | Kontrollerad |
 |---|---|---|---|---|
-| audio/drums | se README | se README | kontrollera | – |
+| audio/drums (reserv) | se README | se README; AVL Drumkits är CC BY-SA 3.0 | kontrollera | – |
 | audio/nylon, harmonium, violin, cello, elgitarr | tonejs-instruments (N. Brosowsky) | CC BY 3.0 | ja, med attribution | 2026-11 |
 | audio/elbas | Karoryfer Swagbass | CC0 1.0 | ja | 2026-11-29 |
 | audio/funkbas | Karoryfer Growlybass | CC0 1.0 | ja | 2026-11-29 |
@@ -21,6 +21,14 @@ Regler för nya tillägg:
 | Orgel, clavinet | FluidR3_GM | MIT (Frank Wen) / CC BY 3.0 (gleitz) | ja, kontrollera attribution | 2026-11-29 |
 | Blås (trumpet, trombon) | VSCO 2 Community Edition | CC0 | ja | 2026-11-29 |
 | Tenorsax | VCSL | CC0 | ja | 2026-11-29 |
+| audio/trummor (trumset med borstar, velocity-lager) | [Karoryfer Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) (LICENSE i repot, commit f07ce00) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ja | 2026-11-30 |
+| audio/trummor/jazzride, audio/slagverk (conga, tumba, bongo, koskälla, agogo, cabasa, shaker, claves, guiro, tamburin, timbales) | [Versilian Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (LICENSE i repot, commit 9f04cf9) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ja | 2026-11-30 |
+| audio/slagverk/shekere (ersättning för shekere) | [kinwie Dim Cabasa](https://github.com/sfzinstruments/kinwie.dim-cabasa) (LICENSE i repot, commit 016457e) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | ja, med attribution (kinwie, spelad av Dimas Syah) | 2026-11-30 |
+| audio/b3 (orgel) | renderad med [setBfree](https://github.com/pantherb/setBfree) (commit 39a2106) som verktyg | programmet GPL-2 ([COPYING](https://github.com/pantherb/setBfree/blob/master/COPYING)); ingen setBfree-kod i appen, de renderade tonerna är ren syntes utan andras samplingar | ja | 2026-11-30 |
+| audio/barisax | [Karoryfer Bear Sax](https://github.com/sfzinstruments/karoryfer.bear-sax) (LICENSE + readme.txt, commit 7abb3c6) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ("Royalty-free for all commercial and non-commercial use") | ja | 2026-11-30 |
+| audio/tenorsax | [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) (kinwie, inspelningar av MTG/UPF via Freesound; LICENSE i repot, commit b494d25) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | ja, med attribution | 2026-11-30 |
+| audio/wurli | [Greg Sullivan E-Pianos, Wurlitzer EP200](https://github.com/sfzinstruments/GregSullivan.E-Pianos) (LICENSE i repot, commit 8c3e581) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | ja, med attribution | 2026-11-30 |
+| audio/upright | [VCSL, Upright Piano Yamaha](https://github.com/sgossner/VCSL) (LICENSE i repot, commit c1ea7bc) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ja | 2026-11-30 |
 
 Detaljer och fler kandidater: se README (avsnittet om `audio/`).
 

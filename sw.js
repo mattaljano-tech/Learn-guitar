@@ -1,11 +1,12 @@
 /* NylonGitarr Studio – service worker
    Höj VERSION när appen uppdateras, så hämtar telefonen den nya versionen. */
-const VERSION = 'v187';
+const VERSION = 'v188';
 const CACHE = 'nylongitarr-' + VERSION;
-// Handens klipp (hand/*.webm) och de inspelade instrumenten (bas, kontrabas, flygel, Rhodes, orgel, clavinet, blås) sparas
+// Handens klipp (hand/*.webm), de inspelade instrumenten (bas, kontrabas, flygel, upright, Rhodes, Wurli, orgel, clavinet, blås, sax)
+// och trummorna/slagverket med velocity-lager (audio/trummor, audio/slagverk) sparas
 // när de används första gången, i en egen cache som får ligga kvar när VERSION höjs
 const MEDIA = 'nylongitarr-media-v1';
-const INSTR = /\/audio\/(elbas|funkbas|kontrabas|flygel|rhodes|orgel|clav|trumpet|trombon|sax)\/[^/]+\.mp3$/;
+const INSTR = /\/audio\/(elbas|funkbas|kontrabas|flygel|upright|rhodes|wurli|orgel|b3|clav|trumpet|trombon|sax|barisax|tenorsax|trummor|slagverk)\/[^/]+\.mp3$/;
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/i18n-en.js',
   'js/base.js', 'js/data-chords.js', 'js/data-songs.js', 'js/components/song-library.js', 'js/engine.js', 'js/components/ui.js', 'js/components/rhythm.js', 'js/data-course.js', 'js/components/practice.js', 'js/components/riffs.js', 'js/components/jam.js', 'js/data-grooves.js', 'js/groove-engine.js', 'js/components/beats.js', 'js/components/play-along.js', 'js/components/hand.js', 'js/components/mic.js', 'js/components/recordings.js', 'js/components/settings.js', 'js/components/new-song.js', 'js/components/latstegen.js', 'js/components/repertoar.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo.png', 'icons/logo-dark.png',
