@@ -6,19 +6,24 @@ const PAD_KINDS = {
   b808: { name: '808-bas', ch: [['kort', 'Kort'], ['lang', 'Lång']] },
   rim: { name: 'Kant\u00adslag' },
   clap: { name: 'Hand\u00adklapp' },
-  hat: { name: 'Hi-hat', ch: [['tight', 'Tight'], ['luftig', 'Luftig']] },
-  ohat: { name: 'Öppen hi-hat', ch: [['tight', 'Kort'], ['luftig', 'Luftig']] },
+  hat: { name: 'Hi-hat', ch: [['tight', 'Tight'], ['luftig', 'Luftig'], ['borste', 'Borste'], ['fot', 'Fot']] },
+  ohat: { name: 'Öppen hi-hat', ch: [['tight', 'Kort'], ['luftig', 'Luftig'], ['borste', 'Borste']] },
   shaker: { name: 'Shaker' },
   cowbell: { name: 'Kos\u00adkälla' },
   tom: { name: 'Puka', ch: [['lag', 'Låg'], ['hog', 'Hög']] },
-  conga: { name: 'Conga', ch: [['lag', 'Låg'], ['hog', 'Hög'], ['oppen', 'Öppen']] },
+  conga: { name: 'Conga', ch: [['lag', 'Låg'], ['hog', 'Hög'], ['oppen', 'Öppen'], ['tumbao', 'Tumbao']] },
   bongo: { name: 'Bongo', ch: [['lag', 'Låg'], ['hog', 'Hög']] },
   tamb: { name: 'Tamburin' },
-  ride: { name: 'Ride', ch: [['vanlig', 'Vanlig'], ['klocka', 'Klocka']] },
-  crash: { name: 'Crash' },
+  ride: { name: 'Ride', ch: [['vanlig', 'Vanlig'], ['klocka', 'Klocka'], ['jazz', 'Jazz'], ['borste', 'Borste']] },
+  crash: { name: 'Crash', ch: [['vanlig', 'Vanlig'], ['borste', 'Borste']] },
   snap: { name: 'Finger\u00adknäpp' },
   wood: { name: 'Trä\u00adkloss', ch: [['lag', 'Låg'], ['hog', 'Hög']] },
   clave: { name: 'Clave' },
+  agogo: { name: 'Agogo', ch: [['lag', 'Låg'], ['hog', 'Hög']] },
+  cabasa: { name: 'Cabasa' },
+  shekere: { name: 'Shekere' },
+  guiro: { name: 'Guiro' },
+  timbal: { name: 'Timbales', ch: [['lag', 'Låg'], ['hog', 'Hög']] },
   sweep: { name: 'Borst\u00adsvep' },
   sample: { name: 'Eget ljud' },
 };
@@ -28,7 +33,8 @@ const DRUM_FILES = {
   rim: { _: 'rim' }, clap: { _: 'clap' }, hat: { _: 'hat', luftig: 'hat-semi' }, ohat: { _: 'ohat', tight: 'hat-semi' }, shaker: { _: 'shaker' },
   cowbell: { _: 'cowbell' }, tom: { _: 'tom-lo', hog: 'tom-hi' }, tamb: { _: 'tamb' }, ride: { _: 'ride', klocka: 'ride-bell' }, crash: { _: 'crash' }, wood: { _: 'wood-lo', hog: 'wood-hi' },
 };
-const DRUM_GAIN = { kick: 1.25, snare: 0.9, rim: 0.85, clap: 0.8, hat: 0.6, ohat: 0.55, shaker: 0.55, cowbell: 0.5, tom: 0.85, tamb: 0.55, ride: 0.5, crash: 0.55, wood: 0.6 };
+const DRUM_GAIN = { kick: 1.25, snare: 0.9, rim: 0.85, clap: 0.8, hat: 0.6, ohat: 0.55, shaker: 0.55, cowbell: 0.5, tom: 0.85, tamb: 0.55, ride: 0.5, crash: 0.55, wood: 0.6,
+  sweep: 0.9, conga: 0.85, bongo: 0.8, agogo: 0.5, cabasa: 0.55, shekere: 0.55, guiro: 0.5, timbal: 0.8, clave: 0.6 };
 const BASS_CH = [['akustisk', 'Akustisk'], ['mjuk', 'Mjuk'], ['rund', 'Rund'], ['dub', 'Dub'], ['snartig', 'Snärtig'], ['sub', 'Sub'], ['synt', 'Synt']];
 const PAD_COLORS = ['#ff5c8a', '#ffb84d', '#ffd23f', '#2ee6b8', '#33d6ff', '#8a5cff', '#ff8a4c', '#e2e2ea', '#9be15d', '#f06bd0'];
 const BEAT_PROGS = [['G', 'C', 'Em', 'D'], ['Am', 'F', 'C', 'G'], ['Em', 'C', 'G', 'D'], ['A', 'D'], ['Em', 'D'], ['C', 'G', 'Am', 'F'], ['Dm', 'A']];
@@ -83,7 +89,7 @@ async function loadSample(id) {
 const loadBeatSamples = (b) => b && b.pads.forEach((p) => p.kind === 'sample' && p.rec && loadSample(p.rec).catch(() => {}));
 function playPad(p, t, vel = 1) {
   if (p.kind === 'sample') { const b = SMP_BUF[p.rec]; if (b) engine.sampleHit(b, t, vel * (p.vol ?? 0.9), { semi: p.semi || 0, len: [0, 0.45, 0.18][p.lenI || 0] }); return; }
-  engine.drum(p.kind, t, vel * (p.vol ?? 0.85), p.ch || '');
+  engine.wantDrum(p.kind, p.ch || ''); engine.drum(p.kind, t, vel * (p.vol ?? 0.85), p.ch || '', undefined, vel);
 }
 // ett sextondelssteg: trummor från padsen och basen på ackordets grundton, kvint eller oktav
 const GTR_PATTERNS = {
@@ -115,8 +121,9 @@ const GENRE_SHORT = {
   hiphop: 'Boom bap med MPC-gung', rock: 'Raka åttondelar och fills', blues: 'Shuffle i triol, 12 takter',
   country: 'Train beat och växelbas', afrobeat: 'Tony Allen och koskälla',
 };
-const COMP_INST = [['nylon', 'Nylon'], ['ren', 'Elgitarr'], ['crunch', 'Crunch'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['orgel', 'Orgel'], ['clav', 'Clavinet']];
-const KEYS_INST = [['orgel', 'Orgel'], ['piano', 'Piano'], ['rhodes', 'Elpiano'], ['clav', 'Clavinet'], ['blas', 'Blås']];
+// ljudväljaren (Komp och Klaviatur). Lokala instrument läggs till här med sitt id ('local:<id>') och en rad i KEY_VOICES (engine.js)
+const COMP_INST = [['nylon', 'Nylon'], ['ren', 'Elgitarr'], ['crunch', 'Crunch'], ['piano', 'Piano'], ['upright', 'Upright'], ['rhodes', 'Elpiano'], ['wurli', 'Wurli'], ['orgel', 'Orgel'], ['clav', 'Clavinet']];
+const KEYS_INST = [['orgel', 'Orgel'], ['piano', 'Piano'], ['upright', 'Upright'], ['rhodes', 'Elpiano'], ['wurli', 'Wurli'], ['clav', 'Clavinet'], ['blas', 'Blås'], ['sax', 'Sax']];
 const BS_LBL = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
 const BS_DICE = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>`;
 const bsGenre = (b) => (b && b.genre && GROOVE_GENRES[b.genre]) || null;
@@ -474,7 +481,7 @@ function BeatStudio({ toast, onJam }) {
                 <button type="button" data-st=${k} className=${'bsx-c' + (v ? ' on' : '') + (v === 1 ? ' gh' : '')} aria-pressed=${!!v} aria-label=${selRow.name + ', slag ' + BS_LBL[k] + ', ruta ' + (k + 1)} onClick=${() => tapStep(k)}>${stepTxt(v)}</button>
                 <span className=${j === 0 ? 'b' : ''}>${BS_LBL[k]}</span></div>`; })}</div>`)}</div>
               ${selRow.pad ? html`<div className="bsx-padopt">
-                ${PAD_KINDS[selRow.pad.kind] && PAD_KINDS[selRow.pad.kind].ch ? html`<div className="seg" role="group" aria-label="Hur det låter">${PAD_KINDS[selRow.pad.kind].ch.map(([id, l]) => html`<button key=${id} aria-pressed=${selRow.pad.ch === id} onClick=${() => { setPad(selRow.pad.id, { ch: id }); preview((t) => engine.drum(selRow.pad.kind, t, selRow.pad.vol ?? 0.85, id, beat.kit || 'riktig')); }}>${l}</button>`)}</div>` : null}
+                ${PAD_KINDS[selRow.pad.kind] && PAD_KINDS[selRow.pad.kind].ch ? html`<div className="seg" role="group" aria-label="Hur det låter">${PAD_KINDS[selRow.pad.kind].ch.map(([id, l]) => html`<button key=${id} aria-pressed=${selRow.pad.ch === id} onClick=${() => { setPad(selRow.pad.id, { ch: id }); engine.wantDrum(selRow.pad.kind, id); engine.ready().then(() => preview((t) => engine.drum(selRow.pad.kind, t, selRow.pad.vol ?? 0.85, id, beat.kit || 'riktig', 0.85))); }}>${l}</button>`)}</div>` : null}
                 <label className="bsx-sl"><span>Volym</span><input type="range" min="0" max="1.2" step="0.01" value=${selRow.pad.vol ?? 0.85} onInput=${(e) => setPad(selRow.pad.id, { vol: +e.target.value })} onChange=${() => {}} /><output>${Math.round((selRow.pad.vol ?? 0.85) * 100)}</output></label>
                 <label className="sw-row"><input type="checkbox" checked=${!selRow.pad.mute} onChange=${(e) => setPad(selRow.pad.id, { mute: !e.target.checked })} />Spelar</label>
                 <label className="bsx-inst"><span className="bsx-k">Byt ljud</span><select className="bs-select" value=${selRow.pad.kind} onChange=${(e) => setPad(selRow.pad.id, { kind: e.target.value, ch: ((PAD_KINDS[e.target.value].ch || [[]])[0] || [])[0] || '' })}>${Object.entries(PAD_KINDS).map(([id, k]) => html`<option key=${id} value=${id}>${k.name.replace(/­/g, '')}</option>`)}</select></label>
