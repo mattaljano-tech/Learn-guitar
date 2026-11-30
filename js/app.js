@@ -1473,6 +1473,11 @@ function App() {
           <div className="row">${codeAsk ? html`<button className="btn primary" onClick=${applyCode}>Ja, ersätt mina framsteg</button><button className="btn" onClick=${() => { setCodeAsk(null); setCodeMsg(''); }}>Avbryt</button>` : html`<button className="btn" disabled=${!codeIn.trim()} onClick=${readCode}>Hämta framsteg</button>`}</div>
           ${codeMsg ? html`<p className="muted" style=${{ fontSize: 13 }}>${codeMsg}</p>` : null}
         </div>
+        <details className="set-sec snd-src"><summary><b>Ljudkällor</b></summary><small>Instrumenten är riktiga inspelningar med fria licenser:
+          elbas, funkbas och kontrabas Karoryfer Samples (Swagbass, Growlybass, Meatbass, CC0) · flygel Salamander Grand Piano v3 av Alexander Holm (CC BY 3.0) ·
+          elpiano jRhodes3d av Jeffrey Learman (CC BY 4.0, github.com/sfzinstruments/jlearman.jRhodes3d) · orgel och clavinet FluidR3_GM av Frank Wen (CC BY 3.0) ·
+          trumpet, trombon och tenorsax Versilian Studios (VSCO 2 CE och VCSL, CC0) · nylongitarr, elgitarr, harmonium, fiol och cello tonejs-instruments av Nicholaus P. Brosowsky (CC BY 3.0) ·
+          trummor Pearl Master Studio av enoe (CC BY 3.0), AVL Drumkits av Glen MacArthur (CC BY-SA 3.0) och OLPC Berklee Sound Library (CC BY 3.0). Mer i README.</small></details>
       </div></div>` : null}
     ${modal ? html`<${NewSong} easy=${easy} onClose=${() => setModal(false)} onSave=${(s) => { const list = [...custom, s]; setCustom(list); saveCustom(list); setModal(false); pickSong(s); }} />` : null}
   </div>`;

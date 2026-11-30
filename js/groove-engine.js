@@ -103,33 +103,28 @@ function grBassHz(c, info, next, root, st, seed, bar, s) {
 // klaviaturens ackord: nära läge kring E4 som glider mjukt mellan ackorden (röstföring); septimackord utan grundton, med nia
 function grVoicing(info, inst, st) {
   if (!info) return null;
-  const ivs = info.sev ? (inst === 'orgel' ? [0, info.third, info.fifth, info.sev] : [info.third, info.fifth, info.sev, 14]) : [0, info.third, info.fifth];
+  const ivs = info.sev ? (inst === 'orgel' || inst === 'blas' ? [0, info.third, info.fifth, info.sev] : [info.third, info.fifth, info.sev, 14]) : [0, info.third, info.fifth];
   const c = st.vc || 64;
   const notes = [...new Set(ivs.map((iv) => { const pc = (info.pc + iv) % 12; let m = 60 + pc; while (m > c + 6) m -= 12; while (m <= c - 6) m += 12; return m; }))].sort((a, b) => a - b);
   const avg = notes.reduce((a, b) => a + b, 0) / notes.length;
   st.vc = Math.max(58, Math.min(68, c + (avg - c) * 0.3 + (64 - c) * 0.2));
   return notes.map((m) => 440 * Math.pow(2, (m - 69) / 12));
 }
-// elpianots tremolo (en Rhodes i Suitcase-förstärkare), byggs en gång per motor
-function grTrem(E) {
-  if (E.grTremG) return E.grTremG;
-  const c = E.ctx, g = c.createGain(), lfo = c.createOscillator(), dep = c.createGain(), lp = c.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.6;
-  g.gain.value = 0.8; lfo.frequency.value = 4.6; dep.gain.value = 0.2; lfo.connect(dep); dep.connect(g.gain); lfo.start();
-  g.connect(lp); lp.connect(E.bus.g);
-  return (E.grTremG = g);
-}
-// ett ackordslag på gitarr, piano, elpiano eller orgel
+// ett ackordslag på gitarr, piano (flygel), elpiano (Rhodes), orgel, clavinet eller blås – alla med inspelade toner
+const GR_KEYS = ['piano', 'rhodes', 'orgel', 'clav', 'blas'];
 function grComp(E, inst, sym, t, sd16, n, key, info, vel, st, s) {
   const S = sym.toUpperCase(), soft = sym !== S, v = vel * (soft ? 0.6 : 1) * (s % 4 === 0 ? 1 : 0.9);
   const long = n * sd16 * 0.95, short = Math.max(0.07, Math.min(n, 2) * sd16 * 0.55);
-  if (inst === 'piano' || inst === 'rhodes' || inst === 'orgel') {
+  if (GR_KEYS.includes(inst)) {
     const fr = grVoicing(info, inst, st); if (!fr) return;
     const dur = S === 'S' || S === 'K' || S === 'X' ? short : long;
     if (inst === 'orgel') { E.organ(fr, t, dur, v * 1.1); return; }
-    if (!E.setReady('piano')) return;
-    const rh = inst === 'rhodes', dest = rh ? grTrem(E) : null;
-    fr.forEach((f, i) => E.setNote('piano', f, t + i * (rh ? 0.005 : 0.009), dur, v * (i === 0 ? 0.85 : 0.75), { gain: rh ? 0.34 : 0.24, lp: rh ? 1700 : 0, rel: rh ? 0.2 : 0.1, pan: 0.16, send: rh ? 0.5 : 0.35, dest }));
+    if (inst === 'blas') { E.horns(fr, t, S === 'D' ? Math.min(long, 0.5) : short + 0.06, v * 1.1); return; }
+    const set = { piano: 'flygel', rhodes: 'rhodes', clav: 'clav' }[inst]; if (!E.setReady(set)) return;
+    // ackordet bryts lite som av en hand (lägsta tonen först); mjuka slag tar det mjuka lagret
+    const rh = inst === 'rhodes', cl = inst === 'clav', dest = rh ? E.rhodesIn() : null;
+    fr.forEach((f, i) => E.setNote(set, f, t + i * (rh ? 0.006 : cl ? 0.003 : 0.009), cl ? Math.min(dur, short + 0.05) : dur, v * (i === 0 ? 0.85 : 0.75) * (0.95 + grHash(st.n = (st.n || 0) + 1, i, 7, 900) * 0.1),
+      { gain: KEYS_GAIN[set], rel: rh ? 0.22 : cl ? 0.03 : 0.14, pan: cl ? -0.18 : 0.16, send: rh ? 0 : cl ? 0.2 : 0.35, dest }));
     return;
   }
   const gk = grBaseKey(key); if (!gk) return;
@@ -203,11 +198,11 @@ function grooveStep(b0, s, t, sd16, ctx = {}) {
   }
 }
 
-// ladda det kompet behöver (trummor, piano, elgitarrskank, egna ljud)
+// ladda det kompet behöver (trummor, bas, klaviatur och blås, elgitarrskank, egna ljud)
 function grPrep(b, E = engine) {
   E.loadDrums();
-  if ([b.gtrTone, b.keysInst].some((x) => x === 'piano' || x === 'rhodes')) E.want('piano');
-  if (b.gtrTone === 'ren' || b.gtrTone === 'nylon') E.want('elgitarr');
+  [b.gtrTone, b.keysInst, b.bassCh || 'rund'].forEach((x) => x && E.wantInst(x));
+  if (b.gtrTone === 'nylon') E.want('elgitarr');
   if (typeof loadBeatSamples === 'function') loadBeatSamples(b);
 }
 // Spela ett komp i loop. src = ett komp eller en funktion som ger det aktuella (så att ändringar hörs direkt).

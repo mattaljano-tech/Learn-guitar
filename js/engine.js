@@ -1,14 +1,45 @@
 /* ---------------------------------------------------------------- audio engine */
 const NYLON_SAMPLES = [['B1', 35], ['D2', 38], ['E2', 40], ['Fs2', 42], ['Gs2', 44], ['A2', 45], ['B2', 47], ['Cs3', 49], ['D3', 50], ['E3', 52], ['Fs3', 54], ['G3', 55], ['A3', 57], ['B3', 59], ['Cs4', 61], ['Ds4', 63], ['E4', 64], ['Fs4', 66], ['Gs4', 68], ['A4', 69], ['B4', 71], ['Cs5', 73], ['D5', 74], ['E5', 76], ['Fs5', 78], ['G5', 79], ['Gs5', 80], ['A5', 81], ['As5', 82]];
-// Inspelad elbas (Karoryfer), kontrabas, piano och fiol (VSO2), harmonium (donyaquick) och cello (flcellogrl, Freesound) från tonejs-instruments, CC-BY 3.0.
-// Elgitarr (Karoryfer) för reggaeskanken. Basarna laddas direkt, resten först när en låt behöver dem.
+// Harmonium (donyaquick), fiol (VSO2), cello (flcellogrl, Freesound) och elgitarr (Karoryfer) från tonejs-instruments, CC-BY 3.0. De laddas först när en låt behöver dem.
 // Dina egna slag, inspelade på din Bjärton (nylon, utan plektrum): mjukt och kraftigt nedslag, uppslag och dämpat slag per ackord
 const MY_STRUM_CHORDS = ['G', 'C', 'D', 'Em', 'Am', 'E', 'A', 'Dm', 'F', 'Bm', 'Cadd9', 'Fmaj7'];
 const MY_STRUM_TYPES = ['mjuk', 'hard', 'upp', 'dampat'];
-const BASS_SAMPLES = { bass: [['E1', 28], ['G1', 31], ['As1', 34], ['Cs2', 37], ['E2', 40], ['G2', 43], ['As2', 46], ['Cs3', 49], ['E3', 52], ['G3', 55], ['As3', 58]], kontrabas: [['Fs1', 30], ['G1', 31], ['As1', 34], ['C2', 36], ['D2', 38], ['E2', 40], ['Fs2', 42], ['Gs2', 44], ['A2', 45], ['Cs3', 49], ['E3', 52], ['Gs3', 56]], harmonium: [['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['F4', 65], ['A4', 69], ['C5', 72]], piano: [['A1', 33], ['C2', 36], ['Ds2', 39], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72], ['Ds5', 75], ['Fs5', 78], ['A5', 81], ['C6', 84]], violin: [['G3', 55], ['A3', 57], ['C4', 60], ['E4', 64], ['G4', 67], ['A4', 69], ['C5', 72], ['E5', 76], ['G5', 79], ['A5', 81]], cello: [['C2', 36], ['D2', 38], ['E2', 40], ['G2', 43], ['A2', 45], ['C3', 48], ['D3', 50], ['E3', 52], ['G3', 55], ['A3', 57], ['C4', 60]], elgitarr: [['E2', 40], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72]] };
+const BASS_SAMPLES = { harmonium: [['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['F4', 65], ['A4', 69], ['C5', 72]], violin: [['G3', 55], ['A3', 57], ['C4', 60], ['E4', 64], ['G4', 67], ['A4', 69], ['C5', 72], ['E5', 76], ['G5', 79], ['A5', 81]], cello: [['C2', 36], ['D2', 38], ['E2', 40], ['G2', 43], ['A2', 45], ['C3', 48], ['D3', 50], ['E3', 52], ['G3', 55], ['A3', 57], ['C4', 60]], elgitarr: [['E2', 40], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57], ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72]] };
+// Riktiga multisamplade instrument till kompbandet och Beatstudion (källor och licenser i README, Ljudkällor):
+//   elbas     Karoryfer Swagbass (flatwound, halsmikrofon), CC0          funkbas  Karoryfer Growlybass (Squier Jazz Bass, roundwound), CC0
+//   kontrabas Karoryfer Meatbass, pizzicato, CC0                          flygel   Salamander Grand Piano v3 (Alexander Holm), CC BY 3.0
+//   rhodes    jRhodes3d (Jeffrey Learman, Rhodes Mark I Stage 73), CC BY 4.0  orgel, clav  FluidR3_GM (Frank Wen) via gleitz/midi-js-soundfonts, CC BY 3.0
+//   trumpet, trombon  VSCO 2 CE (Versilian Studios), CC0                  sax      VCSL tenorsax (Versilian Studios), CC0
+// Varje ton: [fil, midi (uppmätt tonhöjd), lager (1 = mjukt anslag, 2 = hårt)], orgeln även [loopstart, loopslut] i sekunder.
+// Tonerna ligger var tredje halvton (Rhodes var fjärde till femte), två styrkelager. Laddas först när ett instrument behövs.
+const INST_SETS = {
+  elbas: [["C1-1",24.12,1],["C1-2",24.17,2],["Ds1-1",26.96,1],["Ds1-2",26.96,2],["Fs1-1",29.92,1],["Fs1-2",29.95,2],["A1-1",33.06,1],["A1-2",33.08,2],["C2-1",36.05,1],["C2-2",36.07,2],["Ds2-1",39.05,1],["Ds2-2",39.03,2],["Fs2-1",41.94,1],["Fs2-2",41.97,2],["A2-1",45,1],["A2-2",45.06,2],["C3-1",48.03,1],["C3-2",48.04,2],["Ds3-1",51.03,1],["Ds3-2",51.05,2],["Fs3-1",54.01,1],["Fs3-2",54.05,2],["A3-1",57.02,1],["A3-2",57.05,2],["C4-1",59.99,1],["C4-2",60.02,2]],
+  funkbas: [["Cs1-1",25.01,1],["Cs1-2",25.09,2],["E1-1",28.22,1],["E1-2",28.23,2],["Fs1-1",29.97,1],["Fs1-2",30.05,2],["A1-1",32.98,1],["A1-2",32.97,2],["C2-1",36,1],["C2-2",36.02,2],["Ds2-1",39.02,1],["Ds2-2",39.02,2],["Fs2-1",41.97,1],["Fs2-2",41.96,2],["A2-1",45.02,1],["A2-2",44.94,2],["C3-1",48.05,1],["C3-2",48.07,2],["Ds3-1",51.03,1],["Ds3-2",51.03,2],["Fs3-1",53.94,1],["Fs3-2",53.92,2],["A3-1",57.04,1],["A3-2",57.03,2],["C4-1",60.04,1],["C4-2",60.05,2]],
+  kontrabas: [["C1-1",23.64,1],["C1-2",23.74,2],["Ds1-1",27,1],["Ds1-2",26.83,2],["Fs1-1",30.01,1],["Fs1-2",30.07,2],["A1-1",33,1],["A1-2",33.06,2],["C2-1",35.95,1],["C2-2",35.93,2],["Ds2-1",39,1],["Ds2-2",39.12,2],["Fs2-1",42.05,1],["Fs2-2",41.99,2],["A2-1",45,1],["A2-2",44.9,2],["C3-1",48.02,1],["C3-2",48.05,2],["Ds3-1",50.87,1],["Ds3-2",50.88,2],["Fs3-1",53.99,1],["Fs3-2",54.01,2],["A3-1",56.94,1],["A3-2",56.97,2],["C4-1",59.89,1],["C4-2",60,2]],
+  flygel: [["A1-1",33,1],["A1-2",33,2],["C2-1",36,1],["C2-2",36,2],["Ds2-1",39,1],["Ds2-2",39,2],["Fs2-1",42,1],["Fs2-2",42,2],["A2-1",45,1],["A2-2",45,2],["C3-1",48,1],["C3-2",48,2],["Ds3-1",51,1],["Ds3-2",51,2],["Fs3-1",54,1],["Fs3-2",54,2],["A3-1",57,1],["A3-2",57,2],["C4-1",60,1],["C4-2",60,2],["Ds4-1",63,1],["Ds4-2",63,2],["Fs4-1",66,1],["Fs4-2",66,2],["A4-1",69,1],["A4-2",69,2],["C5-1",72,1],["C5-2",72,2],["Ds5-1",75,1],["Ds5-2",75,2],["Fs5-1",78,1],["Fs5-2",78,2],["A5-1",81,1],["A5-2",81,2],["C6-1",84,1],["C6-2",84,2]],
+  rhodes: [["E2-1",40,1],["E2-2",40,2],["A2-1",45,1],["A2-2",45,2],["D3-1",50,1],["D3-2",50,2],["G3-1",55,1],["G3-2",55,2],["B3-1",59,1],["B3-2",59,2],["D4-1",62,1],["D4-2",62,2],["F4-1",65,1],["F4-2",65,2],["B4-1",71,1],["B4-2",71,2],["E5-1",76,1],["E5-2",76,2],["A5-1",81,1],["A5-2",81,2]],
+  orgel: [["G2",43,1,0.45,1.7],["As2",46,1,0.45,1.7],["Cs3",49,1,0.45,1.7],["E3",52,1,0.45,1.7],["G3",55,1,0.45,1.7],["As3",58,1,0.45,1.7],["Cs4",61,1,0.45,1.7],["E4",64,1,0.45,1.7],["G4",67,1,0.45,1.7],["As4",70,1,0.45,1.7],["Cs5",73,1,0.45,1.7],["E5",76,1,0.45,1.7],["G5",79,1,0.45,1.7],["As5",82,1,0.45,1.7],["Cs6",85,1,0.45,1.7]],
+  clav: [["A2",45,1],["C3",48,1],["Ds3",51,1],["Fs3",54,1],["A3",57,1],["C4",60,1],["Ds4",63,1],["Fs4",66,1],["A4",69,1],["C5",72,1],["Ds5",75,1],["Fs5",78,1],["A5",81,1],["C6",84,1]],
+  trumpet: [["F3",53,1],["A3",57,1],["C4",60,1],["Ds4",62.98,1],["F4",64.99,1],["G4",67.07,1],["As4",69.97,1],["D5",74,1],["F5",76.98,1],["A5",80.96,1]],
+  trombon: [["F2",41,1],["As2",46,1],["F3",53.02,1],["As3",58.02,1],["D4",62.03,1],["F4",65.02,1]],
+  sax: [["Gs2",43.9,1],["As2",45.97,1],["C3",47.94,1],["D3",49.9,1],["E3",51.95,1],["Fs3",54.02,1],["Gs3",55.99,1],["A3",56.97,1],["C4",59.96,1],["D4",61.94,1],["E4",63.96,1],["Fs4",66.01,1],["Gs4",68.02,1],["As4",70.04,1],["C5",72.03,1],["D5",74,1],["E5",75.98,1]],
+};
+// vilket instrument (och vilka set) ett kompval behöver
+const INST_NEED = { piano: ['flygel'], rhodes: ['rhodes'], orgel: ['orgel'], clav: ['clav'], blas: ['trumpet', 'trombon', 'sax'], ren: ['elgitarr'] };
+const BASS_NEED = { rund: 'elbas', mjuk: 'elbas', dub: 'elbas', snartig: 'funkbas', akustisk: 'kontrabas' };
 // några trumljud har lite tystnad före anslaget (sekunder), den hoppas över så att slaget hamnar på rätt ställe
 const DRUM_SKIP = { 'wood-lo': 0.042, shaker: 0.006, 'snare-tight': 0.004 };
 let SAMPLE_GAIN = 0.37;
+// nivåer för de inspelade instrumenten, avvägda mot trummorna (samplingarna är normaliserade till samma ljudstyrka)
+const BASS_GAIN = { rund: 0.95, mjuk: 1.05, dub: 0.92, snartig: 1.1, akustisk: 1.0 };
+const KEYS_GAIN = { flygel: 0.5, rhodes: 0.32, clav: 0.3 };
+// klangen per instrument (EQ efter samplingen): [typ, frekvens, Q, dB]. Basarna får lite mer övertoner runt 700–900 Hz,
+// så att de hörs även i en telefonhögtalare, och kontrabasen lite mer knäpp
+const SET_EQ = {
+  elbas: [['peaking', 750, 1, 2.5]], funkbas: [['peaking', 85, 0.9, 4], ['lowpass', 5500, 0.6, 0]],
+  kontrabas: [['highpass', 38, 0.7, 0], ['peaking', 110, 1, 2], ['peaking', 900, 0.8, 6], ['peaking', 2200, 1, 4]],
+};
+const ORGAN_GAIN = 0.24, HORN_GAIN = 0.3;
 let MINE_GAIN = 0.62; // nivå för dina inspelade slag
 class Engine {
   constructor() {
@@ -36,15 +67,21 @@ class Engine {
       .then((buf) => { this.smp.push({ m, buf }); this.smp.sort((a, b) => a.m - b.m); }).catch(() => {})));
   }
   samplesReady() { return this.useSamples && this.smp && this.smp.length === NYLON_SAMPLES.length; }
-  // Inspelade basar för kompbandet. Tills de laddats (eller om de saknas) spelas den syntetiska basen.
-  loadSets() { if (this.sets || !this.ctx) return; this.sets = {}; this.want('bass'); this.want('kontrabas'); }
+  // Inspelade basar för kompbandet. Elbasen laddas direkt (alla låtkomp har bas), resten först när de behövs.
+  // Tills ett set laddats (eller om det saknas) spelas den syntetiska motsvarigheten.
+  loadSets() { if (this.sets || !this.ctx) return; this.sets = {}; this.want('elbas'); }
   want(name) {
-    if (!this.ctx || !BASS_SAMPLES[name]) return; this.sets = this.sets || {}; if (this.sets[name]) return;
+    if (!this.ctx) return; if (Array.isArray(name)) { name.forEach((n) => this.want(n)); return; }
+    const list = INST_SETS[name] || BASS_SAMPLES[name]; if (!list) return;
+    this.sets = this.sets || {}; if (this.sets[name]) return;
     const arr = (this.sets[name] = []);
-    BASS_SAMPLES[name].forEach(([n, m]) => this.track(fetch('audio/' + name + '/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    list.forEach(([n, m, L, ls, le]) => this.track(fetch('audio/' + name + '/' + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)))
-      .then((buf) => { arr.push({ m, buf }); arr.sort((a, b) => a.m - b.m); }).catch(() => {})));
+      .then((buf) => { arr.push({ m, buf, L: L || 1, ls, le }); arr.sort((a, b) => a.m - b.m); }).catch(() => {})));
   }
+  // ladda det ett kompinstrument (piano, rhodes, orgel, clav, blas, ren) eller en baskaraktär behöver
+  wantInst(id) { this.init(); if (INST_NEED[id]) this.want(INST_NEED[id]); if (BASS_NEED[id]) this.want(BASS_NEED[id]); }
+  instReady(id) { const n = INST_NEED[id]; return !n || n.every((k) => this.setReady(k)); }
   loadMine() {
     if (this.myStrums || !this.ctx) return; this.myStrums = {};
     this.mineBus = this.ctx.createGain(); this.mineBus.gain.value = 1; this.mineBus.connect(this.bus.g);
@@ -91,27 +128,45 @@ class Engine {
     this.queue.push({ t, type: 'pluck', strings: frets.map((f, i) => (f >= 0 ? i : -1)).filter((i) => i >= 0) });
     return true;
   }
-  setReady(name) { if (!this.sets || !this.sets[name]) { this.want(name); return false; } return this.sets[name].length === BASS_SAMPLES[name].length; }
+  setReady(name) { if (!this.sets || !this.sets[name]) { this.want(name); return false; } return this.sets[name].length === (INST_SETS[name] || BASS_SAMPLES[name]).length; }
   // ladda instrumenten en bandstil behöver innan låten startar
-  prep(style) { this.init(); const need = this.extras ? ({ piano: ['piano'], strings: ['violin', 'cello'], gospel: ['harmonium'] }[style] || []) : []; if (style === 'reggae' || style === 'steppers') need.push('elgitarr'); need.forEach((n) => this.want(n)); }
+  prep(style) {
+    this.init(); const need = this.extras ? ({ piano: ['flygel'], strings: ['violin', 'cello'], gospel: ['harmonium'] }[style] || []) : [];
+    if (style === 'reggae' || style === 'steppers') need.push('elgitarr', 'orgel');
+    if (['acoustic', 'country', 'solo'].includes(style)) need.push('kontrabas');
+    need.forEach((n) => this.want(n));
+  }
   extraReady() { return Object.keys(this.sets || {}).every((k) => this.setReady(k)); }
-  // spela en inspelad ton ur ett set, tonhöjdsjusterad från närmaste inspelning
-  setNote(name, freq, t, len, vel, { lp = 0, gain = 0.5, rel = 0.05, pan = 0, atk = 0, send = 0, dest = null } = {}) {
+  // spela en inspelad ton ur ett set, tonhöjdsjusterad från närmaste inspelning.
+  // Set med två styrkelager: ett hårt anslag tar det hårda lagret (ljusare, med mer attack), ett mjukt det mjuka. layer tvingar ett lager.
+  setNote(name, freq, t, len, vel, { lp = 0, gain = 0.5, rel = 0.05, pan = 0, atk = 0, send = 0, dest = null, layer = 0, split = 0.66 } = {}) {
     if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
-    const c = this.ctx, arr = this.sets[name], midi = 69 + 12 * Math.log2(freq / 440);
+    const c = this.ctx, all = this.sets && this.sets[name], midi = 69 + 12 * Math.log2(freq / 440);
+    if (!all || !all.length) return null;
+    // nära gränsen mellan lagren väljs ibland det andra, så att samma styrka inte alltid låter exakt likadant
+    const want = layer || (vel + (Math.random() - 0.5) * 0.08 >= split ? 2 : 1), arr = all.some((x) => x.L === want) ? all.filter((x) => x.L === want) : all;
     let s = arr[0]; for (const x of arr) if (Math.abs(x.m - midi) < Math.abs(s.m - midi)) s = x;
-    const rate = Math.pow(2, (midi - s.m) / 12), src = c.createBufferSource(), g = c.createGain();
+    const rate = Math.pow(2, (midi - s.m + (Math.random() - 0.5) * 0.04) / 12), src = c.createBufferSource(), g = c.createGain();
     src.buffer = s.buf; src.playbackRate.value = rate;
+    if (s.ls != null) { src.loop = true; src.loopStart = s.ls; src.loopEnd = Math.min(s.le, s.buf.duration); }
     if (atk) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain * vel, t + atk); } else g.gain.setValueAtTime(gain * vel, t);
     g.gain.setTargetAtTime(0, t + len, rel);
     if (send) { const sg = c.createGain(); sg.gain.value = send; g.connect(sg); sg.connect(this.dSend); }
     let head = src;
     if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = 0.5; src.connect(f); head = f; }
     head.connect(g);
-    const out = dest || this.bus.b;
+    const out = dest || this.setBus(name);
     if (pan && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(out); } else g.connect(out);
-    src.start(t); src.stop(Math.min(t + s.buf.duration / rate, t + len + rel * 8));
+    src.start(t); src.stop(s.ls != null ? t + len + rel * 8 : Math.min(t + s.buf.duration / rate, t + len + rel * 8));
     return { g, t };
+  }
+  // instrumentets egen ingång med klang-EQ (SET_EQ), annars bandets buss
+  setBus(name) {
+    const eq = SET_EQ[name]; if (!eq) return this.bus.b;
+    this.eqIn = this.eqIn || {}; if (this.eqIn[name]) return this.eqIn[name];
+    const c = this.ctx, inp = c.createGain(); let head = inp;
+    for (const [type, f, q, g] of eq) { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; head.connect(b); head = b; }
+    head.connect(this.bus.b); return (this.eqIn[name] = inp);
   }
   // harmonium: håller ackordet, släpps när ackordet byts
   harmonium(key, root, t, len) {
@@ -356,8 +411,9 @@ class Engine {
       this.queue.push({ t, type: 'pluck', strings: [i] }); return;
     }
   }
+  // elbas (inspelad, flatwound): rund ton med naturlig utklingning; hårda anslag tar det hårda lagret
   bass(freq, t, len, vel = 1) {
-    if (this.setReady('bass')) return this.setNote('bass', freq, t, len, vel, { lp: 2200, gain: 0.62 });
+    if (this.setReady('elbas')) return this.setNote('elbas', freq, t, len, vel, { lp: 3400, gain: BASS_GAIN.rund, rel: 0.06 });
     if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
     const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), lp = c.createBiquadFilter(), g = c.createGain();
     o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = freq; o2.frequency.value = freq; g2.gain.value = 0.45;
@@ -515,9 +571,10 @@ class Engine {
   // bas med karaktär: dub (djup och mjuk), rund (som kompbandet) eller snärtig (funk)
   bassAs(freq, t, len, vel = 1, ch = 'rund') {
     if (!['dub', 'snartig', 'sub', 'synt', 'akustisk', 'mjuk'].includes(ch)) return this.bass(freq, t, len, vel);
-    // inspelade basar: dub = elbas med mörk ton, mjuk = elbas med fingrarna, akustisk = kontrabas
-    if (ch === 'akustisk' && this.setReady('kontrabas')) return this.setNote('kontrabas', freq, t, len, vel, { lp: 3000, gain: 0.7, rel: 0.08 });
-    if ((ch === 'dub' || ch === 'mjuk') && this.setReady('bass')) return this.setNote('bass', freq, t, len, vel, { lp: ch === 'dub' ? 650 : 1400, gain: ch === 'dub' ? 0.78 : 0.62, rel: ch === 'dub' ? 0.07 : 0.05 });
+    // inspelade basar: dub = elbasens mjuka lager, mörkt och runt; mjuk = elbas med fingrarna; snärtig = roundwound-bas (funk); akustisk = kontrabas pizzicato
+    if (ch === 'akustisk' && this.setReady('kontrabas')) return this.setNote('kontrabas', freq, t, len, vel, { lp: 4200, gain: BASS_GAIN.akustisk, rel: 0.09, split: 0.72 });
+    if (ch === 'snartig' && this.setReady('funkbas')) return this.setNote('funkbas', freq, t, len, vel, { gain: BASS_GAIN.snartig, rel: 0.035, split: 0.6 });
+    if ((ch === 'dub' || ch === 'mjuk') && this.setReady('elbas')) return this.setNote('elbas', freq, t, len, vel, ch === 'dub' ? { lp: 560, gain: BASS_GAIN.dub, rel: 0.09, layer: 1 } : { lp: 1900, gain: BASS_GAIN.mjuk, rel: 0.06 });
     if (this.transpose) freq *= Math.pow(2, this.transpose / 12);
     const c = this.ctx, o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
     lp.type = 'lowpass';
@@ -564,32 +621,70 @@ class Engine {
     const minor = /^[A-G][#b]?m(?!aj)/.test(key) || /moll/i.test(ch.name || '');
     return [f, f * Math.pow(2, (minor ? 3 : 4) / 12), f * Math.pow(2, 7 / 12)];
   }
-  // en enkel orgel (dragstänger 8', 4' och 2 2/3') för reggaens "bubbla"
-  // Hammondorgel: dragstänger 16', 8', 5 1/3' och 4', klick när tangenten går ner, och en roterande högtalare (Leslie) som svävar
+  // Roterande högtalare (Leslie) i långsamt läge (chorale): basrotorn och diskanthornet snurrar olika fort,
+  // diskanten svävar i tonhöjd (doppler), styrka och sida. Lite rördrivning före, som i förstärkaren.
+  leslieIn() {
+    if (this.leslie) return this.leslie;
+    const c = this.ctx, inp = c.createGain(), drive = c.createWaveShaper(), cv = new Float32Array(513);
+    for (let i = 0; i < 513; i++) { const x = i / 256 - 1; cv[i] = Math.tanh(1.5 * x) / Math.tanh(1.5); } drive.curve = cv;
+    const lo = c.createBiquadFilter(), hi = c.createBiquadFilter(); lo.type = 'lowpass'; hi.type = 'highpass'; lo.frequency.value = hi.frequency.value = 800;
+    const out = c.createGain(), drum = c.createGain(), horn = c.createGain(), dl = c.createDelay(0.02); dl.delayTime.value = 0.003;
+    const lfoD = c.createOscillator(), lfoH = c.createOscillator(), dD = c.createGain(), dH = c.createGain(), dP = c.createGain(), dA = c.createGain();
+    lfoD.frequency.value = 0.68; lfoH.frequency.value = 0.83; drum.gain.value = 0.9; dD.gain.value = 0.1; horn.gain.value = 0.8; dA.gain.value = 0.2; dH.gain.value = 0.0007;
+    lfoD.connect(dD); dD.connect(drum.gain); lfoH.connect(dA); dA.connect(horn.gain); lfoH.connect(dH); dH.connect(dl.delayTime);
+    // 16'-dragstången ger mycket botten: den skärs bort så att orgeln inte grumlar basen
+    const cut = c.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 160; cut.Q.value = 0.6;
+    const shelf = c.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 320; shelf.gain.value = -4;
+    inp.connect(cut); cut.connect(shelf); shelf.connect(drive); drive.connect(lo); drive.connect(hi); lo.connect(drum); drum.connect(out); hi.connect(dl); dl.connect(horn);
+    if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = 0.15; dP.gain.value = 0.55; lfoH.connect(dP); dP.connect(pn.pan); horn.connect(pn); pn.connect(out); } else horn.connect(out);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.5; out.connect(lp); lp.connect(this.bus.b);
+    const sd = c.createGain(); sd.gain.value = 0.8; lp.connect(sd); sd.connect(this.dSend);
+    lfoD.start(); lfoH.start(); return (this.leslie = inp);
+  }
+  // Hammondorgel: inspelade toner (dragstänger, loopade så att ackordet kan hållas) genom Leslien.
+  // Tills de laddats spelas den syntetiska orgeln: dragstänger 16', 8', 5 1/3' och 4' med klick när tangenten går ner.
   organ(freqs, t, dur, vel = 1) {
-    const c = this.ctx, tr = this.transpose ? Math.pow(2, this.transpose / 12) : 1;
-    if (!this.leslie) {
-      const inp = c.createGain(), dl = c.createDelay(0.02), lfo = c.createOscillator(), dep = c.createGain(), am = c.createGain(), lfoA = c.createGain();
-      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.4;
-      const drive = c.createWaveShaper(), cv = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1; cv[i] = Math.tanh(1.8 * x) / Math.tanh(1.8); } drive.curve = cv;
-      dl.delayTime.value = 0.004; lfo.frequency.value = 6.4; dep.gain.value = 0.0009; lfo.connect(dep); dep.connect(dl.delayTime);
-      am.gain.value = 0.85; lfoA.gain.value = 0.15; lfo.connect(lfoA); lfoA.connect(am.gain);
-      const out = c.createGain(); out.gain.value = 1;
-      inp.connect(drive); drive.connect(lp); lp.connect(dl); dl.connect(am); am.connect(out);
-      let dest = this.bus.b; if (c.createStereoPanner) { const pn = c.createStereoPanner(), pl = c.createGain(); pn.pan.value = 0.3; pl.gain.value = 0.35; lfo.connect(pl); pl.connect(pn.pan); out.connect(pn); dest = pn; pn.connect(this.bus.b); } else out.connect(dest);
-      out.connect(this.dSend); lfo.start(); this.leslie = inp;
+    const c = this.ctx, les = this.leslieIn();
+    if (this.setReady('orgel')) {
+      freqs.forEach((f, i) => this.setNote('orgel', f, t + i * 0.002, dur, vel * (i ? 0.9 : 1), { gain: ORGAN_GAIN, rel: 0.022, atk: 0.004, dest: les }));
+    } else {
+      const tr = this.transpose ? Math.pow(2, this.transpose / 12) : 1, g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * vel, t + 0.004); g.gain.setTargetAtTime(0.0001, t + dur, 0.012);
+      g.connect(les);
+      for (const f of freqs) [[0.5, 0.55], [1, 1], [1.5, 0.5], [2, 0.42]].forEach(([h, a]) => {
+        const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = f * h * tr * (1 + (Math.random() - 0.5) * 0.002); og.gain.value = a;
+        o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.1);
+      });
     }
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * vel, t + 0.004); g.gain.setTargetAtTime(0.0001, t + dur, 0.012);
-    g.connect(this.leslie);
-    for (const f of freqs) [[0.5, 0.55], [1, 1], [1.5, 0.5], [2, 0.42]].forEach(([h, a]) => {
-      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = f * h * tr * (1 + (Math.random() - 0.5) * 0.002); og.gain.value = a;
-      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.1);
-    });
-    // klick
+    // klick när tangenten slår i kontakterna
     const src = c.createBufferSource(); src.buffer = this.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3000; bp.Q.value = 1.2;
-    const kg = c.createGain(); kg.gain.setValueAtTime(0.012 * vel, t); kg.gain.setTargetAtTime(0.0001, t + 0.001, 0.003);
-    src.connect(bp); bp.connect(kg); kg.connect(this.leslie); src.start(t, Math.random()); src.stop(t + 0.03);
+    const kg = c.createGain(); kg.gain.setValueAtTime(0.008 * vel, t); kg.gain.setTargetAtTime(0.0001, t + 0.001, 0.003);
+    src.connect(bp); bp.connect(kg); kg.connect(les); src.start(t, Math.random()); src.stop(t + 0.03);
+  }
+  // Rhodes i Suitcase-förstärkare: stereotremolo som vandrar mellan vänster och höger (summan i mono är jämn, så det pumpar inte i en telefon)
+  rhodesIn() {
+    if (this.rhodesBus) return this.rhodesBus;
+    const c = this.ctx, inp = c.createGain(), warm = c.createBiquadFilter(); warm.type = 'highshelf'; warm.frequency.value = 3800; warm.gain.value = -3;
+    inp.connect(warm); const lfo = c.createOscillator(); lfo.frequency.value = 4.2;
+    const out = c.createGain(); out.connect(this.bus.b); const sd = c.createGain(); sd.gain.value = 0.55; out.connect(sd); sd.connect(this.dSend);
+    [-1, 1].forEach((side) => {
+      const g = c.createGain(), d = c.createGain(); g.gain.value = 0.62; d.gain.value = 0.3 * side; lfo.connect(d); d.connect(g.gain); warm.connect(g);
+      if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = 0.65 * side; g.connect(pn); pn.connect(out); } else g.connect(out);
+    });
+    lfo.start(); return (this.rhodesBus = inp);
+  }
+  // blåssektion (soul, funk, afrobeat): trumpet överst, tenorsax i mitten och trombon en oktav under trumpeten, korta stötar
+  horns(freqs, t, dur, vel = 1) {
+    if (!['trumpet', 'trombon', 'sax'].every((k) => this.setReady(k))) return false;
+    const ms = freqs.map((f) => 69 + 12 * Math.log2(f / 440)).sort((a, b) => a - b), hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    let top = ms[ms.length - 1]; while (top < 66) top += 12; while (top > 81) top -= 12;
+    let mid = ms[Math.max(0, ms.length - 2)]; while (mid >= top - 1) mid -= 12; while (mid < 50) mid += 12;
+    let low = top - 12; while (low > 64) low -= 12; while (low < 41) low += 12;
+    const d = Math.min(dur, 0.6), o = { rel: 0.05, send: 0.55, dest: this.bus.b };
+    this.setNote('trumpet', hz(top), t, d, vel, { ...o, gain: HORN_GAIN, pan: 0.22 });
+    this.setNote('sax', hz(mid), t + 0.006, d, vel, { ...o, gain: HORN_GAIN * 0.9, pan: -0.24 });
+    this.setNote('trombon', hz(low), t + 0.01, d, vel, { ...o, gain: HORN_GAIN * 0.85, pan: 0.04 });
+    return true;
   }
   band(style, step, t, sd, root, key, bar = 0) {
     this.activeAt = performance.now();
@@ -650,8 +745,8 @@ class Engine {
       if (step === 4) this.bassAs(bar % 2 ? fifth : r, t, sd * 3.5, 0.75, 'mjuk');
     } else if (style === 'piano') { // pianoballad (Let It Be, Imagine): pianot bär låten, trummorna kommer först i refrängen
       const lowR = (() => { let f = r; while (f < 98) f *= 2; return f; })();
-      if (this.extras && tri && step % 2 === 0) tri.forEach((f, i) => this.setNote('piano', f, hum(0.012), sd * 2.1, (step === 0 ? 0.95 : 0.7) * (i ? 0.85 : 1) * E, { gain: 0.16, rel: 0.12, pan: 0.18, send: 0.5 }));
-      if (this.extras && (step === 0 || step === 4)) { this.setNote('piano', lowR, t, sd * 4.1, 0.85 * E, { gain: 0.2, rel: 0.15, pan: 0.1 }); this.setNote('piano', lowR / 2, t, sd * 4.1, 0.6 * E, { gain: 0.2, rel: 0.15, pan: 0.1 }); }
+      if (this.extras && tri && step % 2 === 0) tri.forEach((f, i) => this.setNote('flygel', f, hum(0.012), sd * 2.1, (step === 0 ? 0.95 : 0.7) * (i ? 0.85 : 1) * E, { gain: 0.16, rel: 0.12, pan: 0.18, send: 0.5 }));
+      if (this.extras && (step === 0 || step === 4)) { this.setNote('flygel', lowR, t, sd * 4.1, 0.85 * E, { gain: 0.2, rel: 0.15, pan: 0.1 }); this.setNote('flygel', lowR / 2, t, sd * 4.1, 0.6 * E, { gain: 0.2, rel: 0.15, pan: 0.1 }); }
       if (step === 0) this.bassAs(r, t, sd * 3.8, 0.75, 'mjuk');
       if (E >= 1 || !this.extras) { if (step === 0) D('kick', 0.7, 'djup'); if (step === 4) D(this.extras ? 'snare' : 'rim', 0.5); if (fill && step === 7) D('tom', 0.45); }
     } else if (style === 'country') { // country och visa: boom-chick med kontrabas på 1 och 3, kantslag på 2 och 4, inga skallror

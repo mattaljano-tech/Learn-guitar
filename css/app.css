@@ -751,6 +751,7 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:10
 .set-row b,.set-sec b{display:block;font-size:15px}
 .set-row small,.set-sec small{display:block;font-size:12px;color:var(--muted)}
 .set-sec{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.snd-src summary{cursor:pointer;list-style-position:inside}.snd-src summary b{display:inline}.snd-src small{line-height:1.5;margin-top:6px}
 .set-sec textarea{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--f-mono);font-size:12px;color:var(--text);word-break:break-all}
 .lefty .board svg,.lefty .dg svg{transform:scaleX(-1)}
 .lefty .board svg text,.lefty .dg svg text{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
