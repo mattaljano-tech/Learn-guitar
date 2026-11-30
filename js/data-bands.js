@@ -275,6 +275,263 @@ const SONG_BANDS = {
   // Blowin' in the Wind (The Freewheelin' Bob Dylan, 1963). Wikipedia: inspelad 9 juli 1962 i Columbias studio i New York,
   // producerad av John H. Hammond. Dylan ensam med akustisk gitarr och munspel: bandet är tyst.
   blowin: { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null },
+
+  // --- Del 3 (songs-3) ---
+
+  // Lät du henne komma närmre (Säg ingenting till mig, 2009). Wikipedia (Melissa Horn): albumet 2009, genre pop/akustiskt.
+  // Inspelningen bärs av Melissas plockade gitarr och rösten (egen beskrivning). Bandet är tyst, din gitarr är låten.
+  'lat-du-henne': { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null },
+
+  // Under löven (Innan jag kände dig, 2011, prod. Ola Gustafsson). Wikipedia (albumet): spår 5. Plockad gitarr och röst (egen beskrivning):
+  // bandet är tyst.
+  'under-loven': { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null },
+
+  // Jag saknar dig mindre och mindre (Innan jag kände dig, 2011). Wikipedia (albumet): spår 2, producerad av Ola Gustafsson (pedal steel-
+  // spelaren). Akustisk folkpop med band: gitarrerna börjar, sedan lätta trummor, rund bas och en orgel som ligger lågt (egen beskrivning).
+  'saknar-dig-mindre': { genre: 'rock', variant: 'rock', seed: 3, swing: 0.04,
+    drums: { kick: 'X.......X.......', snare: '....x.......x...', hat: 'x.o.x.o.x.o.x.o.' }, vol: { kick: 0.8, snare: 0.65, hat: 0.38 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.22 },
+    parts: { Intro: { off: ['drums', 'bass', 'keys'], e: 0.85 }, 'Vers#1': { off: ['hat', 'keys'], e: 0.85 }, Refräng: { e: 1.05, keys: { vol: 0.3 } },
+      Mellandel: { e: 0.9, off: ['snare'] } } },
+
+  // Du går nu (Jag går nu, 2015). Wikipedia (albumet): spår 3. Plockad gitarr och röst (egen beskrivning): bandet är tyst.
+  'du-gar-nu': { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null },
+
+  // Dancing the Whole Way Home (titelspåret på Dancing the Whole Way Home, 2009). Wikipedia (Miss Li): sång och piano, pop/kabaré.
+  // Glad, studsig pop i 128: piano som studsar på offbeat, handklapp på 2 och 4, tamburin och blåsstötar i refrängen (egen beskrivning).
+  'dancing-home': { genre: 'rock', variant: 'pop', seed: 5, swing: 0.06,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', clap: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', tamb: '' },
+    vol: { clap: 0.4, hat: 0.4 },
+    bass: { inst: 'rund', pat: 'R...R...5...R...', vol: 0.85, len: 'kort' }, keys: { inst: 'piano', pat: 'd.S.d.S.d.S.d.S.', vol: 0.45 },
+    parts: { Intro: { e: 0.9, off: ['clap'] }, Vers: { e: 0.92 },
+      Refräng: { e: 1.05, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.32 }], horns: { inst: 'blas', pat: 'S.....S.....S...', vol: 0.35 } },
+      Brygga: { e: 0.95, keys: { pat: 'D.......D.......' } } } },
+
+  // Dancing in the Dark (Miss Li). Inspelningen gick inte att belägga (varken Wikipedia eller diskografin nämner den).
+  // Miss Lis vanliga sättning (Wikipedia: sång och piano, pop/kabaré): piano, bas och trummor som växer mot sista refrängen. Egen bedömning.
+  'dancing-dark-li': { genre: 'rock', variant: 'pop', seed: 2, swing: 0.04,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', clap: '', tamb: '' }, vol: { hat: 0.38 },
+    bass: { inst: 'rund', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d.d.D...d.d.', vol: 0.45 },
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.9, off: ['snare'] }, Stick: { e: 0.95, off: ['hat'] },
+      'Upp ett': { e: 1.08, perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.3 }] },
+      'Sista refrängen': { e: 1.1, perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.3 }] } } },
+
+  // Tårar av guld (Albin Lee Meldau). Skivan och musikerna gick inte att belägga. Wikipedia (Albin Lee Meldau): neo-soul/pop, djup soulröst.
+  // Lugn pianosoul: pianot bär, rund bas och mjuka trummor kommer i refrängen (egen bedömning).
+  'tarar-av-guld': { genre: 'soul', variant: 'stax', seed: 2, swing: 0.15,
+    drums: { kick: 'X.......X.......', snare: '....x.......x...', hat: 'o.o.o.o.o.o.o.o.', tamb: '' }, vol: { kick: 0.75, snare: 0.6, hat: 0.32 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.8 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.5 }, fills: 0,
+    parts: { Mellanspel: { off: ['drums', 'bass'] }, 'Vers#1': { off: ['drums'], e: 0.85 }, Refräng: { e: 1.05, horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.22 } },
+      Stick: { e: 0.95, off: ['snare'] } } },
+
+  // Lou Lou (Lovers EP, 2016). Wikipedia: Björn Yttling producerade. Indie Shuffle: "Clapton-like acoustic guitar plucking" och
+  // "delicately minimalistic instrumental accompaniment". Nästan bara gitarr: en kontrabas och ett mjukt knäpp (handklapp) på 2 och 4.
+  'lou-lou': { genre: 'country', variant: 'twostep', seed: 2, swing: 0.1, drumsOnly: true,
+    drums: { clap: '....o.......o...' }, vol: { clap: 0.3 },
+    bass: { inst: 'akustisk', pat: 'R.......5.......', vol: 0.75 }, keys: null, fills: 0,
+    parts: { Vers: { e: 0.85, off: ['clap'] }, Refräng: { e: 1 } } },
+
+  // Bloodshot (Bloodshot EP, 2017). Pressmeddelande (Astralwerks): titelspåret spelades in live i studion; "brooding, melancholic pop"
+  // och soulröst. Soulballad: piano och orgel, rund bas, trummorna kommer i förrefrängen (egen beskrivning av inspelningen).
+  bloodshot: { genre: 'soul', variant: 'stax', seed: 4, swing: 0.2,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.', tamb: '' }, vol: { hat: 0.35 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.48 },
+    horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.25 },
+    parts: { Intro: { off: ['drums', 'bass', 'horns'] }, Vers: { off: ['drums', 'horns'], e: 0.88 }, Förrefräng: { off: ['hat'], e: 0.95 },
+      Refräng: { e: 1.08, horns: { vol: 0.32 } } } },
+
+  // Avundsjuk på regnet (Daniel Adams-Ray & Miriam Bryant, 2020, Döda hjärtan kan slå igen). Wikipedia (Daniel Adams-Ray).
+  // Duett i lugnt tempo: piano, mjuk bas och ett sparsamt pop-beat med handklapp som lyfter i refrängen (egen beskrivning).
+  'avundsjuk-regnet': { genre: 'rock', variant: 'pop', seed: 4, swing: 0.1,
+    drums: { kick: 'X.......X.x.....', snare: '', clap: '....x.......x...', hat: 'o.x.o.x.o.x.o.x.', tamb: '' }, kit: { kick: 'djup' }, vol: { hat: 0.3, clap: 0.5 },
+    bass: { inst: 'mjuk', pat: 'R.........R.....', vol: 0.85, len: 'lang' }, keys: { inst: 'piano', pat: 'D.......d.......', vol: 0.5 },
+    parts: { 'Vers#1': { off: ['drums', 'bass'], e: 0.85 }, Vers: { e: 0.9, off: ['hat'] }, Brygga: { e: 0.95 },
+      Refräng: { e: 1.08, drums: { snare: '....X.......X...' }, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.25 } } } },
+
+  // Lilla lady (Daniel Adams-Ray, 2011). Wikipedia: platina i Sverige; Adams-Ray nämner Motown-disco och tidig 60-talspop som förebilder.
+  // Glad soulpop: Motown-takt med tamburin på 2 och 4, rund bas som rör sig, piano (egen beskrivning).
+  'lilla-lady': { genre: 'soul', variant: 'motown', seed: 3, swing: 0.15,
+    drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.', tamb: '....X.......X...' }, vol: { tamb: 0.38 },
+    bass: { inst: 'rund', pat: 'R.....R.5...8.A.', vol: 0.85 }, keys: { inst: 'piano', pat: 'D.....d.D.....d.', vol: 0.42 },
+    parts: { Intro: { off: ['drums'], e: 0.85 }, Vers: { e: 0.92, off: ['tamb'] }, Förrefräng: { e: 0.98 }, Refräng: { e: 1.08 }, Stick: { e: 0.9, off: ['tamb'] } } },
+
+  // Doesn't Matter (Ellen Krauss, singel). Denniz Pop Awards: "stripped-down, cinematic" låtskrivare med gitarren i centrum.
+  // Inspelningen gick inte att belägga i detalj: gitarr, mjuk bas och ett lätt komp med kantslag (egen bedömning).
+  'doesnt-matter': { genre: 'rock', variant: 'pop', seed: 2, swing: 0.05,
+    drums: { kick: 'X.......X.......', snare: '', rim: '....x.......x...', hat: 'o.o.o.o.o.o.o.o.', clap: '', tamb: '' }, vol: { kick: 0.7, rim: 0.55, hat: 0.3 },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.8 }, keys: null, fills: 0,
+    parts: { Vers: { e: 0.85, off: ['hat'] }, Refräng: { e: 1.02 }, Stick: { e: 0.9, off: ['drums'] } } },
+
+  // Better Luck (Ellen Krauss, singel). Som ovan: gitarrbaserad singer-songwriterpop. Fullare och snabbare: trummor från bryggan,
+  // rund bas, orgel som ligger lågt i refrängen (egen bedömning).
+  'better-luck': { genre: 'rock', variant: 'pop', seed: 6, swing: 0.04,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', clap: '', tamb: '' }, vol: { hat: 0.35 },
+    bass: { inst: 'rund', pat: 'R.......R...5...', vol: 0.85, len: 'kort' }, keys: null,
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.88, off: ['snare', 'hat'] }, Brygga: { e: 0.95 },
+      Refräng: { e: 1.06, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.22 }, perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.28 }] } } },
+
+  // Left Me On Fire (Sarah Klang). SVT (recension av Creamy Blue): "countrypop" med retrokänsla, stråkar och nära, ekande sång.
+  // 60-talsballad: tung, långsam bastrumma och virvel, kontrabas, stråkar som sväller i outrot (egen beskrivning av inspelningen).
+  'left-me-on-fire': { genre: 'rock', variant: 'rock', seed: 5, swing: 0.15,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: '', ride: 'o.x.o.x.o.x.o.x.' }, vol: { ride: 0.3, kick: 0.8 },
+    bass: { inst: 'akustisk', pat: 'R.......5.......', vol: 0.85 }, keys: { inst: 'strak', pat: 'D.......D.......', vol: 0.28 },
+    parts: { Intro: { off: ['drums', 'keys'], e: 0.85 }, Vers: { e: 0.9, off: ['ride'] }, Outro: { e: 1.08, keys: { vol: 0.38 } } } },
+
+  // Creamy Blue (titelspåret, 2018). SVT: retro countrypop, stråkar och handklapp i refrängen. Valsande 60-talskänsla i 4/4:
+  // borstar, kontrabas, stråkar som lyfter förrefrängen och handklapp i refrängen.
+  'creamy-blue': { genre: 'country', variant: 'train', seed: 3, swing: 0.2,
+    drums: { kick: 'X.......X.......', snare: 'g.g.x.g.g.g.x.g.' }, kit: { snare: 'borste' }, vol: { snare: 0.6 },
+    bass: { inst: 'akustisk', pat: 'R.......5.......', vol: 0.85 }, keys: null,
+    parts: { Vers: { e: 0.88 }, Förrefräng: { e: 0.98, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.3 } },
+      Refräng: { e: 1.08, drums: { clap: '....x.......x...' }, vol: { clap: 0.4 }, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.36 } } } },
+
+  // Between the Lines (Sarah Klang). Som ovan (SVT: countrypop, stråkar, piano). Lugn ballad: piano och gitarr, kontrabas,
+  // borstar från andra halvan av versen och stråkar i refrängen (egen beskrivning).
+  'between-the-lines': { genre: 'country', variant: 'train', seed: 2, swing: 0.15,
+    drums: { kick: 'X.......X.......', snare: 'g...x...g...x...' }, kit: { snare: 'borste' }, vol: { snare: 0.55, kick: 0.7 },
+    bass: { inst: 'akustisk', pat: 'R.......5.......', vol: 0.8 }, keys: { inst: 'piano', pat: 'D.......d.......', vol: 0.4 }, fills: 0,
+    parts: { Intro: { off: ['drums', 'bass'] }, 'Vers#1': { off: ['drums'], e: 0.85 }, 'Vers forts': { e: 0.92 },
+      Refräng: { e: 1.05, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.32 } } } },
+
+  // Från och med du (Vilja bli, 2010). Wikipedia (albumet): Linnros spelade och producerade själv, soul/pop med Al Greens mitt-70-tal
+  // som förebild; Rockbjörnen för årets låt. Hi Records-soul: sen virvel, orgel som håller, piano, blåsstötar i refrängen.
+  'fran-och-med-du': { genre: 'soul', variant: 'stax', seed: 5, swing: 0.2,
+    drums: { kick: 'X......xX.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tamb: '....x.......x...' }, vol: { tamb: 0.32 },
+    bass: { inst: 'mjuk', pat: 'R.....R.5...8.A.', vol: 0.85 }, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.3 },
+    horns: { inst: 'piano', pat: '..d...d...d...d.', vol: 0.32 },
+    parts: { Vers: { e: 0.92 }, Refräng: { e: 1.08, horns: { inst: 'blas', pat: 'S.......S.....s.', vol: 0.35 } } } },
+
+  // Känn ingen sorg för mig Göteborg (titelspåret, 2000). Wikipedia (albumet): Mattias Glavå och Hellström producerade, "ringy guitars",
+  // "trumpet leads", jo-jo-kör, "a Swedish version of Born to Run-era Bruce Springsteen". Drivande åttondelar, tamburin, orgel och trumpet.
+  'kann-ingen-sorg': { genre: 'rock', variant: 'rock', seed: 4, swing: 0,
+    drums: { kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.' },
+    perc: [{ kind: 'tamb', pat: 'x.x.x.x.x.x.x.x.', vol: 0.3 }],
+    bass: { inst: 'rund', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.28 },
+    gtr: { inst: 'ren', pat: 'D.d.D.d.D.d.D.d.', vol: 0.28 },
+    parts: { Intro: { horns: { inst: 'blas', pat: 'D.......D...S...', vol: 0.38 } }, Vers: { e: 0.92, off: ['perc'] },
+      Refräng: { e: 1.08, horns: { inst: 'blas', pat: 'D.......D...S...', vol: 0.34 } } } },
+
+  // Some Die Young (Sjung, 2012). Wikipedia: Laleh skrev och producerade, "rousing, building, mid-tempo"; albumet tog för första gången
+  // in afrikanska trummor. Versen är piano och gitarr, refrängen byggs med pukor, bastrumma på alla fyra och conga.
+  'some-die-young': { genre: 'rock', variant: 'pop', seed: 7, swing: 0.05,
+    drums: { kick: 'X.......X.......', snare: '', clap: '', tom: 'X.....x.X...x...', hat: '', tamb: '' }, vol: { tom: 0.55 },
+    perc: [{ kind: 'conga', ch: 'tumbao', pat: 'g.x.o.g.g.x.X.o.', vol: 0.25 }],
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.45 },
+    parts: { Vers: { e: 0.85, off: ['tom', 'perc'] },
+      Refräng: { e: 1.1, drums: { kick: 'X...X...X...X...', snare: '....X.......X...' }, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.3 } },
+      Mellandel: { e: 0.95, off: ['kick'] } } },
+
+  // Hum hum från Humlegården (Lars Winnerbäck & Hovet, singel 2003; låten är Ragnar Borgedahls från 1974). Wikipedia: 25 veckor på
+  // Svensktoppen. Glad folkrock i 120: rakt komp, rund bas, orgel och tamburin, mellanspelet fullt (egen beskrivning).
+  'hum-hum': { genre: 'rock', variant: 'rock', seed: 5, swing: 0.06,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'rund', pat: 'R...R...5...R...', vol: 0.85, len: 'kort' }, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.3 },
+    parts: { Vers: { e: 0.92 }, Refräng: { e: 1.05, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.3 }] },
+      Mellanspel: { e: 1.05, keys: { pat: 'D...d...D...d...', vol: 0.36 }, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.3 }] } } },
+
+  // Lågsäsong (Granit och morän, 2016). Wikipedia (diskografin). Lugn folkrock: kantslag, rund bas, piano och orgel under gitarren,
+  // trummorna fylls ut i refrängen (egen beskrivning).
+  lagsasong: { genre: 'rock', variant: 'rock', seed: 2, swing: 0.06,
+    drums: { kick: 'X.......X.......', snare: '....x.......x...', hat: 'x.o.x.o.x.o.x.o.' }, kit: { snare: 'kant' }, vol: { hat: 0.32 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D.......d.......', vol: 0.4 },
+    horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.2 },
+    parts: { Vers: { e: 0.88, off: ['horns'] }, Refräng: { e: 1.05, kit: { snare: '' } } } },
+
+  // Knockin' on Heaven's Door (Pat Garrett & Billy the Kid, 1973). Wikipedia: Dylan sång och gitarr, Roger McGuinn gitarr, Jim Keltner
+  // trummor, Terry Paul bas, Carl Fortina harmonium, gospelkör. Långsamt och enkelt: bastrumma på 1, tung virvel på 2 och 4, harmonium.
+  knockin: { genre: 'rock', variant: 'rock', seed: 3, swing: 0.1,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: 'x...x...x...x...' }, vol: { hat: 0.35, kick: 0.8 },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.85, len: 'lang' }, keys: { inst: 'harmonium', pat: 'D.......D.......', vol: 0.38 }, fills: 0,
+    parts: { Intro: { e: 0.9, off: ['hat'] }, Vers: { e: 0.95 }, Refräng: { e: 1.05, keys: { vol: 0.45 } } } },
+
+  // Zombie (No Need to Argue, 1994). Wikipedia: Stephen Street producerade, Fergal Lawler trummor ("more strength"), långsam rullande bas,
+  // förvrängda elgitarrer, "melodic delicacy" i versen och en refräng "charged with distorted grungy guitars". Tungt rockkomp.
+  zombie: { genre: 'rock', variant: 'rock', seed: 6, swing: 0,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.......R.R.....', vol: 0.9 }, keys: null,
+    gtr: { inst: 'crunch', pat: 'D.......D.......', vol: 0.35 },
+    parts: { Intro: { e: 1, gtr: { pat: 'D...............' } }, Vers: { e: 0.9, off: ['gtr'], drums: { hat: 'x.o.x.o.x.o.x.o.' } },
+      Refräng: { e: 1.12, drums: { kick: 'X.....x.X.x.....' } } } },
+
+  // Stand By Me (Ben E. King, 1961). Wikipedia: Lloyd Trotman kontrabas (Stollers basfigur är låtens kännetecken), Gary Chester trummor,
+  // Phil Kraus slagverk, Stanley Applebaums stråkar, Leiber & Stoller. Basfiguren, guiro och lätt trumkomp; stråkarna kommer i refrängen.
+  'stand-by-me': { genre: 'soul', variant: 'motown', seed: 2, swing: 0.1,
+    drums: { kick: 'X.......X.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', tamb: '' }, vol: { snare: 0.55, hat: 0.3 },
+    perc: [{ kind: 'guiro', pat: '....x.......x...', vol: 0.35 }],
+    bass: { inst: 'akustisk', pat: 'R.....R.5...6.5.', vol: 0.85 }, keys: null, fills: 0,
+    parts: { Intro: { off: ['drums'] }, Vers: { e: 0.92 }, Refräng: { e: 1.05, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.32 } } } },
+
+  // Mot toppen (Wahlberg). Viberate: svensk pop/indiepop med elektroniska inslag. Inspelningen gick inte att belägga i detalj:
+  // modern pop med tät bastrumma, handklapp på 2 och 4, lång mjuk bas (i stället för synthbas) och piano. Egen bedömning.
+  'mot-toppen': { genre: 'rock', variant: 'pop', seed: 8, swing: 0.05,
+    drums: { kick: 'X.......X..x....', snare: '', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tamb: '' }, kit: { kick: 'djup' }, vol: { hat: 0.35 },
+    bass: { inst: 'mjuk', pat: 'R.......R..R....', vol: 0.85, len: 'lang' }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.4 },
+    parts: { Vers: { e: 0.88, off: ['hat'] }, Refräng: { e: 1.08 } } },
+
+  // Wonderwall ((What's the Story) Morning Glory?, 1995). Wikipedia: Noel Gallagher gitarrer, bas och piano, Bonehead Mellotron (cello),
+  // Alan White trummor med Hot Rods (mjukare), Liam tamburin. Svängigt mellantempo, mjuk virvel, cellon på grundtonerna från ca en minut in.
+  wonderwall: { genre: 'rock', variant: 'rock', seed: 4, swing: 0.18, swingUnit: 16,
+    drums: { kick: 'X.....x...X.....', snare: '....x.......x..g', hat: 'x.x.x.x.x.x.x.x.' }, vol: { snare: 0.6, hat: 0.35 },
+    drumsB: { kick: 'X.....x...X...x.' },
+    bass: { inst: 'mjuk', pat: 'R.....R...R.....', vol: 0.85 }, keys: null,
+    parts: { Vers: { e: 0.9 }, Brygga: { e: 1, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.28 } },
+      Refräng: { e: 1.08, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.32 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.3 },
+        perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.3 }] } } },
+
+  // Wish You Were Here (1975). Wikipedia: Gilmour 12- och 6-strängad akustisk och pedal steel, Wright piano och Minimoog, Waters bas,
+  // Mason trummor. Introt är gitarrer (radioljud), hela bandet kommer in efter första versen: "a very simple country song".
+  'wish-you-were-here': { genre: 'rock', variant: 'rock', seed: 2, swing: 0.08,
+    drums: { kick: 'X.......X.......', snare: '....x.......x...', hat: 'x.o.x.o.x.o.x.o.' }, vol: { hat: 0.35, snare: 0.65 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D.......d...d...', vol: 0.4 },
+    parts: { Intro: { off: ['drums', 'bass', 'keys'] }, 'Vers#1': { off: ['drums', 'bass'], e: 0.8, keys: { vol: 0.3 } },
+      Mellanspel: { e: 1 }, 'Vers#2': { e: 1.05 } } },
+
+  // Hotel California (1976). Wikipedia: Henley trummor och slagverk, Meisner bas, Felder och Frey 12-strängade, Walsh elgitarr och orgel.
+  // Arbetstiteln var "Mexican Reggae"; Cash Box hörde "a West Indian flavor" i de dämpade kompgitarrerna. Lugnt, tungt komp med lite gung,
+  // dämpade gitarrstötar på offbeat och orgel under. Introt börjar med bara gitarren.
+  'hotel-california': { genre: 'rock', variant: 'rock', seed: 5, swing: 0.2, swingUnit: 16,
+    drums: { kick: 'X.......X.....x.', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, vol: { hat: 0.4 },
+    bass: { inst: 'mjuk', pat: 'R.....R.R...5...', vol: 0.9 }, keys: { inst: 'orgel', pat: 'D.......D.......', vol: 0.2 },
+    gtr: { inst: 'ren', pat: '..s...s...s...s.', vol: 0.3 },
+    parts: { 'Intro#1': { off: ['drums', 'bass', 'keys', 'gtr'] }, Vers: { e: 0.95, off: ['keys'] }, Refräng: { e: 1.08 } } },
+
+  // Hey Jude (1968). Wikipedia: McCartney piano och bas, Starr trummor och tamburin, Lennon akustisk, Harrison elgitarr, 36-mannaorkester
+  // i codan. Pianot ensamt i första versen, tamburin i andra, trummorna kommer i bryggan, hela bandet och orkestern i codan.
+  'hey-jude': { genre: 'rock', variant: 'rock', seed: 3, swing: 0.1,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, vol: { hat: 0.35 },
+    bass: { inst: 'mjuk', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.55 },
+    parts: { 'Vers#1': { off: ['drums', 'bass'] }, 'Vers#2': { off: ['drums', 'bass'], perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.3 }] },
+      Brygga: { e: 1 }, 'Vers#3': { e: 1, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.3 }] },
+      Avslut: { e: 1.12, horns: { inst: 'blas', pat: 'D.......D.......', vol: 0.3 }, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.32 }],
+        drums: { clap: '....x.......x...' }, vol: { clap: 0.35 } } } },
+
+  // The Scientist (A Rush of Blood to the Head, 2002). Wikipedia: "melancholic, piano-driven ballad", pianot öppnar ensamt och bandet
+  // kommer in efter första refrängen; Audrey Riley stråkar. Will Champion trummor, Guy Berryman bas.
+  'the-scientist': { genre: 'rock', variant: 'rock', seed: 2, swing: 0.05,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, vol: { hat: 0.35 },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.55 },
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { off: ['drums', 'bass'] }, Refräng: { off: ['drums'], e: 0.95 },
+      Mellanspel: { e: 1.08, horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.32 } } } },
+
+  // Ça reste là (mattaljano, egen låt gjord i Suno). Ingen källa: lyssnat på audio/ca-reste-la.mp3 (frekvensanalys per takt):
+  // virvel på 2 och 4, hi-hat i åttondelar, bas på grundton och kvint, ackordmatta. Introt (ca 40 s) är utan bas, men formen har bara en
+  // del, så bandet spelar fullt. Popballad med piano och mjuka stråkar.
+  'ca-reste-la': { genre: 'rock', variant: 'pop', seed: 3, swing: 0.06,
+    drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', clap: '', tamb: '' }, vol: { hat: 0.35 },
+    bass: { inst: 'mjuk', pat: 'R.......5.......', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.42 },
+    horns: { inst: 'strak', pat: 'D.......D.......', vol: 0.22 } },
+
+  // JAG ÄR STÖRRE NU (mattaljano, egen låt gjord i Suno). Ingen källa: audio/jag-ar-storre-nu.mp3 har virvel på 2 och 4, hi-hat i
+  // åttondelar och bastrumma på ettan, och basen går uppåt C–E–F–G. Popkomp med bas på varje ackord och piano.
+  'jag-ar-storre-nu': { genre: 'rock', variant: 'pop', seed: 4, swing: 0.05,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', clap: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', tamb: '' }, vol: { clap: 0.3, hat: 0.38 },
+    bass: { inst: 'rund', pat: 'R...R...R...R...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.42 } },
+
+  // Needle Drop Dust (mattaljano, egen låt). Ingen källa: audio/needle-drop-dust.mp3 har tung, ihållande bas och mjuka trumslag utan tydlig
+  // backbeat i 66 BPM, och titeln syftar på vinylknaster. Lo-fi: dov bastrumma, kantslag, mjuk bas och Rhodes. Egen bedömning.
+  'needle-drop-dust': { genre: 'hiphop', variant: 'lofi', seed: 2, swing: 0.4,
+    drums: { kick: 'X.........x.....', snare: '', rim: '....x.......x...', hat: 'o.o.o.o.o.o.o.o.' }, kit: { kick: 'djup' }, vol: { hat: 0.3, rim: 0.55 },
+    bass: { inst: 'mjuk', pat: 'R.......R.......', vol: 0.85, len: 'lang' }, keys: { inst: 'rhodes', pat: 'D.......D.......', vol: 0.4 } },
 };
 
 // lägg banden på låtarna: song.band = { style: det gamla stilkompet, ...bandet }
