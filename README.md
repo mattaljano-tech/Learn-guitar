@@ -35,6 +35,7 @@ Mikrofonen (stämmaren och ackordkollen) fungerar här, eftersom appen ligger p�
   - `base.js` – React-krokar, `html`-mallen, lagring (`ng-`), `NATIVE`, spara/dela fil
   - `data-chords.js` – strängar, `CHORD_DB`, grepp, kompmönster (`P_*`, `BEATS`)
   - `data-songs.js` – `INITIAL_SONGS` och hjälpare för låtlistan
+  - `data-bands.js` – låtarnas band (`SONG_BANDS`): hur bandet i originalinspelningen spelar, per låt (se Låtarnas band nedan)
   - `engine.js` – ljudmotorn (`Engine`, `engine`), samplingar
   - `data-course.js` – XP, nivåer, `PLAN`, `MISSIONS`, `BADGES`
   - `data-grooves.js` – genrebanken för Beatstudion (`GROOVE_GENRES`): soul, neo-soul, reggae, jazz, bossa nova, funk, hiphop, rock/pop, blues shuffle, country och afrobeat, med mönster, tempo, swing, mikrotiming, bas, komp, ackordscheman och fills
@@ -73,6 +74,50 @@ Mikrofonen (stämmaren och ackordkollen) fungerar här, eftersom appen ligger p�
   - Djup och tight bastrumma, kantslag, handklapp, halvöppen hi-hat, ride-klocka, tamburin, koskälla och maracas från *AVL Drumkits 1.1* (Glen MacArthur), licens [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via [oramics/sampled](https://github.com/oramics/sampled). De bearbetade ljudfilerna delas under samma licens.
   - Borstvirvel och träkloss från *OLPC Berklee Sound Library*, licens [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via [Tonejs/audio](https://github.com/Tonejs/audio).
 
+## Låtarnas band (Originalet)
+
+När kompet i låtvyn är **Originalet** spelar bandet runt dig som i originalinspelningen: rätt trumkänsla, slagverk, bas, klaviatur och blås, i låtens tempo och gung, och det följer låtens `form` (delar, takter, ackord, capo och Förenklat). Din nylongitarr är gitarren. De andra kompen (Bara ner, Ner och upp, plock …) och låtar utan band spelar det gamla stilkompet (`STYLES`/`engine.band`) som förut. I Mixer och känsla → Komp heter valet *Originalet (låtens band)*; där kan du byta till ett stilkomp eller ett eget beat.
+
+Banden står i `js/data-bands.js` som `SONG_BANDS[låt-id] = { … }` och läggs på låten som `song.band = { style: <det gamla stilkompet>, …bandet }` när filen laddas (ett `band: { genre, … }` direkt i `data-songs.js` fungerar likadant). Skriv en kort källa i en kommentar ovanför varje låt, och det som saknas bland ljuden i `audit/band-*.md`. Låtar med `meter: 3` spelar tills vidare stilkompet.
+
+Bandet byggs ur genrebanken (`grooveMake`) och sedan läggs låtens egna mönster ovanpå, en gång per del (`sbBuild`, `songBandBeat`, sparas i `SB_CACHE`). `songBandStep(engine, låt, takt, åttondel, t, sd, { key, next, root, swing, loop, gtr })` spelar en åttondel (två sextondelar i groovemotorn); låtvyn anropar den från `startSong`, och `songBandPrep(låt)` laddar ljuden innan låten startar.
+
+| Fält | Betyder |
+|---|---|
+| `genre`, `variant`, `seed` | grunden ur genrebanken (`GROOVE_GENRES`): mikrotiming, fills, kit och det du inte anger. `seed` gör slumpvalen fasta |
+| `swing`, `swingUnit`, `human`, `micro` | gung (0 = rakt, 1 = triol), 8- eller 16-delsswing, Mänskligt, ms per röst. Appens gitarr får samma gung som bandet (`bandSwing` i `app.js`) |
+| `drums: { kick, snare, rim, hat, ohat, ride, clap, sweep, … }` | trummönster, 16 tecken per takt (tecknen i `data-grooves.js`). Ersätter genrens röst; `''` tar bort den. `drumsOnly: true` = bara de angivna rösterna (inget alls = inga trummor) |
+| `drumsB` | variationstakten (varannan takt) per röst |
+| `kit: { kick: 'djup', snare: 'borste' \| 'kant', hat: 'luftig' \| 'borste' \| 'fot', ride: 'klocka' \| 'jazz' }`, `vol: { hat: 0.4 }` | karaktär (`DRUM_MAP`) och nivå per trumsort |
+| `perc: [{ kind, pat, ch?, vol?, patB? }]` | slagverk: `shaker`, `tamb`, `conga` (`ch: 'tumbao'`), `bongo` (`'hog'`), `cowbell`, `clave`, `guiro`, `cabasa`, `shekere`, `agogo`, `timbal` |
+| `bass: { inst, pat, patB?, vol?, len?: 'kort' \| 'lang' }` eller `null` | `inst`: `rund`, `mjuk`, `dub` (elbas), `snartig` (funkbas), `akustisk` (kontrabas), `cello` (cello som bas), `sub`, `synt`. `pat` med `R 3 5 8 7 6 2 4 L A B W x -`. Ha en ton på ruta 8 om ackordet byts mitt i takten |
+| `keys: { inst, pat, vol? }` eller `null` | klaviaturen: `piano`, `upright`, `rhodes`, `wurli`, `orgel`, `clav`, `harmonium`, `strak` (fiol över, cello under), `blas`, `sax`. Mönster `D d S s U u k X`. Utelämnat = genrens val |
+| `horns: { inst, pat, vol? }` | ett tredje kompspår (blås, eller ett andra klaviaturinstrument: samma `inst` som `keys`) |
+| `gtr: { inst: 'nylon' \| 'ren' \| 'crunch', pat, vol?, on? }` | bandets gitarr. Av om den inte anges; används bara där originalet har en till gitarr (skank, kompgitarr). Tystnar med Appens gitarr |
+| `fills` | `'del'` (standard): fill i sista takten före en ny del och crash på ettan, `4`/`8`: var N:e takt, `0`: inga |
+| `parts: { '<delnamn>': regel, '<delnamn>#<n>': regel }` | dynamik per del. Nyckeln matchar början av delens namn (`Vers` gäller `Vers 2`), `Vers#1` bara första versen. En regel kan ha `e` (styrka, 1 = normal; utan regel används `partEnergy`: vers 0,9, refräng 1,1), `off: ['drums', 'perc', 'bass', 'keys', 'horns', 'gtr', 'fills', 'hat', …]`, `on: [...]` och alla fält ovan (`drums`, `keys`, `bass` …) som slås ihop med låtens |
+| `end` | `'stopp'` (standard): sista takten i Spela hela är ett gemensamt slutackord på ettan. `'loop'`: spela takten som vanligt |
+| `crash: false` | ingen crash på ettan i en ny del |
+
+Exempel (Three Little Birds och Let It Be, förkortade):
+
+```js
+'three-little-birds': { genre: 'reggae', variant: 'onedrop', seed: 3, swing: 0.45,
+  drums: { kick: '........X.......', rim: '........X.......', hat: 'o.x?o.x.o.x?o.x.', shaker: '' },
+  perc: [{ kind: 'shaker', pat: 'g.o.g.o.g.o.g.o.', vol: 0.3 }],
+  bass: { inst: 'dub', pat: 'R.......R...5.3.' }, keys: { inst: 'orgel', pat: '..sS..sS..sS..sS', vol: 0.38 },
+  gtr: { inst: 'ren', pat: '....S.......S...', vol: 0.45 },
+  parts: { Vers: { e: 0.92 } } },
+'let-it-be': { genre: 'rock', variant: 'rock', swing: 0,
+  drums: { kick: 'X.......X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+  bass: { inst: 'mjuk', pat: 'R.......R...5...' }, keys: { inst: 'piano', pat: 'D...d...D...d...', vol: 0.55 },
+  horns: { inst: 'orgel', pat: 'D.......D.......', vol: 0.32 },
+  parts: { Intro: { off: ['drums', 'bass', 'horns'] }, 'Vers#1': { off: ['drums', 'bass', 'horns'] },
+    'Refräng#1': { off: ['drums', 'bass'] }, 'Vers#2': { off: ['snare', 'kick'] }, 'Refräng#2': { e: 1.05 } } },
+```
+
+Tips: lyssna på originalet och börja med trummorna (var ligger bastrumma och virvel, hi-hat eller ride, sticks eller borstar), sedan basens rytm, sedan vilket klaviatur- eller blåsinstrument som bär. Tystnad är också ett val: en soloinspelning (Redemption Song, Blowin' in the Wind) får ett tomt band (`drumsOnly: true, bass: null, keys: null`), så att bara din gitarr hörs.
+
 ## Groovemotorn (Beatstudion)
 
 Beatstudions komp spelas av `js/groove-engine.js` med mönster ur `js/data-grooves.js`. Det som gör det äkta:
@@ -87,9 +132,9 @@ Beatstudions komp spelas av `js/groove-engine.js` med mönster ur `js/data-groov
 
 ### Kompformat (v2)
 
-`{ v: 2, id, name, genre, variant, seed, code, bpm, swing, swingUnit, human, kit, pads: [{ id, kind, ch, vol, mute }], rows: { padId: [0|1|2 ×16] }, vel: { padId: [0–1 ×16] }, prob: { padId: [0–1 ×16] }, bars: { B: { padId: { vel, prob }, bass?, gtr? } }, micro, loose, fills: [{ from, keep, ev: [[sort, ruta, styrka, karaktär]], crash }], fillEvery, bass: [×16], bassCh, bassLen, bassVol, bassMax, gtr: [×16], gtrTone, gtrVol, keys: [×16] | null, keysInst, keysVol, chords, prog, *Mute, fillsMute, varOn }`
+`{ v: 2, id, name, genre, variant, seed, code, bpm, swing, swingUnit, human, kit, pads: [{ id, kind, ch, vol, mute }], rows: { padId: [0|1|2 ×16] }, vel: { padId: [0–1 ×16] }, prob: { padId: [0–1 ×16] }, bars: { B: { padId: { vel, prob }, bass?, gtr? } }, micro, loose, fills: [{ from, keep, ev: [[sort, ruta, styrka, karaktär]], crash }], fillEvery, bass: [×16], bassCh, bassLen, bassVol, bassMax, gtr: [×16], gtrTone, gtrVol, keys: [×16] | null, keysInst, keysVol, horns?: [×16] | null, hornsInst?, hornsVol?, chords, prog, *Mute, fillsMute, varOn }` (`horns` = ett tredje kompspår, används av låtarnas band)
 
-`rows` är rutnätet i Beatstudion (2 = slag, 1 = svagt), `vel` den exakta styrkan. Gamla sparade komp (utan `v`) flyttas över automatiskt med `grooveMigrate` när de läses: gamla `swing` (andel av en sextondel) blir `swing × 3` med `swingUnit: 16`, så de låter som förut. Tecknen i mönstren står överst i `data-grooves.js`. `gtrTone`/`keysInst`: `nylon`, `ren`, `crunch`, `piano` (flygel), `upright`, `rhodes`, `wurli`, `orgel` (setBfree), `clav`; `keysInst` även `blas` (blåssektion: trumpet, tenorsax, trombon och barytonsax) och `sax` (tenorsax med långa toner eller staccato, barytonsax i botten, growl på hårda stötar).
+`rows` är rutnätet i Beatstudion (2 = slag, 1 = svagt), `vel` den exakta styrkan. Gamla sparade komp (utan `v`) flyttas över automatiskt med `grooveMigrate` när de läses: gamla `swing` (andel av en sextondel) blir `swing × 3` med `swingUnit: 16`, så de låter som förut. Tecknen i mönstren står överst i `data-grooves.js`. `gtrTone`/`keysInst`: `nylon`, `ren`, `crunch`, `piano` (flygel), `upright`, `rhodes`, `wurli`, `orgel` (setBfree), `clav`; `keysInst` även `blas` (blåssektion: trumpet, tenorsax, trombon och barytonsax), `sax`, `harmonium` och `strak` (fiol och cello, tonejs-samplingarna) (tenorsax med långa toner eller staccato, barytonsax i botten, growl på hårda stötar).
 
 **Instrumentregistret** (för nya och lokala instrument): ett klaviaturinstrument är ett set i `INST_SETS` (`[[fil, midi, lager, loopstart?, loopslut?], …]`) plus en rad i `KEY_VOICES` (`{ set, gain, rel, pan, send, spread, short?, bus? }`) i `js/engine.js`, och ett val i `COMP_INST`/`KEYS_INST` i `js/components/beats.js`. `INST_NEED[id]` säger vilka set som laddas. Tonerna hämtas med `engine.fetchSample(set, fil)`: för `local:<id>` anropas en global `LOCAL_INST_FETCH(set, fil)` (ska ge en `ArrayBuffer`, t.ex. ur IndexedDB) i stället för `audio/<set>/<fil>.mp3`. Saknas ett set laddas `SET_FALLBACK[set]`. `bassCh`: `rund`, `mjuk`, `dub` (elbas), `snartig` (funkbas), `akustisk` (kontrabas), `sub`, `synt` (syntes).
 
@@ -113,6 +158,6 @@ Alla funktioner som ändrar ett komp ger ett nytt objekt (bra med `setBeat`).
 | `Groove.editRow(beat, padId, rows)` / `Groove.touch(beat, 'bass' \| 'gtr' \| 'keys')` | det rutnätet i Beatstudion använder: ändrade rutor gäller i alla takter |
 | `Groove.save(beat)` / `Groove.list()` / `Groove.load(id \| 'draft')` / `Groove.remove(id)` | sparade komp (`ng-beats`); sparade komp kan väljas som kompband i låtvyn (`beat:<id>`) och i Jamma |
 | `Groove.render(beat, { bars = 8, only? })` → `Promise<AudioBuffer>` och `Groove.wav(buffer)` → `Blob` | rendera till en WAV-fil (OfflineAudioContext); `only` = lista med spår som ska höras |
-| `Groove.step(beat, ruta, t, sd16, { key, next, root, bar, E, st })` | en sextondel, för egna schemaläggare (låtvyns kompband använder den) |
+| `Groove.step(beat, ruta, t, sd16, { key, next, root, bar, E, st, fill?, crash? })` | en sextondel, för egna schemaläggare (låtvyns kompband använder den) |
 
 `engine.init(ctx)` tar nu en valfri egen ljudkontext och `engine.ready()` väntar tills allt som laddas är klart, vilket `Groove.render` använder. `engine.wantInst(id)` laddar det ett kompinstrument eller en baskaraktär behöver (`INST_NEED`, `BASS_NEED`), `engine.setNote(set, hz, t, längd, styrka, { layer, split, … })` väljer styrkelager efter anslaget, och `SET_EQ`, `BASS_GAIN`, `KEYS_GAIN`, `ORGAN_GAIN`, `HORN_GAIN` i `engine.js` är nivåerna och klangen mot trummorna.

@@ -129,7 +129,9 @@ function grComp(E, inst, sym, t, sd16, n, key, info, vel, st, s) {
     // ackordet bryts lite som av en hand (lägsta tonen först); mjuka slag tar det mjuka lagret
     const dest = kv.bus === 'rhodes' ? E.rhodesIn() : kv.bus === 'wurli' ? E.wurliIn() : null, nu = ['upright', 'wurli'].includes(inst) || kv.hitLayer;
     fr.forEach((f, i) => E.setNote(set, f, t + i * kv.spread, kv.short ? Math.min(dur, short + 0.05) : dur, v * (i === 0 ? 0.85 : 0.75) * (0.95 + grHash(st.n = (st.n || 0) + 1, i, 7, 900) * 0.1),
-      { gain: kv.gain, rel: kv.rel, pan: kv.pan, send: kv.send, dest, ...(nu ? { layer } : {}) }));
+      { gain: kv.gain, rel: kv.rel, pan: kv.pan, send: kv.send, dest, atk: kv.atk || 0, lp: kv.lp || 0, ...(nu ? { layer } : {}) }));
+    // stråkar: cellon tar grundtonen en oktav under ackordet
+    if (kv.low && info && E.setReady(kv.low)) { let f = info.hz; while (f < 65) f *= 2; E.setNote(kv.low, f, t, dur, v * 0.8, { gain: kv.gain * 1.6, rel: kv.rel, pan: -0.25, send: kv.send, atk: kv.atk || 0 }); }
     return;
   }
   const gk = grBaseKey(key); if (!gk) return;
@@ -160,8 +162,9 @@ function grooveStep(b0, s, t, sd16, ctx = {}) {
   const b = b0.v >= 2 ? b0 : grooveMigrate(b0), E = ctx.E || engine, st = ctx.st || (E.grSt = E.grSt || {});
   const bar = ctx.bar || 0, seed = b.seed || 1, key = ctx.key || null, info = grChordInfo(key, ctx.root), next = ctx.next ? grChordInfo(ctx.next) : null;
   const human = b.human ?? 0.3, kit = b.kit || 'riktig', micro = b.micro || {}, loose = b.loose || {};
-  const F = b.fillEvery || 0, fills = b.fills || [], fillOn = F > 0 && fills.length && !b.fillsMute;
-  const fill = fillOn && bar % F === F - 1 ? fills[Math.floor(grHash(seed, bar, 0, 77) * fills.length)] : null;
+  // ctx.fill / ctx.crash (låtens band): fill och crash bestäms av låtens delar i stället för var F:e takt
+  const F = b.fillEvery || 0, fills = b.fills || [], fillOn = (F > 0 || ctx.fill != null) && fills.length && !b.fillsMute;
+  const fill = fillOn && (ctx.fill != null ? ctx.fill : bar % F === F - 1) ? fills[Math.floor(grHash(seed, bar, 0, 77) * fills.length)] : null;
   const useB = bar % 2 === 1 && !!(b.bars && b.bars.B) && b.varOn !== false;
   const sw = grSwing(b, s, sd16), now = E.ctx.currentTime;
   const at = (ms) => Math.max(now, t + sw + ms / 1000);
@@ -183,7 +186,7 @@ function grooveStep(b0, s, t, sd16, ctx = {}) {
     E.drum(kind, at((micro[kind] || 0) + jit(kind, 500)), fv * vol * vh(501), fch || (pad && pad.ch) || '', kit, fv * vh(501));
   }
   // crash på ettan efter en fill
-  if (s === 0 && fillOn && bar > 0 && bar % F === 0) { const pf = fills[Math.floor(grHash(seed, bar - 1, 0, 77) * fills.length)]; if (pf && pf.crash) E.drum('crash', at(jit('crash', 502)), 0.5 * vh(503), (b.pads.find((p) => p.kind === 'crash') || {}).ch || (b.pads.some((p) => p.ch === 'borste') ? 'borste' : ''), kit, 0.65); }
+  if (s === 0 && fillOn && (ctx.crash != null ? ctx.crash : bar > 0 && bar % F === 0)) { const pf = ctx.crash != null ? { crash: true } : fills[Math.floor(grHash(seed, bar - 1, 0, 77) * fills.length)]; if (pf && pf.crash) E.drum('crash', at(jit('crash', 502)), 0.5 * vh(503), (b.pads.find((p) => p.kind === 'crash') || {}).ch || (b.pads.some((p) => p.ch === 'borste') ? 'borste' : ''), kit, 0.65); }
   // basen
   const BB = useB ? b.bars.B : null, bass = (BB && BB.bass) || b.bass || [], c = bass[s], root = ctx.root || (info && info.hz);
   if (c && c !== '-' && root && !b.bassMute && !b.bassOff) {
@@ -194,8 +197,8 @@ function grooveStep(b0, s, t, sd16, ctx = {}) {
     E.bassAs(f, at((micro.bass || 0) + jit('bass', 601)), len, (b.bassVol ?? 0.9) * (c === 'x' ? 0.45 : s % 4 === 0 ? 1 : 0.88) * vh(602), b.bassCh);
     st.lastBass = f;
   }
-  // ackordkomp: gitarren (gtr) och klaviaturen (keys)
-  if (key) for (const [tk, ik, vk, mk, def] of [['gtr', 'gtrTone', 'gtrVol', 'gtrMute', 'nylon'], ['keys', 'keysInst', 'keysVol', 'keysMute', 'orgel']]) {
+  // ackordkomp: gitarren (gtr), klaviaturen (keys) och blåset (horns, bara i låtarnas band)
+  if (key) for (const [tk, ik, vk, mk, def] of [['gtr', 'gtrTone', 'gtrVol', 'gtrMute', 'nylon'], ['keys', 'keysInst', 'keysVol', 'keysMute', 'orgel'], ['horns', 'hornsInst', 'hornsVol', 'hornsMute', 'blas']]) {
     const arr = (BB && BB[tk]) || b[tk], sym = arr && arr[s];
     if (!sym || b[mk]) continue;
     let n = 1; while (s + n < 16 && !arr[s + n] && n < 8) n++;
@@ -212,7 +215,7 @@ function grPrep(b, E = engine) {
     (b.fills || []).forEach((f) => (f.ev || []).forEach(([k, , , fch]) => E.wantDrum(k, fch || ((b.pads || []).find((p) => p.kind === k) || {}).ch || '')));
     E.wantDrum('crash', ''); if ((b.pads || []).some((p) => p.ch === 'borste')) E.wantDrum('crash', 'borste');
   }
-  [b.gtrTone, b.keysInst, b.bassCh || 'rund'].forEach((x) => x && E.wantInst(x));
+  [b.gtrTone, b.keysInst, b.hornsInst, b.bassCh || 'rund'].forEach((x) => x && E.wantInst(x));
   if (b.gtrTone === 'nylon') E.want('elgitarr');
   if (typeof loadBeatSamples === 'function') loadBeatSamples(b);
 }
@@ -361,3 +364,140 @@ const Groove = {
   remove: (id) => { const list = MY_BEATS.filter((x) => x.id !== id); saveBeats(list); return list; },
   render: (b, o) => grooveRender(b, o), wav: (buf) => grooveWav(buf), step: (...a) => grooveStep(...a),
 };
+
+/* ---------------------------------------------------------------- låtarnas band (Originalet i låtvyn) */
+// En låt kan ha ett band-objekt (se README, "Låtarnas band") som beskriver originalinspelningens komp: genre och variant ur
+// genrebanken som grund, och sedan trummor, slagverk, bas, klaviatur, blås och bandets gitarr som liknar originalet.
+// Bandet följer låtens form: varje del kan vara lugnare, fullare eller utan vissa instrument, och en fill leder in i nästa del.
+const SB_CACHE = new Map();
+const SB_DRUMS = ['kick', 'snare', 'rim', 'clap', 'hat', 'ohat', 'ride', 'sweep', 'crash', 'tom'];
+const sbIsObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+// del-regel ovanpå låtens band: objekt slås ihop en nivå ner (drums, kit, vol, micro, bass, keys, horns, gtr), off läggs ihop
+function sbMerge(a, r) {
+  if (!r) return a;
+  const o = { ...a };
+  for (const [k, v] of Object.entries(r)) {
+    if (k === 'off') o.off = [...(a.off || []), ...v];
+    else if (k === 'on') o.off = (o.off || []).filter((x) => !v.includes(x));
+    else if (sbIsObj(v) && sbIsObj(a[k])) o[k] = { ...a[k], ...v };
+    else o[k] = v;
+  }
+  return o;
+}
+// reglerna som gäller en del: först de som matchar namnets början ("Vers" gäller "Vers 2"), sedan den exakta förekomsten ("Vers#1")
+function sbRule(spec, part, occ) {
+  const P = spec.parts || {}, name = String(part || '').toLowerCase(); let rule = null;
+  const keys = Object.keys(P).filter((k) => !k.includes('#') && name.startsWith(k.toLowerCase())).sort((a, b) => a.length - b.length);
+  keys.forEach((k) => { rule = sbMerge(rule || {}, P[k]); });
+  const ex = Object.keys(P).find((k) => k.includes('#') && k.split('#')[0].toLowerCase() === name && +k.split('#')[1] === occ);
+  if (ex) rule = sbMerge(rule || {}, P[ex]);
+  return rule;
+}
+// bygg ett komp (groovemotorns format) ur låtens band, med en del-regel ovanpå
+function sbBuild(spec0, bpm, rule, part) {
+  const spec = sbMerge(spec0, rule), off = new Set(spec.off || []);
+  const b = grooveMake({ genre: spec.genre, variant: spec.variant || null, bpm: Math.round(bpm || 90), seed: spec.seed || 1 });
+  const kit = { ...(spec.kit || {}) };
+  // trummor: varje röst i drums ersätter genrens mönster ('' tar bort rösten); drumsOnly = bara de angivna rösterna
+  let pads = spec.drumsOnly ? [] : b.pads.slice();
+  const rows = { ...b.rows }, vel = { ...b.vel }, prob = { ...b.prob }, B = { ...b.bars.B };
+  let nid = 50;
+  const setPad = (kind, pat, extra = {}) => {
+    let p = pads.find((x) => x.kind === kind && !x.perc === !extra.perc);
+    if (pat === '' || pat == null) { if (p) { pads = pads.filter((x) => x !== p); delete B[p.id]; } return null; }
+    if (!p) { p = { id: 'q' + nid++, kind, ch: kit[kind] || '', vol: GROOVE_VOL[kind] ?? 0.6, ...extra }; pads.push(p); }
+    const a = grPat(pat); rows[p.id] = grRows(a.vel); vel[p.id] = a.vel; if (a.prob) prob[p.id] = a.prob; else delete prob[p.id];
+    delete B[p.id];
+    return p;
+  };
+  Object.entries(spec.drums || {}).forEach(([k, pat]) => setPad(k, pat));
+  (spec.perc || []).forEach((x) => { const p = setPad(x.kind, x.pat, { perc: true }); if (p) { if (x.ch != null) p.ch = x.ch; if (x.vol != null) p.vol = x.vol; if (x.patB) B[p.id] = grPat(x.patB); } });
+  Object.entries(spec.drumsB || {}).forEach(([k, pat]) => { const p = pads.find((x) => x.kind === k && !x.perc); if (p) B[p.id] = grPat(pat); });
+  pads = pads.map((p) => ({ ...p, ch: p.perc ? p.ch : kit[p.kind] != null ? kit[p.kind] : p.ch, vol: (spec.vol && spec.vol[p.kind] != null ? spec.vol[p.kind] : p.vol) }));
+  const nb = { ...b, name: 'Originalet', pads, rows, vel, prob, bars: { B }, kit: 'riktig', part };
+  if (spec.swing != null) nb.swing = spec.swing;
+  if (spec.swingUnit) nb.swingUnit = spec.swingUnit;
+  if (spec.human != null) nb.human = spec.human;
+  if (spec.micro) nb.micro = { ...b.micro, ...spec.micro };
+  // fills: ett tal = var N:e takt, 'del' (standard) = sista takten före en ny del, 0 = inga
+  nb.fillEvery = typeof spec.fills === 'number' ? spec.fills : 0; nb.fillMode = typeof spec.fills === 'number' ? 'n' : spec.fills === 0 ? 'av' : 'del';
+  if (spec.fillSet) nb.fills = spec.fillSet;
+  // bas
+  if (spec.bass === null) nb.bassOff = true;
+  else if (spec.bass) {
+    const x = spec.bass;
+    if (x.inst) nb.bassCh = x.inst;
+    if (x.pat) { nb.bass = grSyms(x.pat); delete B.bass; }
+    if (x.patB) B.bass = grSyms(x.patB);
+    if (x.vol != null) nb.bassVol = x.vol; if (x.len) nb.bassLen = x.len; if (x.max) nb.bassMax = x.max;
+  }
+  // klaviatur, blås och bandets gitarr (gitarren är av om låten inte säger annat: din gitarr är gitarren)
+  const comp = (x, tk, ik, vk, keep) => {
+    if (x === null) { nb[tk] = null; return; }
+    if (!x) { if (!keep) nb[tk] = null; return; }
+    if (x.inst) nb[ik] = x.inst;
+    if (x.pat) { nb[tk] = grSyms(x.pat); delete B[tk]; }
+    if (x.patB) B[tk] = grSyms(x.patB);
+    if (x.vol != null) nb[vk] = x.vol;
+  };
+  comp(spec.keys, 'keys', 'keysInst', 'keysVol', true);
+  comp(spec.horns, 'horns', 'hornsInst', 'hornsVol', false);
+  comp(spec.gtr && spec.gtr.on !== false ? spec.gtr : null, 'gtr', 'gtrTone', 'gtrVol', false);
+  if (!nb.horns) { nb.horns = null; nb.hornsInst = null; }
+  // dynamik: e skalar alla röster (basen lite mindre), off tystar instrument eller trumröster
+  const e = spec.e != null ? spec.e : typeof partEnergy === 'function' ? partEnergy(part) : 1;
+  nb.pads = nb.pads.map((p) => ({ ...p, vol: (p.vol ?? 0.7) * e, mute: off.has(p.kind) || (off.has('drums') && !p.perc) || (off.has('perc') && !!p.perc) }));
+  nb.bassVol = (nb.bassVol ?? 0.85) * Math.sqrt(e); nb.keysVol = (nb.keysVol ?? 0.4) * e; nb.gtrVol = (nb.gtrVol ?? 0.6) * e; nb.hornsVol = (nb.hornsVol ?? 0.5) * e;
+  nb.bassMute = off.has('bass'); nb.keysMute = off.has('keys'); nb.hornsMute = off.has('horns'); nb.gtrMute = off.has('gtr') || !nb.gtr; nb.fillsMute = off.has('fills') || off.has('drums');
+  // utan trumset (bara slagverk eller inget alls) blir det inga fills eller crash
+  nb.drumsOff = off.has('drums') || !nb.pads.some((p) => !p.perc && !p.mute);
+  if (nb.drumsOff) nb.fillsMute = true;
+  return nb;
+}
+// låtens form som platt lista: del, förekomst (Vers#1, Vers#2 …), takt i delen
+function sbMap(song) {
+  const k = 'map|' + song.id; if (SB_CACHE.has(k)) return SB_CACHE.get(k);
+  const out = [], seen = {};
+  (song.form || []).forEach((p, pi) => { const occ = (seen[p.part] = (seen[p.part] || 0) + 1); p.bars.forEach((c, i) => out.push({ part: p.part, pi, occ, i, n: p.bars.length })); });
+  SB_CACHE.set(k, out); return out;
+}
+// komp för en del (sparas, så att det bara byggs en gång per del och tempo)
+function songBandBeat(song, spec, part, occ, bpm) {
+  const k = song.id + '|' + part + '#' + occ + '|' + Math.round(bpm || song.bpm);
+  if (SB_CACHE.has(k) && SB_CACHE.get(k).spec === spec) return SB_CACHE.get(k).b;
+  const b = sbBuild(spec, bpm || song.bpm, sbRule(spec, part, occ), part);
+  SB_CACHE.set(k, { spec, b }); return b;
+}
+// ladda allt låtens band behöver innan låten startar (alla delar)
+function songBandPrep(song, E = engine) {
+  const spec = songBandSpec(song); if (!spec) return false;
+  const seen = new Set();
+  sbMap(song).forEach((m) => { const key = m.part + '#' + m.occ; if (seen.has(key)) return; seen.add(key); const b = songBandBeat(song, spec, m.part, m.occ, song.bpm); grPrep(b, E); if (b.hornsInst) E.wantInst(b.hornsInst); });
+  return true;
+}
+// en åttondel av låtens band. idx = taktens plats i hela formen, step = åttondel i takten, t = tiden appen räknat ut (med appens gung),
+// sd = en åttondels längd. ctx: key (ackordet nu), next (nästa takts ackord), swing (appens gung), loop (en del loopas), bpm
+function songBandStep(E, song, idx, step, t, sd, ctx = {}) {
+  const spec = songBandSpec(song); if (!spec) return false;
+  if ((song.meter || 4) !== 4) return false;
+  const map = sbMap(song), m = map[idx] || map[0]; if (!m) return false;
+  const b0 = songBandBeat(song, spec, m.part, m.occ, song.bpm), b = ctx.gtr === false && !b0.gtrMute ? { ...b0, gtrMute: true } : b0;
+  const t0 = step % 2 ? t - sd * (ctx.swing || 0) : t; // groovemotorn lägger på bandets eget gung
+  const end = !ctx.loop && idx === map.length - 1 && spec.end !== 'loop', lastOfPart = m.i === m.n - 1, firstOfPart = m.i === 0;
+  // fill sista takten i en del (inte före låtens slut), crash på ettan i nästa del
+  const nx = map[idx + 1], nxB = nx && !lastOfPart ? null : nx ? songBandBeat(song, spec, nx.part, nx.occ, song.bpm) : null;
+  const fill = b.fillMode === 'del' ? !!(lastOfPart && !end && !b.drumsOff && (ctx.loop || (nxB && !nxB.drumsOff))) : undefined;
+  const crash = b.fillMode === 'del' ? !!(firstOfPart && idx > 0 && !b.drumsOff && ctx.sinceStart > 0 && spec.crash !== false) : undefined;
+  E.kit = 'riktig'; const st = E.grSt = E.grSt || {};
+  if (end) { // slutet: ett gemensamt slutackord på ettan som får klinga
+    if (step !== 0) return true;
+    const kick = b.pads.find((p) => p.kind === 'kick');
+    if (!b.drumsOff && kick && !kick.mute) { E.drum('kick', t0, 0.8 * (kick.vol || 0.8), kick.ch || '', 'riktig', 0.8); E.drum('crash', t0, 0.45, (b.pads.find((p) => p.ch === 'borste') ? 'borste' : ''), 'riktig', 0.6); }
+    const eb = { ...b, pads: [], fills: [], bass: grSyms('R'), bassMax: 16, bassLen: 'lang', bars: { B: {} },
+      keys: b.keys ? grSyms('D') : null, horns: b.horns ? grSyms('D') : null, gtr: b.gtr ? grSyms('D') : null };
+    grooveStep(eb, 0, t0, sd / 2, { key: ctx.key, root: ctx.root, bar: m.i, E, st, fill: false });
+    return true;
+  }
+  for (const k of [0, 1]) grooveStep(b, step * 2 + k, t0 + k * (sd / 2), sd / 2, { key: ctx.key, next: ctx.next, root: ctx.root, bar: m.i, E, st, fill, crash });
+  return true;
+}

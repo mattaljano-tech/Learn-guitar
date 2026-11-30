@@ -34,7 +34,7 @@ const INST_SETS = {
 // Om ett set inte går att hämta laddas reservsetet i stället (den äldre FluidR3-orgeln bakom setBfree-orgeln)
 const SET_FALLBACK = { b3: 'orgel' };
 // vilket instrument (och vilka set) ett kompval behöver
-const INST_NEED = { piano: ['flygel'], upright: ['upright'], rhodes: ['rhodes'], wurli: ['wurli'], orgel: ['b3'], clav: ['clav'], blas: ['trumpet', 'trombon', 'sax', 'barisax'], sax: ['tenorsax', 'sax', 'barisax'], ren: ['elgitarr'] };
+const INST_NEED = { harmonium: ['harmonium'], strak: ['violin', 'cello'], piano: ['flygel'], upright: ['upright'], rhodes: ['rhodes'], wurli: ['wurli'], orgel: ['b3'], clav: ['clav'], blas: ['trumpet', 'trombon', 'sax', 'barisax'], sax: ['tenorsax', 'sax', 'barisax'], ren: ['elgitarr'] };
 /* Instrumentregistret för ackordkomp (Beatstudion, Jamma, beat:-kompband). Ett klaviaturinstrument = ett set i INST_SETS + en rad här:
    set (vilket set tonerna tas ur), gain, rel (släpp-tid, setTargetAtTime-konstant i s), pan, send (rumsklang), spread (s mellan ackordtonerna, som en hand),
    short (kort anslag: tonen klipps efter ett par sextondelar, clavinet), bus ('rhodes' eller 'wurli' = egen förstärkarkedja med tremolo).
@@ -46,8 +46,11 @@ const KEY_VOICES = {
   rhodes: { set: 'rhodes', gain: 0.32, rel: 0.22, pan: 0.16, send: 0, spread: 0.006, bus: 'rhodes' },
   wurli: { set: 'wurli', gain: 0.34, rel: 0.16, pan: 0.12, send: 0, spread: 0.006, bus: 'wurli' },
   clav: { set: 'clav', gain: 0.3, rel: 0.03, pan: -0.18, send: 0.2, spread: 0.003, short: true },
+  // låtarnas band: harmonium (Knockin', gospel) och en liten stråksektion (fiol över, cello under) ur de äldre tonejs-samplingarna
+  harmonium: { set: 'harmonium', gain: 0.15, rel: 0.25, pan: 0.24, send: 0.55, spread: 0, atk: 0.07, lp: 3200 },
+  strak: { set: 'violin', gain: 0.1, rel: 0.12, pan: 0.3, send: 0.6, spread: 0.004, atk: 0.025, low: 'cello' },
 };
-const BASS_NEED = { rund: 'elbas', mjuk: 'elbas', dub: 'elbas', snartig: 'funkbas', akustisk: 'kontrabas' };
+const BASS_NEED = { rund: 'elbas', mjuk: 'elbas', dub: 'elbas', snartig: 'funkbas', akustisk: 'kontrabas', cello: 'cello' };
 // Trummor och slagverk med velocity-lager och round robin (audio/trummor: Karoryfer Big Rusty Drums + Virtuosity Drums-ride, CC0;
 // audio/slagverk: Virtuosity Drums aux percussion, CC0, och Dim Cabasa av kinwie, CC BY 4.0). set: [mapp, antal lager, antal rr].
 // Fil: <set>-<lager 1..n><rr a..d>.mp3. Lager k täcker anslag 0,1 + 0,9·k/n … 0,1 + 0,9·(k+1)/n och är normaliserat till den gamla samplingens nivå × lagrets mittvelocity.
@@ -699,7 +702,9 @@ class Engine {
   }
   // bas med karaktär: dub (djup och mjuk), rund (som kompbandet) eller snärtig (funk)
   bassAs(freq, t, len, vel = 1, ch = 'rund') {
-    if (!['dub', 'snartig', 'sub', 'synt', 'akustisk', 'mjuk'].includes(ch)) return this.bass(freq, t, len, vel);
+    if (!['dub', 'snartig', 'sub', 'synt', 'akustisk', 'mjuk', 'cello'].includes(ch)) return this.bass(freq, t, len, vel);
+    // cello som bas (stråkkvartett, Eleanor Rigby): en oktav upp, kort stråk
+    if (ch === 'cello') { if (!this.setReady('cello')) return this.bass(freq, t, len, vel); let f = freq; while (f < 65) f *= 2; return this.setNote('cello', f, t, Math.min(len, 1.5), vel, { gain: 0.3, rel: 0.08, atk: 0.015, pan: -0.2, send: 0.4 }); }
     // inspelade basar: dub = elbasens mjuka lager, mörkt och runt; mjuk = elbas med fingrarna; snärtig = roundwound-bas (funk); akustisk = kontrabas pizzicato
     if (ch === 'akustisk' && this.setReady('kontrabas')) return this.setNote('kontrabas', freq, t, len, vel, { lp: 4200, gain: BASS_GAIN.akustisk, rel: 0.09, split: 0.72 });
     if (ch === 'snartig' && this.setReady('funkbas')) return this.setNote('funkbas', freq, t, len, vel, { gain: BASS_GAIN.snartig, rel: 0.035, split: 0.6 });
@@ -848,6 +853,8 @@ class Engine {
   }
   band(style, step, t, sd, root, key, bar = 0) {
     this.activeAt = performance.now();
+    // 'song' = låtens eget band (Originalet); där groovemotorn inte används spelas låtens gamla stilkomp
+    if (style === 'song') style = this.songFallback || 'folk';
     // ett eget komp från Beatstudion: groovemotorn sköter swing, mikrotiming och fills, med låtens ackord
     if (style && style.startsWith('beat:')) { const b = MY_BEATS.find((x) => x.id === style.slice(5)); if (b) { this.kit = b.kit || 'riktig'; this.grSt = this.grSt || {}; for (const k of [0, 1]) grooveStep(b, step * 2 + k, t + k * (sd / 2), sd / 2, { root, key, bar, E: this, st: this.grSt }); } return; }
     const r = root, fifth = r * 1.4983, oct = r * 2;

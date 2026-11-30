@@ -21,7 +21,7 @@ function App() {
   const songs = useMemo(() => [...INITIAL_SONGS, ...custom], [custom]);
   const [songId, setSongId] = useState(() => { try { return localStorage.getItem('ng-last-song') || 'three-little-birds'; } catch (e) { return 'three-little-birds'; } });
   const song0 = songs.find((s) => s.id === songId) || songs[0];
-  useEffect(() => { setStyle(songBand(song0)); }, [songId]);
+  useEffect(() => { setStyle(songBand(song0)); bandSwing(song0); }, [songId]);
   const [patOv, setPatOv] = useState(() => { try { return JSON.parse(localStorage.getItem('ng-pat') || '{}'); } catch (e) { return {}; } });
   const [altOv, setAltOv] = useState(() => { try { return JSON.parse(localStorage.getItem('ng-alt') || '{}'); } catch (e) { return {}; } });
   const altOn = !!(song0.alt && altOv[song0.id]);
@@ -77,6 +77,11 @@ function App() {
   const [countIn, setCountIn] = useState(true);
   const [autoGuitar, setAutoGuitar] = useState(true);
   const [swing, setSwing] = useState(0.08);
+  // låtens band (Originalet) har sitt eget gung: appens gitarr får samma, så att den ligger ihop med bandet
+  const bandSwingWas = useRef(false);
+  const bandSwing = (s) => { engine.songFallback = songStyleOld(s); const sp = songBandSpec(s); if (!sp) { if (bandSwingWas.current) setSwing(0.08); bandSwingWas.current = false; return; }
+    const f = s.form[0], b = songBandBeat(s, sp, f.part, 1, s.bpm); bandSwingWas.current = true;
+    setSwing((b.swingUnit || 16) === 8 ? Math.min(0.3, Math.round(((b.swing || 0) / 3) * 100) / 100) : 0); };
   const [mix, setMixState] = useState({ ...engine.mix });
 
   const [skLevel, setSkLevel] = useState(2);
@@ -166,7 +171,7 @@ function App() {
   const narrowM = useNarrow('(max-width: 760px)');
 
   const S = useRef({});
-  S.current = { tjLevel, tjMute, tjChord, tjBpm, tjDrums, origMusic, origGuitar, easy, song, bars, startBar, bpm, style, countIn, autoGuitar, swing, skLevel, skChord, skBpm, skBand, skGuitar, from, to, btBpm, btStyle };
+  S.current = { komp, loop, tjLevel, tjMute, tjChord, tjBpm, tjDrums, origMusic, origGuitar, easy, song, bars, startBar, bpm, style, countIn, autoGuitar, swing, skLevel, skChord, skBpm, skBand, skGuitar, from, to, btBpm, btStyle };
 
   useEffect(() => {
     engine.onVisual = (ev) => {
@@ -404,13 +409,19 @@ function App() {
   const startSong = (fromBar = startBar) => {
     if (origOn) return startOriginal(fromBar >= aud.bars.length ? 0 : fromBar);
     engine.prep(S.current.style);
+    if (S.current.style === 'song') { engine.songFallback = songStyleOld(song); engine.prep(engine.songFallback); if (komp === 'orig') songBandPrep(song, engine); }
     setStartBar(fromBar); S.current.startBar = fromBar;
     engine.start({
       bpm: () => S.current.bpm, swing: () => S.current.swing, countIn: () => S.current.countIn, meter: () => S.current.song.meter || 4,
       onStep: (step, bar, t, sd) => {
         const s = S.current, spb = (s.song.meter || 4) * 2, bl = s.bars, b = bl[(s.startBar + bar) % bl.length], ch = chordAt(b, Math.floor(step * 8 / spb)), v = voicing(ch, s.easy);
         engine.sinceStart = bar; engine.energy = partEnergy(b.part);
-        engine.band(s.style, step, t, sd, CHORD_DB[ch].root, ch, s.startBar + bar);
+        // Originalet: låtens eget band (groovemotorn) följer delarna; övriga komp och låtar utan band spelar stilkompet som förut
+        if (s.style === 'song' && s.komp === 'orig') {
+          const idx = (s.loop ? s.loop.from : 0) + ((s.startBar + bar) % bl.length), nb = bl[(s.startBar + bar + 1) % bl.length];
+          const ok = songBandStep(engine, s.song, idx, step, t, sd, { key: ch, next: nb ? chordAt(nb, 0) : null, root: CHORD_DB[ch].root, swing: s.swing, loop: !!s.loop, sinceStart: bar, gtr: s.autoGuitar });
+          if (!ok) engine.band(songStyleOld(s.song), step, t, sd, CHORD_DB[ch].root, ch, s.startBar + bar);
+        } else engine.band(s.style, step, t, sd, CHORD_DB[ch].root, ch, s.startBar + bar);
         if (step % 2 === 0) beatVib(t, step === 0);
         if (!s.autoGuitar) return;
         const pat = b.pat || s.song.pattern, s16 = pat.length === spb * 2;
@@ -561,7 +572,7 @@ function App() {
     setSongId(s.id); try { localStorage.setItem('ng-last-song', s.id); } catch (e) {} setStartBar(0); setPicking(false);
     if (m === 'ova') { setLoop(partLoop(s, pi != null ? pi : passParts(songParts(s)).b)); setBpm(ladderBpm(s)); }
     else { setLoop(null); setBpm(m === 'lyssna' ? s.bpm : ladderOn ? ladderBpm(s) : s.startBpm || s.bpm); }
-    setSelChord([].concat(s.form[0].bars[0])[0]); setStyle(songBand(s));
+    setSelChord([].concat(s.form[0].bars[0])[0]); setStyle(songBand(s)); bandSwing(s);
   };
   // låtvyns segmentval och tidslinjen
   const pickMode = (m) => {
@@ -701,6 +712,7 @@ function App() {
             <div className="label">Känsla</div>
             <label className="slider"><span>Komp</span>
               <select className="bs-select" aria-label="Kompband" value=${style} onChange=${(e) => { const v = e.target.value; setStyle(v); if (v.startsWith('beat:')) loadBeatSamples(MY_BEATS.find((b) => 'beat:' + b.id === v)); }}>
+                ${songBandSpec(song0) ? html`<option value="song">Originalet (låtens band)</option>` : null}
                 ${STYLES.filter((x) => x.id !== 'click').map((x) => html`<option key=${x.id} value=${x.id}>${x.label}</option>`)}
                 ${MY_BEATS.map((b) => html`<option key=${b.id} value=${'beat:' + b.id}>${b.name} (eget)</option>`)}
               </select></label>

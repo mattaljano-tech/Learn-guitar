@@ -732,6 +732,9 @@ const tabUrl = (s) => (origQ(s) ? 'https://www.ultimate-guitar.com/search.php?se
 // vilket kompband som passar låten: reggae får One Drop, ballader ett luftigt komp, rock och pop sina egna trummor
 const BAND_ROCK = new Set(['summer-69', 'best-of-you', 'these-days', 'times-like-these', 'sweet-home', 'bad-moon', 'free-world', 'brown-eyed-girl', 'boulevard', 'kann-ingen-sorg', 'dont-look-back', 'zombie', 'otherside', 'californication', 'la-bamba', 'jag-kommer', 'left-me-on-fire', 'save-tonight', 'whats-up', 'one-u2', 'with-or-without', 'seen-the-rain', 'wonderwall', 'om-stromstedt']);
 const BAND_POP = new Set(['viva-la-vida', 'counting-stars', 'hey-soul-sister', 'wake-me-up', 'rolling-deep', 'dancing-home', 'dancing-dark-li', 'lilla-lady', 'avundsjuk-regnet', 'doesnt-matter', 'better-luck', 'fran-och-med-du', 'chasing-cars', 'losing-religion', 'dreams', 'riptide', 'july', 'bloodshot']);
-const songBand = (s) => (!s ? 'folk' : s.band ? s.band : s.feel === 'reggae' ? 'reggae' : BAND_ROCK.has(s.id) ? 'rock' : BAND_POP.has(s.id) ? 'pop' : s.pattern === P_BALLAD || (s.pattern && s.pattern.join('') === P_BALLAD.join('')) ? 'ballad' : 'folk');
+// låtens eget band (Originalet): ett band-objekt med genre (se README, "Låtarnas band"). Annars null.
+const songBandSpec = (s) => (s && s.band && typeof s.band === 'object' && s.band.genre ? s.band : null);
+// det gamla stilkompet: band-objektets style, ett band-namn, eller gissat ur känslan
+const songStyleOld = (s) => (!s ? 'folk' : s.band && typeof s.band === 'object' ? s.band.style || 'folk' : s.band ? s.band : s.feel === 'reggae' ? 'reggae' : BAND_ROCK.has(s.id) ? 'rock' : BAND_POP.has(s.id) ? 'pop' : s.pattern === P_BALLAD || (s.pattern && s.pattern.join('') === P_BALLAD.join('')) ? 'ballad' : 'folk');
 const TIER_OF = (s) => (s.custom ? 'Egna' : s.tier ? s.tier : s.level === 'Utmaning' ? 'Utmaning' : s.level === 'Nästa steg' ? 'Nästa steg' : 'Kom igång');
-
+const songBand = (s) => (songBandSpec(s) && (s.meter || 4) === 4 ? 'song' : songStyleOld(s));
