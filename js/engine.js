@@ -563,7 +563,7 @@ class Engine {
   // borstsvep med inspelad borste (Big Rusty: borsten i cirkel på virveln), en bit ur inspelningen med mjuk in- och uttoning
   sweepRec(t, len, vel) {
     const L = this.dset && this.dset.stir; if (!L || L.n < L.need) { this.loadDrumSet('stir'); return false; }
-    const c = this.ctx, li = vel > 0.6 ? 1 : 0, buf = L.layers[li][0], src = c.createBufferSource(), g = c.createGain(), k = (DRUM_GAIN.snare || 0.9) * vel / (0.1 + 0.9 * (li + 0.5) / 2) * 0.8;
+    const c = this.ctx, li = vel > 0.6 ? 1 : 0, buf = L.layers[li][0], src = c.createBufferSource(), g = c.createGain(), k = (DRUM_GAIN.snare || 0.9) * vel / (0.1 + 0.9 * (li + 0.5) / 2) * 0.285; // −9 dB: svepet ska mest kännas under ride och bas
     src.buffer = buf; const off = Math.random() * Math.max(0, buf.duration - len - 0.1);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(k, t + len * 0.3); g.gain.linearRampToValueAtTime(k * 0.7, t + len * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + len);
     src.connect(g); g.connect(this.dIn || this.bus.d); const sd = c.createGain(); sd.gain.value = 0.5; g.connect(sd); sd.connect(this.dSend);
