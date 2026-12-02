@@ -827,6 +827,14 @@ const SONG_BANDS = {
   // Jag kommer (Satan i gatan, Veronica Maggio, 2011). Wikipedia: Christian Walz producerade; "pop rock" med "guitars, drums,
   // a distorted synthesizer melody and looped background vocals", distad beat. Drivande poprock: rak takt, åttondelsbas (syntbas),
   // elgitarr i refrängen.
+  // Oiga Mi Alero (Seba Campos & Lemurian). Ingen källa: lyssnat på ett klipp på 20 sekunder (frekvensanalys): G och Cm/G växlar
+  // varannat slag i ca 110 BPM över en bas som ligger kvar på G. Lugn organisk house: rak bastrumma, offbeat-hi-hat, shaker och conga.
+  'oiga-mi-alero': { genre: 'afrobeat', variant: 'lagos', seed: 39, swing: 0.08,
+    drums: { kick: 'X...X...X...X...', snare: '', clap: '....o.......o...', hat: '..x...x...x...x.', cowbell: '' },
+    vol: { kick: 0.8, hat: 0.35 },
+    perc: [{ kind: 'shaker', pat: 'g.o.g.o.g.o.g.o.', vol: 0.28 }, { kind: 'conga', ch: 'tumbao', pat: '......x...g.x.o.', vol: 0.32 }],
+    bass: { inst: 'mjuk', pat: 'R.....R.R.....R.', vol: 0.8 }, keys: null, fills: 8 },
+
   'jag-kommer': { genre: 'rock', variant: 'rock', seed: 38, swing: 0,
     drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
     bass: { inst: 'synt', pat: 'R.R.R.R.R.R.R.R.', vol: 0.5 }, keys: null,

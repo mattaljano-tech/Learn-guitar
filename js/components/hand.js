@@ -2,10 +2,17 @@
 // Renderad i Blender: ett kort klipp per ackordbyte. Handen lyfter, flyttar och landar på slaget.
 // Klippet startar på sista åttondelen före bytet och spelas i den takt som gör att fingrarna landar exakt på ettan.
 const HAND_PAIRS = [['A','D'],['A','G'],['A7sus4','Em7'],['A7sus4','G_rock'],['Am','C'],['Am','E7'],['Am','Em'],['Am','F'],['Am','G'],['Bm','C'],['C','Am'],['C','Bm'],['C','D'],['C','Dm'],['C','Em'],['C','F'],['C','G'],['D','A'],['D','Am'],['D','C'],['D','Em'],['D','F'],['D','G'],['D/F#','D'],['Dm','E'],['Dsus4','A7sus4'],['E','Am'],['E7','G'],['Em','Am'],['Em','C'],['Em','F'],['Em7','A7sus4'],['Em7','G_rock'],['F','Am'],['F','C'],['F','G'],['G','A'],['G','Am'],['G','Bm'],['G','C'],['G','D'],['G','D/F#'],['G','Em'],['G_rock','Dsus4'],['G_rock','Em7'],['A','E'],['A7sus4','Cadd9'],['Am','Dm'],['C','E'],['Cadd9','Dsus4'],['Cadd9','Em7'],['Dm','Am'],['Dm','C'],['Dsus4','Em7'],['E','A'],['E','D'],['E','F'],['Em7','Cadd9'],['G','Em7'],['G_rock','C']];
+// Grepp som tas exakt som ett annat (bara basen slås från en öppen sträng) använder det greppets klipp
+const HAND_SAME = { 'Am/E': 'Am', 'C/E': 'C' };
+const handSame = (k) => HAND_SAME[k] || k;
 const HAND_SET = new Set(HAND_PAIRS.map((p) => p.join('>')));
+Object.keys(HAND_SAME).forEach((k) => HAND_PAIRS.forEach(([a, b]) => {
+  if (a === HAND_SAME[k]) HAND_SET.add(k + '>' + b);
+  if (b === HAND_SAME[k]) HAND_SET.add(a + '>' + k);
+}));
 const HAND_MOVE = 12 / 24; // sekunder från lyft till landning i klippet
 const hk = (k) => k.replace('/', '_').replace('#', 's');
-const handClip = (a, b) => 'hand/' + hk(a) + '__' + hk(b) + '.webm';
+const handClip = (a, b) => 'hand/' + hk(handSame(a)) + '__' + hk(handSame(b)) + '.webm';
 /* ---------------------------------------------------------------- Bytescoachen: så byter du ackord */
 // Visar steg för steg hur fingrarna rör sig mellan två grepp: ankare stannar, glidfingrar glider,
 // basfingret landar först och resten följer som en form.
