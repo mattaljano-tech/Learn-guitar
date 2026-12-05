@@ -156,6 +156,9 @@ main{padding-block:22px 64px;display:grid;gap:22px}
 .lib-chips button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
 .lib-h{font:700 14px/1.2 var(--f-body);color:var(--muted);margin:14px 2px 2px}
 .lib-h.ok{color:var(--leaf)}
+.lib-komp-note{margin:6px 2px 0;font-size:13px}
+.lib-komp-h{display:grid;gap:6px;margin-top:18px}
+.lib-komp-h .km-mini-bar{font-size:14px}
 .lib-sec{display:grid}
 .lib-row{position:relative;border-top:1px solid color-mix(in oklab,var(--line) 70%,transparent)}
 .lib-sec>.lib-row:first-child,.lib-sec>div:first-child .lib-row{border-top:0}
