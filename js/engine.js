@@ -251,7 +251,9 @@ class Engine {
     if (this.ctx) { if (this.ctx.state === 'suspended' && !this.offline) this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     this.offline = !!ctx;
-    const c = (this.ctx = ctx || new AC({ latencyHint: 'interactive' }));
+    // 'balanced': lite större ljudbuffert, så att ljudet inte knastrar på telefonen när låtens band spelar.
+    // Fördröjningen räknas in i lat() (outputLatency), så bollen, handen och mikrofonen följer fortfarande ljudet.
+    const c = (this.ctx = ctx || new AC({ latencyHint: 'balanced' }));
     this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.9;
     // bort med muller under 35 Hz: det hörs inte i en telefon men får kompressorn att pumpa
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35; hp.Q.value = 0.7;
@@ -992,7 +994,7 @@ class Engine {
   tick() {
     const c = this.ctx, p = this.prog; if (!p) return;
     // med skärmen släckt körs timern sällan, så då läggs ljudet ut några sekunder i förväg
-    const hidden = typeof document !== 'undefined' && document.hidden, ahead = hidden ? 3 : 0.13;
+    const hidden = typeof document !== 'undefined' && document.hidden, ahead = hidden ? 3 : 0.25; // marginal om skärmen hackar till
     if (hidden && this.queue.length > 200) this.queue = this.queue.filter((q) => q.t > c.currentTime - 0.5);
     while (this.next < c.currentTime + ahead) {
       const sd = 60 / p.bpm() / 2; let t = this.next;

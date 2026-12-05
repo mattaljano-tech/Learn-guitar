@@ -103,7 +103,8 @@ function compressBars(bars) {
 }
 // Ackordrutan med bollen: korten (nu, nästa, därnäst) står still medan ackordet spelas, och bollen studsar på varje slag
 // ovanför det nuvarande. På sista slaget gör den ett större hopp, och korten glider så att den landar på nästa ackord
-// precis när det ska slås. Bollen och ljudet följer klockan linjärt, så rytmen påverkas inte.
+// precis när det ska slås. Bara korten runt det nuvarande ritas, så att en lång låt (Spela hela) inte ritar om
+// hundra ackordrutor på varje slag; det gjorde bollen hackig och fick ljudet att knastra. Bollen och ljudet följer klockan linjärt, så rytmen påverkas inte.
 const SP = 31; // avståndet mellan korten, i procent av rutans bredd
 const glide = (p) => p * p * (3 - 2 * p);
 const PA_HOP = 10, PA_JUMP = 46; // studs på varje slag / hoppet till nästa ackord, i px
@@ -121,11 +122,11 @@ function PlayAlong({ bars, startBar, playing, easy, meter = 4 }) {
     const tr = track.current; if (!tr) return;
     tr.style.transform = `translateX(${(-u * SP).toFixed(3)}%)`;
     const cards = tr.children;
-    for (let j = 0; j < cards.length; j++) {
-      const d = j - u; if (Math.abs(d) > 4) continue;
+    for (let i = 0; i < cards.length; i++) {
+      const j = +cards[i].dataset.j, d = j - u; if (Math.abs(d) > 4) continue;
       const a = Math.abs(d), near = Math.min(1, a), far = Math.max(0, Math.min(1, a - 1));
-      cards[j].style.transform = `translateX(-50%) scale(${(1 - 0.16 * near - 0.1 * far).toFixed(3)})`;
-      cards[j].style.opacity = (d < 0 ? Math.max(0, 1 - a * 1.6) : 1 - 0.12 * near - 0.33 * far).toFixed(3);
+      cards[i].style.transform = `translateX(-50%) scale(${(1 - 0.16 * near - 0.1 * far).toFixed(3)})`;
+      cards[i].style.opacity = (d < 0 ? Math.max(0, 1 - a * 1.6) : 1 - 0.12 * near - 0.33 * far).toFixed(3);
     }
     if (ball.current) ball.current.style.transform = `translateY(${(-hop).toFixed(1)}px)`;
   };
@@ -175,11 +176,11 @@ function PlayAlong({ bars, startBar, playing, easy, meter = 4 }) {
   return html`<section className=${'pa' + (playing && left === 1 ? ' soon' : '')} aria-label="Spela med">
     <div className="pa-msg"><span className="pa-part">${seg.part}</span><span>${!playing ? 'Tryck på Spela för att starta' : count != null ? html`Börjar om <b>${count}</b>` : html`Slå när bollen <b>landar</b>`}</span></div>
     <div className="pa-track" ref=${track}>
-      ${ring.map((g, j) => html`<div key=${j} className=${'pa-card' + (j === si ? ' cur' : j === si + 1 ? ' nx' : '')} style=${{ left: 22 + j * SP + '%' }}>
+      ${ring.map((g, j) => (j < si - 2 || j > si + 5 ? null : html`<div key=${j} data-j=${j} className=${'pa-card' + (j === si ? ' cur' : j === si + 1 ? ' nx' : '')} style=${{ left: 22 + j * SP + '%' }}>
         <span className="pill">${CHORD_DB[g.chord].name}</span>
         <${Diagram} k=${g.chord} easy=${easy} onClick=${() => hear(g.chord)} />
         ${j === si + 1 && playing && left != null && count == null ? html`<small className="pa-in">${'om ' + left + ' slag'}</small>` : null}
-      </div>`)}
+      </div>`))}
     </div>
     <div className="pa-ball" ref=${ball} aria-hidden="true"></div>
     <div className="pa-dots" aria-hidden="true">${dots}</div>
