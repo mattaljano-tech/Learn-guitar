@@ -276,6 +276,10 @@ const SONG_BANDS = {
   // producerad av John H. Hammond. Dylan ensam med akustisk gitarr och munspel: bandet är tyst.
   blowin: { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null },
 
+  // Over the Rainbow / What a Wonderful World (Facing Future, Israel Kamakawiwo'ole, 1993). Wikipedia: inspelad i en enda tagning
+  // 1988 i Honolulu, bara Iz med ukulele och sång. Bandet är tyst, din gitarr är ukulelen. Ca 85 BPM (AcousticBrainz), tonart C.
+  'over-the-rainbow': { genre: 'country', variant: 'twostep', drumsOnly: true, bass: null, keys: null, end: 'stopp' },
+
   // --- Del 3 (songs-3) ---
 
   // Lät du henne komma närmre (Säg ingenting till mig, 2009). Wikipedia (Melissa Horn): albumet 2009, genre pop/akustiskt.
