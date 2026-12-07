@@ -1936,3 +1936,12 @@ h1,h2,h3,.home-h1,.ls-h1,h2.page,.fb-t b{font-family:var(--f-serif)!important;fo
 .app.away main.wrap{padding-bottom:96px}
 @media (max-width:760px){.app.away main.wrap{padding-bottom:84px}}
 .ls-actions.col .ls-btn{flex:none}
+
+/* Sidhuvudet: appikonen (ljudhålet med bandet) och namnet i text, samma uttryck som ikonen på hemskärmen */
+.brand.brand-mk{gap:12px;align-items:center}
+.brand-mk .brand-mark{width:44px;height:44px;border-radius:50%;flex:none;display:block}
+.brand-mk h1.brand-name{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.05;letter-spacing:-.01em;white-space:nowrap;color:var(--text);margin:0}
+.brand-mk h1.brand-name span{color:var(--ember)}
+@media (max-width:760px){.brand-mk .brand-mark{width:38px;height:38px}.brand-mk h1.brand-name{font-size:22px}}
+@media (max-width:480px){.brand-mk h1.brand-name{display:block;font-size:20px}.brand.brand-mk{gap:8px}}
+@media (max-width:380px){.brand-mk .brand-mark{width:32px;height:32px}.brand-mk h1.brand-name{font-size:18px}}

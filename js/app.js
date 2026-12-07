@@ -1442,7 +1442,7 @@ function App() {
 
   return html`<div className=${'app' + (tab === 'spela' ? ' on-spela' : '') + (focusOn && tab === 'spela' ? ' focus' : '') + (lessonAway && !lesson && !awayAll ? ' away' : '')}>
     <header className="top"><div className="wrap top-in">
-      <div className="brand"><h1 className="brand-logo"><img className="logo-l" src="icons/logo.png" alt="Nylon Gitarr" width="856" height="240" /><img className="logo-d" src="icons/logo-dark.png" alt="" aria-hidden="true" width="856" height="240" /></h1></div>
+      <div className="brand brand-mk"><img className="brand-mark" src="icons/brand-mark.png" alt="" aria-hidden="true" width="192" height="192" /><h1 className="brand-name">Nylon <span>gitarr</span></h1></div>
       <nav className="tabs" aria-label="Huvudmeny">${[...NAV_MAIN, ['mer', 'Mer']].map(([id, l]) => navBtn(id, l, id === 'mer' ? 'nav-mer' : ''))}</nav>
       <div className="quick">
         <button className=${'chip streak' + (streak ? ' hot' : '')} onClick=${() => goTab('stat')} aria-label=${streak + (streak === 1 ? ' dag' : ' dagar') + ' i rad. Visa framsteg'} title="Framsteg">${FlameIcon}<span>${streak}</span></button>
