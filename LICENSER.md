@@ -41,8 +41,7 @@ Detaljer och fler kandidater: se README (avsnittet om `audio/`).
 
 | Fil | Källa | Licens | Kommersiellt? | Kontrollerad |
 |---|---|---|---|---|
-| Appikonen (icons/app-icon.svg, icons/*.png, app/assets/icon-*.png): texten "Nylon Gitarr" som former | [Lobster Two Bold Italic](https://github.com/google/fonts/tree/main/ofl/lobstertwo) (Pablo Impallari, Igino Marini) | [SIL OFL 1.1](https://openfontlicense.org) | ja (typsnittet säljs inte separat; texten är omgjord till former) | 2026-12-07 |
-| Appikonens band | eget mönster efter gitarrbandet på Bjärton-gitarren | eget | ja | 2026-12-07 |
+| Appikonen (icons/app-icon.svg, icons/*.png, app/assets/icon-*.png): bandet som rosett, ljudhål med träbotten och strängar | eget, ritat i SVG efter gitarrbandet på Bjärton-gitarren, inga typsnitt eller foton | eget | ja | 2026-12-07 |
 
 ## Övrigt
 
