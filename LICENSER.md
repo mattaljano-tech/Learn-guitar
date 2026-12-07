@@ -37,6 +37,13 @@ Detaljer och fler kandidater: se README (avsnittet om `audio/`).
 - Appen visar titel, artist, ackord och kompmönster till kända låtar – **inga sångtexter**.
 - ⚠️ Före försäljning: kontrollera med jurist/STIM om ackordföljder och arrangemang av upphovsrättsskyddade låtar kräver licens i en betald app (se affärsagentens rapport).
 
+## Bilder och typsnitt
+
+| Fil | Källa | Licens | Kommersiellt? | Kontrollerad |
+|---|---|---|---|---|
+| Appikonen (icons/app-icon.svg, icons/*.png, app/assets/icon-*.png): texten "Nylon Gitarr" som former | [Lobster Two Bold Italic](https://github.com/google/fonts/tree/main/ofl/lobstertwo) (Pablo Impallari, Igino Marini) | [SIL OFL 1.1](https://openfontlicense.org) | ja (typsnittet säljs inte separat; texten är omgjord till former) | 2026-12-07 |
+| Appikonens band | eget mönster efter gitarrbandet på Bjärton-gitarren | eget | ja | 2026-12-07 |
+
 ## Övrigt
 
 - ⚠️ Signeringsnyckeln (app/signing/) och dess lösenord ligger i det publika repot – byt nyckel och flytta till GitHub Secrets före försäljning.
