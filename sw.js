@@ -1,6 +1,6 @@
 /* NylonGitarr Studio – service worker
    Höj VERSION när appen uppdateras, så hämtar telefonen den nya versionen. */
-const VERSION = 'v197';
+const VERSION = 'v198';
 const CACHE = 'nylongitarr-' + VERSION;
 // Handens klipp (hand/*.webm), de inspelade instrumenten (bas, kontrabas, flygel, upright, Rhodes, Wurli, orgel, clavinet, blås, sax)
 // och trummorna/slagverket med velocity-lager (audio/trummor, audio/slagverk) sparas

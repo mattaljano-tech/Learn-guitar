@@ -311,6 +311,15 @@ const SONG_BANDS = {
       Refräng: { e: 1.05, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.32 }], horns: { inst: 'blas', pat: 'S.....S.....S...', vol: 0.35 } },
       Brygga: { e: 0.95, keys: { pat: 'D.......D.......' } } } },
 
+  // Hälsa Gud (Miss Li, 2022). Svängig pianopop i A-dur, ca 135 BPM (enligt ackordsajter; ej belagt i officiell källa).
+  // Sättning: piano, bas och trummor med lätt swing, som växer i refrängen. Egen bedömning.
+  'halsa-gud': { genre: 'rock', variant: 'pop', seed: 5, swing: 0.1,
+    drums: { kick: 'X.......X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', clap: '', tamb: '' }, vol: { hat: 0.36 },
+    bass: { inst: 'rund', pat: 'R.......R...5...', vol: 0.85 }, keys: { inst: 'piano', pat: 'D.d.D.d.D.d.D.d.', vol: 0.5 },
+    parts: { Intro: { off: ['drums', 'bass'] }, Vers: { e: 0.9, off: ['snare'] }, 'Förrefräng': { e: 0.95 },
+      Refräng: { e: 1.05, perc: [{ kind: 'tamb', pat: '....x.......x...', vol: 0.3 }] },
+      'Sista refrängen': { e: 1.1, perc: [{ kind: 'tamb', pat: '..x...x...x...x.', vol: 0.32 }] } } },
+
   // Dancing in the Dark (Miss Li). Inspelningen gick inte att belägga (varken Wikipedia eller diskografin nämner den).
   // Miss Lis vanliga sättning (Wikipedia: sång och piano, pop/kabaré): piano, bas och trummor som växer mot sista refrängen. Egen bedömning.
   'dancing-dark-li': { genre: 'rock', variant: 'pop', seed: 2, swing: 0.04,

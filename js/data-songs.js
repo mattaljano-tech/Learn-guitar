@@ -542,6 +542,17 @@ const INITIAL_SONGS = [
       { part: 'Refräng', bars: ['Dm', 'C', 'G', 'G', 'Dm', 'C', 'G', 'G'] },
       { part: 'Upp ett tonsteg', bars: ['Em', 'D', 'A', 'A', 'Em', 'D', 'A', 'A'] },
       { part: 'Sista refrängen', bars: ['Dm', 'C', 'G', 'G', 'Dm', 'C', 'G', 'G'] }] },
+  { id: 'halsa-gud', strumSrc: 'simple', tier: 'Svenska favoriter', title: "Hälsa Gud", artist: "Miss Li", feel: 'acoustic', level: 'Utmaning', bpm: 135, band: 'pop', startBpm: 85,
+    pattern: P_FOLK, accents: [0, 6],
+    tip: 'Går i A-dur. Versen vilar på Bm, A och E och slutar på D. Förrefrängen går E, A, F#m, D och E och slutar med fyra snabba byten: F#m, F#, E, A. Refrängen går D, E, A och F#m och kliver till sist upp via G# och A till Bm. F# och G# är E-formen som barré på band 2 och band 4. Originalet är svängig pianopop. Kompet har jag inte hittat nedskrivet, så det här är ett vanligt komp, och hur länge varje ackord ligger är min tolkning av ackordschemat.',
+    form: [{ part: 'Intro', bars: ['Bm', 'Bm'] },
+      { part: 'Vers', bars: ['Bm', 'Bm', 'A', 'E', 'Bm', 'Bm', 'A', ['E', 'D']] },
+      { part: 'Förrefräng', bars: ['E', 'A', 'F#m', 'D', 'E', 'E', ['F#m', 'F#'], ['E', 'A']] },
+      { part: 'Refräng', bars: ['D', 'E', 'A', 'F#m', 'D', 'E', 'A', 'F#m', 'D', 'E', 'F#m', ['G#', 'A'], 'Bm', 'Bm'] },
+      { part: 'Vers', bars: ['Bm', 'Bm', 'A', 'E', 'Bm', 'Bm', 'A', ['E', 'D']] },
+      { part: 'Förrefräng', bars: ['E', 'A', 'F#m', 'D', 'E', 'E', ['F#m', 'F#'], ['E', 'A']] },
+      { part: 'Refräng', bars: ['D', 'E', 'A', 'F#m', 'D', 'E', 'A', 'F#m', 'D', 'E', 'F#m', ['G#', 'A'], 'Bm', 'Bm'] },
+      { part: 'Sista refrängen', bars: ['D', 'E', 'A', 'F#m', 'D', 'E', 'A', 'F#m', 'D', 'E', 'F#m', ['G#', 'A'], 'Bm', 'Bm'] }] },
   { id: 'tarar-av-guld', strumSrc: 'simple', tier: 'Svenska favoriter', title: "Tårar av guld", artist: "Albin Lee Meldau", feel: 'acoustic', level: 'Medel', bpm: 78, band: 'piano',
     pattern: P_BALLAD, accents: [0, 4],
     tip: 'Versen och mellanspelet går Am, E, E7 och tillbaka till Am. Refrängen går Dm, Am, E, Am. Stickat går C, E, Am, F, C, E. Sista raden i sticket har jag inte hittat i något ackordblad, så lyssna in den. Kompet har jag inte hittat nedskrivet, så spela lugnt.',
@@ -750,7 +761,7 @@ const spotifyUrl = (s) => (origQ(s) ? 'https://open.spotify.com/search/' + encod
 const tabUrl = (s) => (origQ(s) ? 'https://www.ultimate-guitar.com/search.php?search_type=title&value=' + encodeURIComponent(origQ(s)) : null);
 // vilket kompband som passar låten: reggae får One Drop, ballader ett luftigt komp, rock och pop sina egna trummor
 const BAND_ROCK = new Set(['summer-69', 'best-of-you', 'these-days', 'times-like-these', 'sweet-home', 'bad-moon', 'free-world', 'brown-eyed-girl', 'boulevard', 'kann-ingen-sorg', 'dont-look-back', 'zombie', 'otherside', 'californication', 'la-bamba', 'jag-kommer', 'left-me-on-fire', 'save-tonight', 'whats-up', 'one-u2', 'with-or-without', 'seen-the-rain', 'wonderwall', 'om-stromstedt']);
-const BAND_POP = new Set(['viva-la-vida', 'counting-stars', 'hey-soul-sister', 'wake-me-up', 'rolling-deep', 'dancing-home', 'dancing-dark-li', 'lilla-lady', 'avundsjuk-regnet', 'doesnt-matter', 'better-luck', 'fran-och-med-du', 'chasing-cars', 'losing-religion', 'dreams', 'riptide', 'july', 'bloodshot']);
+const BAND_POP = new Set(['viva-la-vida', 'counting-stars', 'hey-soul-sister', 'wake-me-up', 'rolling-deep', 'dancing-home', 'dancing-dark-li', 'halsa-gud', 'lilla-lady', 'avundsjuk-regnet', 'doesnt-matter', 'better-luck', 'fran-och-med-du', 'chasing-cars', 'losing-religion', 'dreams', 'riptide', 'july', 'bloodshot']);
 // låtens eget band (Originalet): ett band-objekt med genre (se README, "Låtarnas band"). Annars null.
 const songBandSpec = (s) => (s && s.band && typeof s.band === 'object' && s.band.genre ? s.band : null);
 // det gamla stilkompet: band-objektets style, ett band-namn, eller gissat ur känslan
