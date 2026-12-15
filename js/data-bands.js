@@ -586,6 +586,14 @@ const SONG_BANDS = {
   // Boulevard of Broken Dreams (American Idiot, 2004). Wikipedia: Mike Dirnt bas, Tré Cool trummor, Armstrong gitarr; "moderate midtempo",
   // akustisk gitarr som driver, elgitarrens återkoppling från "Holiday". Introt är gitarren ensam, versen ett tungt men lugnt rockkomp,
   // refrängen öppnar upp med distade gitarrer och crash/ride.
+  // Basket Case (Green Day, Dookie 1994). Hooktheory: 170 BPM, 4/4. Första halvan av vers 1 är bara gitarr och sång,
+  // sedan kommer trummor och bas in. Rak punk: åttondelar på hi-hat och bas, virvel på 2 och 4, mer ös och crash i refrängen.
+  'basket-case': { genre: 'rock', variant: 'rock', seed: 21, swing: 0,
+    drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.9, len: 'kort' }, keys: null, fills: 8,
+    parts: { 'Vers 1#1': { off: ['drums', 'bass'] }, Vers: { e: 0.92 }, Refräng: { e: 1.1, drums: { kick: 'X.x...x.X.x...x.', hat: '', ride: 'X.x.X.x.X.x.X.x.' } },
+      Brygga: { e: 0.95 }, Avslut: { e: 1.1 } } },
+
   boulevard: { genre: 'rock', variant: 'rock', seed: 14, swing: 0,
     drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }, drumsB: { kick: 'X.....x.X.x.....' },
     bass: { inst: 'mjuk', pat: 'R.R.R.R.R.R.R.R.', vol: 0.85, len: 'kort' }, keys: null,

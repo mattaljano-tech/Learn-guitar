@@ -137,6 +137,8 @@ Object.assign(CHORD_DB, {
     standard: { frets: [2, 4, 4, 3, 2, 2], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 2, from: 0, to: 5, finger: 1 } }, easy: { frets: [-1, -1, 4, 3, 2, 2], fingers: [0, 0, 3, 2, 1, 1], barre: { fret: 2, from: 4, to: 5, finger: 1 }, note: 'Minibarré, 4 strängar' } },
   'G#': { name: 'G#', fullName: 'G#-dur (barré, band 4)', description: 'E-formen flyttad till band 4, med pekfingret som barré över alla sex strängar.',
     standard: { frets: [4, 6, 6, 5, 4, 4], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 4, from: 0, to: 5, finger: 1 } }, easy: { frets: [-1, -1, 6, 5, 4, 4], fingers: [0, 0, 3, 2, 1, 1], barre: { fret: 4, from: 4, to: 5, finger: 1 }, note: 'Minibarré, 4 strängar' } },
+  'G#m': { name: 'G#m', fullName: 'G#-moll (barré, band 4)', description: 'Em-formen flyttad till band 4, med pekfingret som barré över alla sex strängar. Samma grepp som F#m, två band upp.',
+    standard: { frets: [4, 6, 6, 4, 4, 4], fingers: [1, 3, 4, 1, 1, 1], barre: { fret: 4, from: 0, to: 5, finger: 1 } }, easy: { frets: [-1, -1, 6, 4, 4, 4], fingers: [0, 0, 3, 1, 1, 1], barre: { fret: 4, from: 3, to: 5, finger: 1 }, note: 'Minibarré, 3 strängar' } },
   Bb: { name: 'Bb', fullName: 'Bb-dur (barré, band 1)', description: 'A-formen flyttad till band 1 med pekfingret som barré.',
     standard: { frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1], barre: { fret: 1, from: 1, to: 5, finger: 1 } }, easy: { frets: [-1, -1, 3, 3, 3, 1], fingers: [0, 0, 2, 3, 4, 1], note: '4 strängar' } },
 });
@@ -195,7 +197,7 @@ const TABLE = [
   { id: 'sept', title: 'Septimackord', sub: 'Bluesig spänning som leder vidare till nästa ackord', chords: ['C7', 'D7', 'E7', 'G7', 'A7', 'B7'] },
   { id: 'barre', title: 'Barréackord', sub: 'Flyttbara grepp där pekfingret trycker ner flera strängar', chords: ['F_barre', 'Fm', 'Bm', 'B_barre', 'Gm', 'Cm'] },
   { id: 'mer', title: 'Fler öppna ackord', sub: 'Vanliga i låtar: sus-, 7- och maj7-ackord utan barré', chords: ['Am7', 'Dm7', 'Gmaj7', 'Asus2', 'Asus4', 'Dsus2', 'Esus4', 'Bm7'] },
-  { id: 'barre2', title: 'Fler barréackord', sub: 'Samma former som ovan, flyttade till andra band', chords: ['F#m', 'C#m', 'Bb', 'F#', 'G#'] },
+  { id: 'barre2', title: 'Fler barréackord', sub: 'Samma former som ovan, flyttade till andra band', chords: ['F#m', 'C#m', 'G#m', 'Bb', 'F#', 'G#'] },
   { id: 'bas', title: 'Ackord med annan bas', sub: 'Snedstrecksackord: ackordet före strecket, basen efter. G/B är ett G med B längst ner. Basen går ofta ett steg i taget mellan två ackord.', chords: ['G/B', 'D/F#', 'C/E', 'C/G', 'C/B', 'Am/G', 'Am/E', 'A/G#', 'F/C', 'F/G', 'Bb/A', 'Bb/F', 'D6add9/F#'] },
   { id: 'farg', title: 'Fler färger', sub: 'Ackord som dyker upp i enstaka låtar, till exempel Eleanor Rigby, Redemption Song och Hey Jude.', chords: ['Em6', 'Am6', 'F7', 'Fsus2', 'Eb'] },
   { id: 'rock', title: 'Rockgrepp', sub: 'Ring- och lillfinger ligger kvar på band 3 i alla fem. Används i Wonderwall och Wish You Were Here.', chords: ['Em7', 'G_rock', 'Dsus4', 'A7sus4', 'Cadd9'] },
