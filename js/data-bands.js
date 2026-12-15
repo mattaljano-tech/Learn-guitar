@@ -586,7 +586,7 @@ const SONG_BANDS = {
   // Boulevard of Broken Dreams (American Idiot, 2004). Wikipedia: Mike Dirnt bas, Tré Cool trummor, Armstrong gitarr; "moderate midtempo",
   // akustisk gitarr som driver, elgitarrens återkoppling från "Holiday". Introt är gitarren ensam, versen ett tungt men lugnt rockkomp,
   // refrängen öppnar upp med distade gitarrer och crash/ride.
-  // Basket Case (Green Day, Dookie 1994). Hooktheory: 170 BPM, 4/4. Första halvan av vers 1 är bara gitarr och sång,
+  // Basket Case (Green Day, Dookie 1994). Hooktheory: 170 BPM, 4/4; appens version är den akustiska lektionen med capo 1 i ca 160 BPM. Första halvan av vers 1 är bara gitarr och sång,
   // sedan kommer trummor och bas in. Rak punk: åttondelar på hi-hat och bas, virvel på 2 och 4, mer ös och crash i refrängen.
   'basket-case': { genre: 'rock', variant: 'rock', seed: 21, swing: 0,
     drums: { kick: 'X.....x.X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
