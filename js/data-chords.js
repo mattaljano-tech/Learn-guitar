@@ -164,6 +164,10 @@ Object.assign(CHORD_DB, {
     standard: { frets: [-1, 2, 2, 0, 1, 0], fingers: [0, 2, 3, 0, 1, 0] }, easy: { frets: [-1, 2, 2, 0, 1, 0], fingers: [0, 2, 3, 0, 1, 0], note: 'Redan enkelt' } },
   'G/B': { name: 'G/B', fullName: 'G med B i basen', description: 'G med basen på A-strängen band 2. Ett steg på väg ner till Am.',
     standard: { frets: [-1, 2, 0, 0, 0, 3], fingers: [0, 1, 0, 0, 0, 3] }, easy: { frets: [-1, 2, 0, 0, 0, 3], fingers: [0, 1, 0, 0, 0, 3], note: 'Redan enkelt' } },
+  'G/F#': { name: 'G/F#', fullName: 'G med F# i basen', description: 'G med pekfingret på band 2 på tjockaste strängen och A-strängen dämpad. Basen kliver ner från G mot Em.',
+    standard: { frets: [2, -1, 0, 0, 3, 3], fingers: [1, 0, 0, 0, 3, 4] }, easy: { frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], note: 'Vanligt G' } },
+  'A/C#': { name: 'A/C#', fullName: 'A med C# i basen', description: 'A-dur med lillfingret på band 4 på A-strängen och tjockaste strängen dämpad.',
+    standard: { frets: [-1, 4, 2, 2, 2, 0], fingers: [0, 4, 1, 2, 3, 0] }, easy: { frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], note: 'Vanligt A' } },
   'Am/E': { name: 'Am/E', fullName: 'Am med E i basen', description: 'Vanligt Am, men slå an från öppen E-sträng.',
     standard: { frets: [0, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0] }, easy: { frets: [0, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], note: 'Redan enkelt' } },
   'F/C': { name: 'F/C', fullName: 'F med C i basen', description: 'F utan barré, med C i basen på A-strängen band 3.',
@@ -186,7 +190,7 @@ const voicing = (k, easy) => (easy ? CHORD_DB[k].easy : CHORD_DB[k].standard);
 // Förenklade ackord: låtarna har de riktiga ackorden, och med Förenklat byts svåra ackord mot närmaste lätta (och nybörjargrepp)
 const SIMPLER = { Em7: 'Em', G_rock: 'G', Dsus4: 'D', A7sus4: 'A', Cadd9: 'C', Am7: 'Am', Dm7: 'Dm', Gmaj7: 'G', Asus2: 'A', Asus4: 'A', Dsus2: 'D', Esus4: 'E', Bm7: 'Bm',
   'D/F#': 'D', Cmaj7: 'C', Dmaj7: 'D', E7: 'E', A7: 'A', D7: 'D', G7: 'G', C7: 'C', B_barre: 'B7', F: 'Fmaj7', F_barre: 'Fmaj7',
-  F7: 'Fmaj7', 'Bb/A': 'Bb', 'Bb/F': 'Bb', 'C/E': 'C', 'C/G': 'C', 'C/B': 'C', 'A/G#': 'A', Em6: 'Em', 'G/B': 'G', 'Am/E': 'Am', 'F/C': 'Fmaj7', Am6: 'Am', 'Am/G': 'Am', Fsus2: 'Fmaj7', 'F/G': 'Fmaj7', 'D6add9/F#': 'D' };
+  F7: 'Fmaj7', 'Bb/A': 'Bb', 'Bb/F': 'Bb', 'C/E': 'C', 'C/G': 'C', 'C/B': 'C', 'A/G#': 'A', Em6: 'Em', 'G/B': 'G', 'Am/E': 'Am', 'F/C': 'Fmaj7', Am6: 'Am', 'Am/G': 'Am', Fsus2: 'Fmaj7', 'F/G': 'Fmaj7', 'D6add9/F#': 'D', 'G/F#': 'G', 'A/C#': 'A' };
 const simpler = (k) => (k && SIMPLER[k] && CHORD_DB[SIMPLER[k]] ? SIMPLER[k] : k);
 const CHORD_KEYS = Object.keys(CHORD_DB);
 const BARRE_N = CHORD_KEYS.filter((k) => CHORD_DB[k].standard.barre && CHORD_DB[k].standard.barre.to - CHORD_DB[k].standard.barre.from >= 2).length;

@@ -108,6 +108,13 @@ const SONG_BANDS = {
   // What I Got (Sublime, 1996). Wikipedia: David Kahne producerade; refrängen kommer från Half Pints "Loving", versen har samma rytm som
   // "Lady Madonna". Sublime: Bradley Nowell akustisk gitarr, Eric Wilson bas, Bud Gaugh trummor. Hiphop-trummor med svängiga
   // sextondelar under en akustisk gitarr, melodisk bas. (Skivans scratch finns inte i appen.)
+  // Stan (Eminem feat. Dido, 2000). Wikipedia: The 45 King producerade, med Didos "Thank You" som sampling och ett lätt ändrat
+  // trumbreak från samma låt. Lugn hiphop (ca 80 BPM): tungt trumbreak, mjuk bas på ackordens grundton.
+  stan: { genre: 'hiphop', variant: 'boombap', seed: 7, swing: 0.35,
+    drums: { kick: 'X.....x...X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+    bass: { inst: 'mjuk', pat: 'R.......R.....R.', vol: 0.85 }, keys: null,
+    parts: { Refräng: { e: 0.9 }, Vers: { e: 1 }, Outro: { e: 0.85 } } },
+
   'what-i-got': { genre: 'hiphop', variant: 'boombap', seed: 2, swing: 0.55,
     drums: { kick: 'X......x..X.....', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
     drumsB: { kick: 'X......x..X..x..' },
